@@ -7,9 +7,9 @@ const DAY = 86400000
 
 // days = masa trial per unit item (hari)
 export const ITEMS = {
-  antilock: { name: '🛡️ Anti Lock', rarity: 'Legendary', weight: 5, days: 3, desc: 'Kebal dari perintah admin !lock selama masa trial.' },
-  antikick: { name: '🔓 Anti Kick', rarity: 'Epic', weight: 15, days: 5, desc: 'Kebal dari perintah admin !kick selama masa trial.' },
-  antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, days: 7, desc: 'Kebal dari perintah admin !demote selama masa trial.' },
+  antilock: { name: '🛡️ Anti Lock', rarity: 'Legendary', weight: 5, days: 3, desc: 'Kebal dari !lock. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
+  antikick: { name: '🔓 Anti Kick', rarity: 'Epic', weight: 15, days: 5, desc: 'Kebal dari !kick. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
+  antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, days: 7, desc: 'Kebal dari !demote. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
   luckycharm: { name: '🍀 Lucky Charm', rarity: 'Common', weight: 50, days: 14, desc: 'Item koleksi, belum punya efek.' },
 }
 
@@ -97,9 +97,14 @@ export async function grantItem(keys, itemId, amount = 1) {
   await save()
 }
 
-// True kalau salah satu kunci punya item ini dan masih dalam masa trial
-export async function hasItem(keys, itemId) {
+// Cek item aktif (masih trial dan jumlahnya > 0). Kalau ada, pakai 1 unit: item habis setelah memblokir perintah admin.
+export async function useItem(keys, itemId) {
   await load()
   const now = Date.now()
-  return keys.filter(Boolean).some((k) => (data[k]?.expiry?.[itemId] || 0) > now && (data[k]?.items?.[itemId] || 0) > 0)
+  const holders = [...new Set(keys.filter(Boolean))].filter((k) =>
+    (data[k]?.expiry?.[itemId] || 0) > now && (data[k]?.items?.[itemId] || 0) > 0)
+  if (!holders.length) return false
+  for (const k of holders) data[k].items[itemId] -= 1
+  await save()
+  return true
 }

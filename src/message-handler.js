@@ -10,7 +10,7 @@ import { fetchNews, fetchTrends } from './news.js'
 import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
-import { ITEMS, drawGacha, getInventory, grantItem, hasItem, rewardStreak } from './gacha.js'
+import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
@@ -287,7 +287,7 @@ async function saveMutedMembers() {
 
         const lockTargetKeys = [targetParticipant.id, targetParticipant.phoneNumber, target]
           .filter(Boolean).map((id) => `${jid}|${id}`)
-        if (command === '!lock' && await hasItem(lockTargetKeys, 'antilock')) {
+        if (command === '!lock' && await useItem(lockTargetKeys, 'antilock')) {
           await send(jid, { text: '🛡️ Target dilindungi Anti Lock! Perintah dibatalkan.' })
           continue
         }
@@ -347,7 +347,7 @@ async function saveMutedMembers() {
             await send(jid, { text: 'Admin tidak bisa di-kick.' })
             continue
           }
-          if (await hasItem(targetKeys, 'antikick')) {
+          if (await useItem(targetKeys, 'antikick')) {
             await send(jid, { text: '🔓 Target dilindungi Anti Kick! Perintah dibatalkan.' })
             continue
           }
@@ -363,7 +363,7 @@ async function saveMutedMembers() {
             await send(jid, { text: 'Target bukan admin.' })
             continue
           }
-          if (await hasItem(targetKeys, 'antidemote')) {
+          if (await useItem(targetKeys, 'antidemote')) {
             await send(jid, { text: '👑 Target dilindungi Anti Demote! Perintah dibatalkan.' })
             continue
           }
