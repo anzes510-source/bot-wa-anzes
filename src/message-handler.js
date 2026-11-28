@@ -13,6 +13,7 @@ import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
 import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish } from './fishing.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
+import { menuFor } from './menu.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -596,64 +597,9 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      if (text.trim().toLowerCase() === '!menu') {
-        await send(jid, { text: [
-          '╭─────────────────',
-          '│ *🤖 MENU BOT*',
-          '│ Owner: Anzes',
-          '╰─────────────────',
-          '',
-          '*🛠 UMUM*',
-          '• !menu — tampilkan menu ini',
-          '• !ping — cek bot hidup',
-          '• !roast @member — roasting pedas',
-          '• !berita — berita terkini (ANTARA & CNN Indonesia)',
-          '• !viral — yang lagi ramai dicari di Indonesia',
-          '• !infoucl / !infolaliga / !infoinggris / !infobelanda — skor bola hari ini + jadwal 7 hari ke depan',
-          '• !audio — cek apakah bot menunggu audio',
-          '• !absen — absen harian, catat streak (padam kalau 2 hari tidak absen)',
-          '• !streak — lihat streak absen kamu',
-          '• !gacha — pakai 1 tiket gacha (tiap streak 7 hari dapat 1 tiket)',
-          '• !inventory — lihat tiket dan item kamu',
-          '• !iteminfo [id] — info item gacha dan peluangnya',
-          '• !mancing / !fish — mancing ikan (cooldown 3 detik)',
-          '• !fishdex — katalog semua ikan',
-          '• !fishinfo <nama ikan> — detail ikan',
-          '• !fishleaderboard — ranking pemancing di grup ini',
-          '• !jualikan <nama ikan / ID> — jual ikan jadi uang ikan',
-          '• !forex [pair] — analisis forex (kosong = pair utama, contoh: !forex eurusd)',
-          '• !klasemenlaliga / !klasemeninggris / !klasemenbelanda / !klasemenjerman / !klasemenitalia — klasemen liga tertinggi',
-          '• !izin / !cabut / !daftarizin — atur akses chat pribadi (owner)',
-          '• !aktifgrup / !nonaktifgrup — aktifkan bot di grup ini (owner)',
-          '',
-          '*🎨 STIKER & MEDIA*',
-          '• !stiker — foto + caption ini jadi stiker',
-          '• !sound — video + caption ini jadi stiker bersuara',
-          '• !ASticker — GIF/video + caption ini, lalu kirim audio (tanpa caption)',
-          '• !mp3 — video + caption ini jadi file mp3',
-          '• !ttv <link> — unduh video TikTok',
-          '• !tta <link> — unduh audio TikTok (mp3)',
-          '• !ig <link> — unduh video Instagram',
-          '• !yt <link> — unduh video YouTube',
-          '• !yta <link> — unduh audio YouTube (mp3)',
-          '',
-          '*🎮 MINI GAME*',
-          '• !dadu — lempar dadu',
-          '• !koin — lempar koin',
-          '• !suit batu/gunting/kertas — main suit lawan bot',
-          '• !tebakangka <1-10> — tebak angka dari bot',
-          '• !slot — putar mesin slot (hiburan, tanpa taruhan)',
-          '',
-          '*👥 KHUSUS GRUP (ADMIN)*',
-          '• !lock @member — bungkam member',
-          '• !unlock @member — buka bungkam member',
-          '• !kick @member — keluarkan member (bot harus admin)',
-          '• !demote @member — cabut status admin member (bot harus admin)',
-          '• !tutup — grup hanya admin yang bisa chat',
-          '• !buka — grup dibuka lagi untuk semua member',
-          '• !banaudio — (balas audio/stiker) hapus & blokir, kiriman sama otomatis dihapus',
-          '• !unbanaudio — (balas audio/stiker) buka blokirnya',
-        ].join('\n') })
+      const menuReply = menuFor(text)
+      if (menuReply) {
+        await send(jid, { text: menuReply })
         continue
       }
 
