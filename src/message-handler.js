@@ -10,6 +10,7 @@ import { fetchNews, fetchTrends } from './news.js'
 import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
+import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -537,6 +538,7 @@ if (!botAdmin || !botAdmin.admin) {
           '• !absen — absen harian, catat streak (padam kalau 2 hari tidak absen)',
           '• !streak — lihat streak absen kamu',
           '• !forex [pair] — analisis forex (kosong = pair utama, contoh: !forex eurusd)',
+          '• !klasemenlaliga / !klasemeninggris / !klasemenbelanda / !klasemenjerman / !klasemenitalia — klasemen liga tertinggi',
           '• !izin / !cabut / !daftarizin — atur akses chat pribadi (owner)',
           '• !aktifgrup / !nonaktifgrup — aktifkan bot di grup ini (owner)',
           '',
@@ -583,6 +585,19 @@ if (!botAdmin || !botAdmin.admin) {
         } else {
           const note = r.broken ? '\nStreak sebelumnya padam, mulai lagi dari 1.' : ''
           await send(jid, { text: `✅ Absen tercatat! Streak kamu: ${r.count} hari 🔥${note}` })
+        }
+        continue
+      }
+
+      const standingMatch = text.trim().toLowerCase().match(/^!klasemen(laliga|inggris|belanda|jerman|italia)$/)
+      if (standingMatch) {
+        await send(jid, { text: 'sabar, lagi ambil klasemen' })
+        try {
+          const { name, header, lines } = await fetchStandings(standingMatch[1])
+          await send(jid, { text: `*🏆 KLASEMEN ${name.toUpperCase()}*\n\`\`\`\n${header}\n${lines.join('\n')}\n\`\`\`\n_M=main, W/D/L=menang/seri/kalah, GD=selisih gol_` })
+        } catch (error) {
+          console.error('[STANDINGS] Failed:', error.message)
+          await send(jid, { text: 'Gagal ambil klasemen sekarang. Coba lagi nanti.' })
         }
         continue
       }
