@@ -10,6 +10,8 @@ export const ITEMS = {
   antilock: { name: '🛡️ Anti Lock', rarity: 'Legendary', weight: 5, days: 3, desc: 'Kebal dari !lock. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
   antikick: { name: '🔓 Anti Kick', rarity: 'Epic', weight: 15, days: 5, desc: 'Kebal dari !kick. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
   antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, days: 7, desc: 'Kebal dari !demote. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
+  // weight 0 = tidak keluar dari gacha, hanya didapat dari !mancing
+  sempakmaling: { name: '🩲 Sempak Akbar Maling', rarity: 'Epic', weight: 0, days: 7, desc: 'Syarat !colongikan. Tiap kali dipakai untuk mencuri, 1 unit habis.' },
   luckycharm: { name: '🍀 Lucky Charm', rarity: 'Common', weight: 50, days: 14, desc: 'Item koleksi, belum punya efek.' },
 }
 

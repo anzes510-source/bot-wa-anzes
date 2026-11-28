@@ -699,7 +699,13 @@ if (!botAdmin || !botAdmin.admin) {
           continue
         }
         const victimKeys = [target, member?.id, member?.phoneNumber].filter(Boolean).map((id) => `${jid}|${id}`)
+        const inv = await getInventory(thiefKey)
+        if (!inv.items.sempakmaling) {
+          await send(jid, { text: 'Kamu butuh 🩲 Sempak Akbar Maling untuk mencuri. Dapatnya dari !mancing.' })
+          continue
+        }
         const r = await stealFish(thiefKey, victimKeys)
+        if (!r.cooldown && !r.empty) await useItem([thiefKey], 'sempakmaling')
         if (r.cooldown) {
           await send(jid, { text: `🦹 Tunggu ${r.cooldown} menit lagi sebelum mencuri lagi.` })
         } else if (r.empty) {
@@ -725,6 +731,10 @@ if (!botAdmin || !botAdmin.admin) {
           } else {
             const f = r.item
             await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!` })
+            if (Math.random() < 0.02) {
+              await grantItem([fishKey], 'sempakmaling', 1)
+              await send(jid, { text: '🩲 Bonus! Kamu juga dapat *Sempak Akbar Maling*. Pakai !colongikan @member untuk mencuri ikan orang.' })
+            }
           }
         } else if (streakCmd === '!fishdex') {
           await send(jid, { text: fishdexText() })
