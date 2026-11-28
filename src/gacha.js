@@ -12,6 +12,7 @@ export const ITEMS = {
   antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, days: 7, desc: 'Kebal dari !demote. Sekali pakai: habis setelah memblokir 1 perintah, atau kalau trial habis.' },
   // weight 0 = tidak keluar dari gacha, hanya didapat dari !fish
   sempakmaling: { name: '🩲 Sempak Akbar Maling', rarity: 'Epic', weight: 0, days: 7, desc: 'Syarat !colongikan. Tiap kali dipakai untuk mencuri, 1 unit habis.' },
+  pelukikan: { name: '🫂 Peluk Ikan', rarity: 'Rare', weight: 15, days: 2, desc: 'Jaga ikan kamu dari !colongikan. Tiap kali memblokir 1 curian, 1 unit habis.' },
   luckycharm: { name: '🍀 Lucky Charm', rarity: 'Common', weight: 50, days: 14, desc: 'Item koleksi, belum punya efek.' },
 }
 

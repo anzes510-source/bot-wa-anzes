@@ -704,6 +704,11 @@ if (!botAdmin || !botAdmin.admin) {
           await send(jid, { text: 'Kamu butuh 🩲 Sempak Akbar Maling untuk mencuri. Dapatnya dari !fish.' })
           continue
         }
+        if (await useItem(victimKeys, 'pelukikan')) {
+          await useItem([thiefKey], 'sempakmaling')
+          await send(jid, { text: '🫂 Ikan itu dijaga Peluk Ikan. Curianmu gagal dan item penjaganya habis 1 unit.' })
+          continue
+        }
         const r = await stealFish(thiefKey, victimKeys)
         if (!r.cooldown && !r.empty) await useItem([thiefKey], 'sempakmaling')
         if (r.cooldown) {
