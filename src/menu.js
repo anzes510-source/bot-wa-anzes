@@ -95,6 +95,7 @@ const FOREX = [
   '',
   '• !forex — kurs pasangan utama',
   '• !forex <pair> — contoh: !forex usdidr',
+  '• !forex <mata uang> — contoh: !forex usd',
   '',
   '_Mata uang: USD, EUR, GBP, JPY, AUD, IDR, SGD, CNY, MYR_',
   '',

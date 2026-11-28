@@ -52,20 +52,41 @@ function analyze(base, quote, days) {
   ].join('\n')
 }
 
-// arg kosong = pair utama, atau satu pair seperti eurusd / eur/usd / usd-idr
+const ALL = ['USD', ...CURRENCIES]
+
+// Satu baris ringkas per pair: harga, perubahan 1 hari dan 7 hari
+function compact(base, quote, days) {
+  const series = days.map(([, u]) => u[quote] / u[base])
+  const n = series.length
+  const last = series[n - 1]
+  const d1 = (last / series[n - 2] - 1) * 100
+  const w = (last / series[Math.max(0, n - 8)] - 1) * 100
+  return `*${base}/${quote}* ${fmt(last)} | 1 hari ${pct(d1)} | 7 hari ${pct(w)}`
+}
+
+// arg kosong = pair utama, satu pair seperti eurusd / eur/usd / usd-idr, atau satu kode seperti usd (semua pair dengannya)
 export async function fetchForex(arg = '') {
   let pairs = MAIN_PAIRS
+  let compactMode = false
   if (arg) {
-    const m = arg.trim().toUpperCase().match(/^([A-Z]{3})\s*[\/\-\s]?\s*([A-Z]{3})$/)
-    const ok = m && [m[1], m[2]].every((c) => c === 'USD' || CURRENCIES.includes(c))
-    if (!ok) return { error: `Pair belum didukung. Contoh: !forex eurusd, !forex usdidr. Yang tersedia: USD, ${CURRENCIES.join(', ')}.` }
-    pairs = [[m[1], m[2]]]
+    const code = arg.trim().toUpperCase()
+    if (ALL.includes(code)) {
+      pairs = ALL.filter((c) => c !== code).map((q) => [code, q])
+      compactMode = true
+    } else {
+      const m = code.match(/^([A-Z]{3})\s*[\/\-\s]?\s*([A-Z]{3})$/)
+      const ok = m && [m[1], m[2]].every((c) => ALL.includes(c))
+      if (!ok) return { error: `Pair belum didukung. Contoh: !forex eurusd, !forex usdidr, atau !forex usd. Yang tersedia: ${ALL.join(', ')}.` }
+      pairs = [[m[1], m[2]]]
+    }
   }
 
   const days = await fetchUnits()
   if (days.length < 8) throw new Error('data kurs kurang')
   const lastDate = days[days.length - 1][0]
-  const body = pairs.map(([b, q]) => analyze(b, q, days)).join('\n\n')
+  const body = compactMode
+    ? pairs.map(([b, q]) => compact(b, q, days)).join('\n')
+    : pairs.map(([b, q]) => analyze(b, q, days)).join('\n\n')
   return {
     text: `*💱 ANALISIS FOREX*\nData kurs ECB per ${lastDate}\n\n${body}\n\n` +
       '_Analisis teknikal sederhana dari data harian, bukan saran beli/jual. Data ECB diperbarui sekali sehari pada hari kerja. Trading itu berisiko._',
