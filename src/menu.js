@@ -66,6 +66,7 @@ const RPG = [
   '• !fishinfo <nama ikan> — detail ikan',
   '• !fishleaderboard — ranking pemancing',
   '• !jualikan <nama / ID> — jual ikan',
+  '• !colongikan @member — curi satu ikan (1 jam sekali)',
   '',
   '_Tiket dapat tiap 7 hari streak. Item perlindungan dipakai otomatis._',
 ].join('\n')

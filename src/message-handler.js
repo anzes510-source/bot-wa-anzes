@@ -11,7 +11,7 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish } from './fishing.js'
+import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish, stealFish } from './fishing.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
@@ -682,6 +682,37 @@ if (!botAdmin || !botAdmin.admin) {
         const member = metadata?.participants.find(p => p.id === target || p.phoneNumber === target)
         await grantItem([target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`), itemId, amount)
         await send(jid, { text: `🎁 ${ITEMS[itemId].name} x${amount} diberikan ke member (trial ${ITEMS[itemId].days} hari per unit).` })
+        continue
+      }
+
+      if (streakCmd === '!colongikan') {
+        const thiefKey = `${jid}|${sender || jid}`
+        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        if (!target) {
+          await send(jid, { text: 'Pakai: !colongikan @member' })
+          continue
+        }
+        const metadata = isGroup ? await sock.groupMetadata(jid).catch(() => null) : null
+        const member = metadata?.participants.find(p => p.id === target || p.phoneNumber === target)
+        if (target === sender || member?.id === sender || member?.phoneNumber === sender) {
+          await send(jid, { text: 'Tidak bisa mencuri dari diri sendiri.' })
+          continue
+        }
+        if (isOwner({ participant: target }) || (member?.phoneNumber && isOwner({ participant: member.phoneNumber }))) {
+          await send(jid, { text: 'Ikan owner bot tidak bisa dicolong.' })
+          continue
+        }
+        const victimKeys = [target, member?.id, member?.phoneNumber].filter(Boolean).map((id) => `${jid}|${id}`)
+        const r = await stealFish(thiefKey, victimKeys)
+        if (r.cooldown) {
+          await send(jid, { text: `🦹 Tunggu ${r.cooldown} menit lagi sebelum mencuri lagi.` })
+        } else if (r.empty) {
+          await send(jid, { text: 'Dia belum punya ikan untuk dicolong.' })
+        } else if (!r.ok) {
+          await send(jid, { text: '🦹 Gagal mencuri, ikannya aman. Cooldown 1 jam tetap berlaku.' })
+        } else {
+          await send(jid, { text: `🦹 Berhasil! Kamu mencuri ${r.item.name} (${r.item.kg} KG) dari ${bare(target)}.\nIkan itu sekarang ada di inventory kamu.` })
+        }
         continue
       }
 

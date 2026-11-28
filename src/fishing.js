@@ -202,3 +202,27 @@ export async function fishLeaderboardText(chatJid) {
     `${i + 1}. ${r.who} — ${r.species} jenis, ${r.total} ikan, terbaik ${rarityOf(r.best.rarity).emoji} ${r.best.name}`)
   return ['🏆 *FISHING LEADERBOARD*', '', ...lines].join('\n')
 }
+
+// Colong ikan: 30% berhasil, 1 jam cooldown per pencuri. Ikan acak dari target dipindah ke pencuri (ID tetap).
+const stealCooldowns = new Map()
+const STEAL_COOLDOWN_MS = 60 * 60 * 1000
+const STEAL_CHANCE = 3000 // 30% dari 10000
+
+export async function stealFish(thiefKey, victimKeys) {
+  const now = Date.now()
+  const last = stealCooldowns.get(thiefKey) || 0
+  if (now - last < STEAL_COOLDOWN_MS) return { cooldown: Math.ceil((STEAL_COOLDOWN_MS - (now - last)) / 60000) }
+
+  await load()
+  const victimKey = victimKeys.find((k) => data[k]?.catches?.length)
+  if (!victimKey) return { empty: true }
+
+  stealCooldowns.set(thiefKey, now)
+  if (Math.random() * SCALE >= STEAL_CHANCE) return { ok: false }
+
+  const victim = data[victimKey]
+  const [item] = victim.catches.splice(Math.floor(Math.random() * victim.catches.length), 1)
+  entryOf(thiefKey).catches.push(item)
+  await save()
+  return { ok: true, item }
+}
