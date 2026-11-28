@@ -17,6 +17,22 @@
         "kg": 3.7,
         "price": 259000,
         "at": 1795891118871
+      },
+      {
+        "id": "MX0RI5CR0",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 10800,
+        "at": 1795891623579
+      },
+      {
+        "id": "MX0RIPWG1",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1,
+        "price": 5000,
+        "at": 1795891650208
       }
     ]
   },
@@ -203,6 +219,30 @@
         "kg": 0.1,
         "price": 400,
         "at": 1795891251395
+      },
+      {
+        "id": "MX0RJ15Q2",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795891664798
+      },
+      {
+        "id": "MX0RJJPB3",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 7,
+        "price": 175000,
+        "at": 1795891688831
+      },
+      {
+        "id": "MX0RLNTJ5",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 3000,
+        "at": 1795891787479
       }
     ]
   },
@@ -612,6 +652,19 @@
         "kg": 2.6,
         "price": 16900,
         "at": 1795889751721
+      }
+    ]
+  },
+  "120363414336123006@g.us|23193008009429@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX0RLIBD4",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 9.1,
+        "price": 200200,
+        "at": 1795891780345
       }
     ]
   }

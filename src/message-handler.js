@@ -701,7 +701,7 @@ if (!botAdmin || !botAdmin.admin) {
         const victimKeys = [target, member?.id, member?.phoneNumber].filter(Boolean).map((id) => `${jid}|${id}`)
         const inv = await getInventory(thiefKey)
         if (!inv.items.sempakmaling) {
-          await send(jid, { text: 'Kamu butuh 🩲 Sempak Akbar Maling untuk mencuri. Dapatnya dari !mancing.' })
+          await send(jid, { text: 'Kamu butuh 🩲 Sempak Akbar Maling untuk mencuri. Dapatnya dari !fish.' })
           continue
         }
         const r = await stealFish(thiefKey, victimKeys)
@@ -718,11 +718,11 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      if (['!mancing', '!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
+      if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
         const fishKey = `${jid}|${sender || jid}`
         const arg = text.trim().slice(streakCmd.length).trim()
 
-        if (streakCmd === '!mancing' || streakCmd === '!fish') {
+        if (streakCmd === '!fish') {
           const r = await fish(fishKey)
           if (r.cooldown) {
             await send(jid, { text: '🎣 Sabar, tunggu 3 detik sebelum mancing lagi!' })

@@ -112,7 +112,7 @@ export async function fish(key) {
 export async function fishInventoryText(key) {
   await load()
   const entry = entryOf(key)
-  if (!entry.catches.length) return `🐟 *KOLEKSI IKAN*\nUang ikan: ${rupiah(entry.money)}\nBelum ada ikan. Ketik !mancing.`
+  if (!entry.catches.length) return `🐟 *KOLEKSI IKAN*\nUang ikan: ${rupiah(entry.money)}\nBelum ada ikan. Ketik !fish.`
 
   const groups = {}
   for (const c of entry.catches) {
@@ -197,7 +197,7 @@ export async function fishLeaderboardText(chatJid) {
     })
   }
   rows.sort((a, b) => b.species - a.species || b.bestRank - a.bestRank || b.total - a.total)
-  if (!rows.length) return '🏆 Belum ada yang memancing di sini. Ketik !mancing.'
+  if (!rows.length) return '🏆 Belum ada yang memancing di sini. Ketik !fish.'
   const lines = rows.slice(0, 10).map((r, i) =>
     `${i + 1}. ${r.who} — ${r.species} jenis, ${r.total} ikan, terbaik ${rarityOf(r.best.rarity).emoji} ${r.best.name}`)
   return ['🏆 *FISHING LEADERBOARD*', '', ...lines].join('\n')

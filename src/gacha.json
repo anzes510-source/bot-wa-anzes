@@ -2,21 +2,25 @@
   "120363414336123006@g.us|140441487991023@lid": {
     "tickets": 0,
     "items": {
-      "antilock": 0
+      "antilock": 0,
+      "sempakmaling": 0
     },
     "milestone": 0,
     "expiry": {
-      "antilock": 1796144146897
+      "antilock": 1796144146897,
+      "sempakmaling": 1796496503101
     }
   },
   "120363414336123006@g.us|6283175367189@s.whatsapp.net": {
     "tickets": 0,
     "items": {
-      "antilock": 0
+      "antilock": 0,
+      "sempakmaling": 1
     },
     "milestone": 0,
     "expiry": {
-      "antilock": 1796144146897
+      "antilock": 1796144146897,
+      "sempakmaling": 1796496503101
     }
   },
   "120363414336123006@g.us|5497742733399@lid": {
