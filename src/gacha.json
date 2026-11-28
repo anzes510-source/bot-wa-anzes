@@ -3,24 +3,28 @@
     "tickets": 0,
     "items": {
       "antilock": 0,
-      "sempakmaling": 0
+      "sempakmaling": 0,
+      "pelukikan": 1
     },
     "milestone": 0,
     "expiry": {
       "antilock": 1796144146897,
-      "sempakmaling": 1796496503101
+      "sempakmaling": 1796496503101,
+      "pelukikan": 1796064911383
     }
   },
   "120363414336123006@g.us|6283175367189@s.whatsapp.net": {
     "tickets": 0,
     "items": {
       "antilock": 0,
-      "sempakmaling": 1
+      "sempakmaling": 1,
+      "pelukikan": 1
     },
     "milestone": 0,
     "expiry": {
       "antilock": 1796144146897,
-      "sempakmaling": 1796496503101
+      "sempakmaling": 1796496503101,
+      "pelukikan": 1796064911383
     }
   },
   "120363414336123006@g.us|5497742733399@lid": {

@@ -275,6 +275,54 @@
         "kg": 203.4,
         "price": 30510000,
         "at": 1795891980228
+      },
+      {
+        "id": "MX0SI6S72",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 2100,
+        "at": 1795893305047
+      },
+      {
+        "id": "MX0SIMHY3",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 15.8,
+        "price": 711000,
+        "at": 1795893325414
+      },
+      {
+        "id": "MX0SJHWA4",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 5600,
+        "at": 1795893366106
+      },
+      {
+        "id": "MX0SJLPY5",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 10500,
+        "at": 1795893371062
+      },
+      {
+        "id": "MX0SYCVS7",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 9.5,
+        "price": 522500,
+        "at": 1795894059448
+      },
+      {
+        "id": "MX0SYI2W8",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.9,
+        "price": 60900,
+        "at": 1795894066184
       }
     ]
   },
@@ -817,6 +865,48 @@
         "kg": 0.2,
         "price": 800,
         "at": 1795891924753
+      },
+      {
+        "id": "MX0RQ7IB0",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 37.1,
+        "price": 742000,
+        "at": 1795891999619
+      },
+      {
+        "id": "MX0S7G0J1",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 12600,
+        "at": 1795892803795
+      }
+    ]
+  },
+  "120363042296661419@g.us|34703453237411@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX0ST8326",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 4.4,
+        "price": 96800,
+        "at": 1795893819950
+      }
+    ]
+  },
+  "120363414336123006@g.us|70695279132703@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX0TU21S9",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 2.2,
+        "price": 14300,
+        "at": 1795895538400
       }
     ]
   }
