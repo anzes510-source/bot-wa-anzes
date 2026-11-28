@@ -69,6 +69,16 @@ export async function getInventory(key) {
   return { tickets: entry.tickets, items: entry.items }
 }
 
+// Memberi item langsung (untuk tes owner). Masuk ke semua kunci yang diberikan.
+export async function grantItem(keys, itemId, amount = 1) {
+  await load()
+  for (const k of [...new Set(keys.filter(Boolean))]) {
+    const entry = entryOf(k)
+    entry.items[itemId] = (entry.items[itemId] || 0) + amount
+  }
+  await save()
+}
+
 // True kalau salah satu kunci (id member yang mungkin) punya item ini
 export async function hasItem(keys, itemId) {
   await load()

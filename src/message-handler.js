@@ -10,7 +10,7 @@ import { fetchNews, fetchTrends } from './news.js'
 import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
-import { ITEMS, drawGacha, getInventory, hasItem, rewardStreak } from './gacha.js'
+import { ITEMS, drawGacha, getInventory, grantItem, hasItem, rewardStreak } from './gacha.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
@@ -680,6 +680,26 @@ if (!botAdmin || !botAdmin.admin) {
           console.error('[STANDINGS] Failed:', error.message)
           await send(jid, { text: 'Gagal ambil klasemen sekarang. Coba lagi nanti.' })
         }
+        continue
+      }
+
+      if (streakCmd === '!give') {
+        if (!isOwner(msg.key)) {
+          await send(jid, { text: 'Hanya owner bot yang bisa memakai !give.' })
+          continue
+        }
+        const parts = text.trim().toLowerCase().split(/\s+/)
+        const itemId = parts[2]
+        const amount = Math.min(Math.max(parseInt(parts[3] || '1', 10) || 1, 1), 99)
+        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        if (!target || !ITEMS[itemId]) {
+          await send(jid, { text: `Pakai: !give @member <item> [jumlah]\nItem: ${Object.keys(ITEMS).join(', ')}` })
+          continue
+        }
+        const metadata = await sock.groupMetadata(jid).catch(() => null)
+        const member = metadata?.participants.find(p => p.id === target || p.phoneNumber === target)
+        await grantItem([target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`), itemId, amount)
+        await send(jid, { text: `🎁 ${ITEMS[itemId].name} x${amount} diberikan ke member.` })
         continue
       }
 
