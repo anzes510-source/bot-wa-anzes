@@ -94,7 +94,9 @@ const FOREX = [
   '📈 *FOREX*',
   '',
   '• !forex — kurs pasangan utama',
-  '• !forex <pair> — contoh: !forex eurusd',
+  '• !forex <pair> — contoh: !forex usdidr',
+  '',
+  '_Mata uang: USD, EUR, GBP, JPY, AUD, IDR, SGD, CNY, MYR_',
   '',
   '_Data kurs harian ECB, bukan saran beli/jual._',
 ].join('\n')
