@@ -287,6 +287,118 @@
         "kg": 0.8,
         "price": 7200,
         "at": 1795887658789
+      },
+      {
+        "id": "MX0P99TS2",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 10500,
+        "at": 1795887850240
+      },
+      {
+        "id": "MX0P9XDI3",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 21.2,
+        "price": 954000,
+        "at": 1795887880758
+      },
+      {
+        "id": "MX0PAM6S4",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 4.9,
+        "price": 107800,
+        "at": 1795887912916
+      },
+      {
+        "id": "MX0PB3XA5",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 13.8,
+        "price": 966000,
+        "at": 1795887935902
+      },
+      {
+        "id": "MX0PBDOO6",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 9.9,
+        "price": 891000,
+        "at": 1795887948552
+      },
+      {
+        "id": "MX0PBWT97",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 3.4,
+        "price": 85000,
+        "at": 1795887973341
+      },
+      {
+        "id": "MX0PC9C48",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.2,
+        "price": 93600,
+        "at": 1795887989572
+      },
+      {
+        "id": "MX0PCJVA9",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 4500,
+        "at": 1795888003222
+      },
+      {
+        "id": "MX0PDF4YA",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 6.6,
+        "price": 145200,
+        "at": 1795888043746
+      },
+      {
+        "id": "MX0PDO22B",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.6,
+        "price": 64800,
+        "at": 1795888055306
+      },
+      {
+        "id": "MX0PDTX0C",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 3.6,
+        "price": 324000,
+        "at": 1795888062900
+      },
+      {
+        "id": "MX0PE15DD",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 9.6,
+        "price": 211200,
+        "at": 1795888072273
+      },
+      {
+        "id": "MX0PE66EE",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4800,
+        "at": 1795888078790
+      },
+      {
+        "id": "MX0PESGN0",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 550,
+        "at": 1795888107671
       }
     ]
   }
