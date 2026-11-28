@@ -4,21 +4,22 @@
 - File project sudah di root. Jangan taruh lagi di subfolder.
 - Session WhatsApp di folder auth/. Jangan dihapus kecuali pairing ulang.
 - Handler utama: src/message-handler.js. Urutan: akses grup/izin, mute, banned audio, !banaudio, !izin, lock, kick/demote, tutup/buka, mini game, ig/yt/yta, ttv/tta, menu (menuFor), !ping, blok streakCmd (!absen, !streak, !give, !mancing/!fish/!fishdex/!fishinfo/!fishleaderboard/!jualikan, !gacha, !inventory, !iteminfo, !forex), klasemen, media.
+- TUTUP BOT: src/botpause.js (loadBotPause, isBotPaused, setBotPaused), data src/bot-paused.json. Owner !tutupbot / !bukabot. Saat tutup, semua perintah diabaikan (dicek sebelum akses), kecuali !bukabot dari owner.
 - MENU KATEGORI: src/menu.js (menuFor). !menu/!help = menu utama, !admin, !info, !rpg, !crafting, !unduh, !forex, !games = submenu. Setiap kali tambah/hapus command, update src/menu.js juga. Command yang belum ada jangan ditampilkan.
 - !forex saja = menu forex, !forex <pair> = kurs (tetap di blok streakCmd).
 - Balasan bot dikirim sebagai reply (quote) ke pesan perintah member (variabel currentMsg dan fungsi send).
 - Hapus pesan perintah setelah hasil terkirim: !sound, !stiker, !mp3, !ig, !yt, !yta, !ttv, !tta (deleteSource, butuh bot admin).
 - Akses: src/access.js. Owner = ALLOWED di src/config.js atau fromMe. Grup aktif lewat !aktifgrup. Chat pribadi lewat !izin/!cabut/!daftarizin.
-- Mini game: src/games.js (perubahan pernah ditolak, tanyakan dulu). Isi: !dadu, !koin, !suit, !tebakangka, !slot.
+- Mini game: src/games.js (perubahan pernah ditolak, tanyakan dulu). Isi: !dadu, !koin, !suit, !tebakangka, !slot. Blackjack di src/blackjack.js (!blackjack/!bj, !hit, !stand, tanpa taruhan).
 - Media: src/media.js. Social: src/social.js (bin/yt-dlp). TikTok: src/tiktok.js.
 - Blokir audio/stiker: !banaudio, data src/banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
 - Skor bola: src/scores.js (ESPN). Klasemen: src/standings.js. Berita: src/news.js. Forex: src/forex.js (ECB via Frankfurter, tanpa AI).
 - Streak: src/streak.js (JANGAN diubah), data src/streak.json. Padam kalau 2 hari berturut-turut tidak absen.
 - Gacha dan inventory: src/gacha.js, data src/gacha.json (kunci chatJid|sender). Tiket 1 tiap kelipatan 7 hari streak. Item sekali pakai: antilock, antikick, antidemote, luckycharm.
-- Mancing: src/fishing.js, data src/fishing.json. Gagal 20%, cooldown 3 detik per user (in-memory). Ikan ditampilkan di !inventory.
+- Mancing: src/fishing.js, data src/fishing.json. Cooldown 3 detik per user (in-memory). Ikan ditampilkan di !inventory.
 - !give @member <item> [jumlah]: hanya owner.
 - User tidak mau watermark owner di stiker/teks. Tampilan bersih, tidak norak.
-- Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255.
+- Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
 - Known: !ping membalas "kontol" (belum dibahas dengan user).
 - Known: ada handler legacy 'kick' tanpa tanda ! di message-handler.js.
 - Log "Connection closed. Reconnecting..." sempat muncul setelah "Connected as" saat restart. Penyebab belum diketahui.

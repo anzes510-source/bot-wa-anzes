@@ -15,6 +15,7 @@ import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
+import { isBotPaused, loadBotPause, setBotPaused } from './botpause.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -144,6 +145,28 @@ async function saveMutedMembers() {
         }
         continue
       }
+
+      // TUTUP / BUKA BOT (owner saja). Saat tertutup, bot tidak merespon siapa pun kecuali !bukabot dari owner
+      await loadBotPause()
+      const botCmd = text.trim().toLowerCase()
+      if (botCmd === '!tutupbot' || botCmd === '!bukabot') {
+        if (!isOwner(msg.key)) continue
+        if (botCmd === '!tutupbot') {
+          if (isBotPaused()) {
+            await send(jid, { text: 'Bot sudah tertutup.' })
+          } else {
+            await setBotPaused(true)
+            await send(jid, { text: 'Bot ditutup. Tidak ada perintah yang dijawab sampai owner ketik !bukabot.' })
+          }
+        } else if (!isBotPaused()) {
+          await send(jid, { text: 'Bot sudah terbuka.' })
+        } else {
+          await setBotPaused(false)
+          await send(jid, { text: 'Bot dibuka lagi. Ketik !menu untuk melihat fitur.' })
+        }
+        continue
+      }
+      if (isBotPaused()) continue
 
       const allowed = isGroup ? isGroupActive(jid) : isGranted(msg.key)
       if (!allowed) {

@@ -1,15 +1,7 @@
 {
   "120363414336123006@g.us|5497742733399@lid": {
-    "money": 0,
+    "money": 25200,
     "catches": [
-      {
-        "id": "MX0NVYCO0",
-        "name": "Bandeng Jumbo",
-        "rarity": "Uncommon",
-        "kg": 1.4,
-        "price": 25200,
-        "at": 1795885549224
-      },
       {
         "id": "MX0O58L78",
         "name": "Giant Ray",
@@ -34,7 +26,7 @@
     ]
   },
   "120363414336123006@g.us|140441487991023@lid": {
-    "money": 0,
+    "money": 577500,
     "catches": [
       {
         "id": "MX0O1VQ22",
@@ -123,6 +115,38 @@
         "kg": 6.4,
         "price": 140800,
         "at": 1795888800081
+      },
+      {
+        "id": "MX0QCMGZ4",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 3500,
+        "at": 1795889686210
+      },
+      {
+        "id": "MX0QCS9V5",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4000,
+        "at": 1795889693731
+      },
+      {
+        "id": "MX0QCXKP6",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 287.2,
+        "price": 100520000,
+        "at": 1795889700601
+      },
+      {
+        "id": "MX0QDR1EA",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.6,
+        "price": 9600,
+        "at": 1795889738786
       }
     ]
   },
@@ -463,6 +487,75 @@
         "kg": 10.8,
         "price": 756000,
         "at": 1795888209077
+      }
+    ]
+  },
+  "120363414336123006@g.us|19404813299939@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX0QAWR70",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 1.6,
+        "price": 28800,
+        "at": 1795889606226
+      },
+      {
+        "id": "MX0QB3941",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3,
+        "price": 24000,
+        "at": 1795889614647
+      },
+      {
+        "id": "MX0QBAP72",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 3.7,
+        "price": 24050,
+        "at": 1795889624299
+      },
+      {
+        "id": "MX0QCKF93",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795889683557
+      },
+      {
+        "id": "MX0QCY6N7",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 9000,
+        "at": 1795889701391
+      },
+      {
+        "id": "MX0QDADF8",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 8100,
+        "at": 1795889717186
+      },
+      {
+        "id": "MX0QDP5B9",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795889736335
+      },
+      {
+        "id": "MX0QE10PB",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 2.6,
+        "price": 16900,
+        "at": 1795889751721
       }
     ]
   }

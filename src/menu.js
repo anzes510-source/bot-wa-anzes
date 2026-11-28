@@ -31,6 +31,7 @@ const ADMIN = [
   '• !aktifgrup / !nonaktifgrup',
   '• !izin / !cabut / !daftarizin',
   '• !give @member <item> [jumlah]',
+  '• !tutupbot / !bukabot — bot diam atau aktif lagi',
 ].join('\n')
 
 const INFO = [
