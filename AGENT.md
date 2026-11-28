@@ -3,7 +3,7 @@
 - Runtime: Node.js 20, dependencies di package.json dan node_modules.
 - File project sudah di root. Jangan taruh lagi di subfolder.
 - Session WhatsApp di folder auth/. Jangan dihapus kecuali pairing ulang.
-- Handler utama: src/message-handler.js (urutan: akses grup/izin, mute, banned audio, !banaudio, !izin, lock (cek Anti Lock), kick/demote (cek Anti Kick/Demote), tutup/buka, mini game, ig/yt/yta, ttv/tta, !menu, !ping, !absen/!streak/!give/!gacha/!inventory/!iteminfo/!forex, klasemen, media).
+- Handler utama: src/message-handler.js. Urutan: akses grup/izin, mute, banned audio, !banaudio, !izin, lock (Anti Lock), kick/demote (Anti Kick/Demote), tutup/buka, mini game, ig/yt/yta, ttv/tta, !menu, !ping, blok streakCmd (!absen, !streak, !give, !mancing/!fish/!fishdex/!fishinfo/!fishleaderboard/!jualikan, !gacha, !inventory, !iteminfo, !forex), klasemen, media.
 - Balasan bot dikirim sebagai reply (quote) ke pesan perintah member (variabel currentMsg dan fungsi send).
 - Hapus pesan perintah setelah hasil terkirim: !sound, !stiker, !mp3, !ig, !yt, !yta, !ttv, !tta (deleteSource, butuh bot admin).
 - Akses: src/access.js. Owner = ALLOWED di src/config.js atau fromMe. Grup aktif lewat !aktifgrup. Chat pribadi lewat !izin/!cabut/!daftarizin.
@@ -12,9 +12,9 @@
 - Blokir audio/stiker: !banaudio, data src/banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
 - Skor bola: src/scores.js (ESPN). Klasemen: src/standings.js. Berita: src/news.js. Forex: src/forex.js (ECB via Frankfurter, tanpa AI).
 - Streak: src/streak.js (JANGAN diubah), data src/streak.json. Padam kalau 2 hari berturut-turut tidak absen.
-- Gacha: src/gacha.js, data src/gacha.json (kunci chatJid|sender). Tiket 1 tiap kelipatan 7 hari streak (milestone per user, reset saat streak mulai dari 1).
-- Item punya masa trial (days di ITEMS): antilock 3 hari, antikick 5, antidemote 7, luckycharm 14. Data expiry per user, item tidak aktif setelah trial habis. Tambah lagi saat trial masih jalan: sisa ditambah. Setelah habis mulai dari nol.
-- !give @member <item> [jumlah]: hanya owner, untuk tes. Masuk ke semua kunci member (id, nomor, mention).
+- Gacha dan inventory: src/gacha.js, data src/gacha.json (kunci chatJid|sender). Tiket 1 tiap kelipatan 7 hari streak. Item (antilock 3 hari trial, antikick 5, antidemote 7, luckycharm 14) sekali pakai: useItem memakai 1 unit saat memblokir !lock/!kick/!demote. Item habis kalau trial habis.
+- !give @member <item> [jumlah]: hanya owner, untuk tes.
+- Mancing: src/fishing.js, data src/fishing.json (uang ikan dan tangkapan per kunci chatJid|sender). Gagal 20%, rarity Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 2,4%, Mythic 0,72%, Secret 0,08%. Cooldown 3 detik per user (in-memory). Tiap ikan punya ID dan berat. Ikan ditampilkan di !inventory (fishInventoryText). Tidak ada sistem saldo lain di project, uang ikan disimpan di fishing.json.
 - Kick/demote: !kick dan !demote (admin, bot harus admin grup).
 - Menu: blok !menu di message-handler.js. Kalau tambah perintah, update menu juga.
 - User tidak mau watermark owner di stiker/teks. Tampilan bersih.

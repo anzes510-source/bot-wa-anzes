@@ -11,6 +11,7 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
+import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish } from './fishing.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
@@ -615,6 +616,11 @@ if (!botAdmin || !botAdmin.admin) {
           '• !gacha — pakai 1 tiket gacha (tiap streak 7 hari dapat 1 tiket)',
           '• !inventory — lihat tiket dan item kamu',
           '• !iteminfo [id] — info item gacha dan peluangnya',
+          '• !mancing / !fish — mancing ikan (cooldown 3 detik)',
+          '• !fishdex — katalog semua ikan',
+          '• !fishinfo <nama ikan> — detail ikan',
+          '• !fishleaderboard — ranking pemancing di grup ini',
+          '• !jualikan <nama ikan / ID> — jual ikan jadi uang ikan',
           '• !forex [pair] — analisis forex (kosong = pair utama, contoh: !forex eurusd)',
           '• !klasemenlaliga / !klasemeninggris / !klasemenbelanda / !klasemenjerman / !klasemenitalia — klasemen liga tertinggi',
           '• !izin / !cabut / !daftarizin — atur akses chat pribadi (owner)',
@@ -703,6 +709,46 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
+      if (['!mancing', '!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
+        const fishKey = `${jid}|${sender || jid}`
+        const arg = text.trim().slice(streakCmd.length).trim()
+
+        if (streakCmd === '!mancing' || streakCmd === '!fish') {
+          const r = await fish(fishKey)
+          if (r.cooldown) {
+            await send(jid, { text: '🎣 Sabar, tunggu 3 detik sebelum mancing lagi!' })
+          } else if (!r.ok) {
+            await send(jid, { text: '🎣 Ikan tidak menyambar kail kali ini. Coba lagi!' })
+          } else {
+            const f = r.item
+            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!` })
+          }
+        } else if (streakCmd === '!fishdex') {
+          await send(jid, { text: fishdexText() })
+        } else if (streakCmd === '!fishinfo') {
+          if (!arg) {
+            await send(jid, { text: 'Pakai: !fishinfo <nama ikan>. Lihat daftar di !fishdex.' })
+          } else {
+            const info = fishInfoText(arg)
+            await send(jid, { text: info || 'Ikan tidak ditemukan. Lihat daftar di !fishdex.' })
+          }
+        } else if (streakCmd === '!fishleaderboard') {
+          await send(jid, { text: await fishLeaderboardText(jid) })
+        } else {
+          if (!arg) {
+            await send(jid, { text: 'Pakai: !jualikan <nama ikan> atau !jualikan <ID tangkapan>' })
+          } else {
+            const r = await sellFish(fishKey, arg)
+            if (r.error) {
+              await send(jid, { text: 'Ikan itu tidak ada di inventory kamu. Cek dengan !inventory.' })
+            } else {
+              await send(jid, { text: `💰 Terjual ${r.count} ekor ${r.name}.\nDapat: Rp${r.total.toLocaleString('id-ID')}\nUang ikan kamu: Rp${r.money.toLocaleString('id-ID')}` })
+            }
+          }
+        }
+        continue
+      }
+
       if (streakCmd === '!gacha') {
         const item = await drawGacha(`${jid}|${sender || jid}`)
         if (!item) {
@@ -717,7 +763,7 @@ if (!botAdmin || !botAdmin.admin) {
         const inv = await getInventory(`${jid}|${sender || jid}`)
         const list = Object.entries(inv.items)
           .map(([id, v]) => `• ${ITEMS[id].name} x${v.count} (${ITEMS[id].rarity}) — sisa trial ${Math.ceil(v.left / 86400000)} hari`)
-        await send(jid, { text: `🎒 *INVENTORY*\nTiket gacha: ${inv.tickets}\n\n${list.length ? list.join('\n') : 'Belum ada item.'}` })
+        await send(jid, { text: `🎒 *INVENTORY*\nTiket gacha: ${inv.tickets}\n\n${list.length ? list.join('\n') : 'Belum ada item.'}\n\n${await fishInventoryText(`${jid}|${sender || jid}`)}` })
         continue
       }
 
