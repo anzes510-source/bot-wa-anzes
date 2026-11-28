@@ -1,0 +1,741 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { downloadMediaMessage } from '@whiskeysockets/baileys'
+import { bare, chatJids, isAllowedJids, learnLid } from './config.js'
+import { imageToSticker, videoToMp3, videoToParts, videoToSticker } from './media.js'
+import { playGame } from './games.js'
+import { handleTikTok } from './tiktok.js'
+import { downloadSocial, SOCIAL_URL } from './social.js'
+import { randomRoast } from './roast.js'
+import { fetchNews, fetchTrends } from './news.js'
+import { fetchScores } from './scores.js'
+import { absen, streak } from './streak.js'
+import { fetchForex } from './forex.js'
+import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
+
+export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
+  const sentIds = new Set()
+  const pendingVisuals = new Map()
+const mutedMembers = new Map()
+const muteFile = new URL('./muted-members.json', import.meta.url)
+let muteLoaded = false
+
+async function loadMutedMembers() {
+  if (muteLoaded) return
+
+  try {
+    const data = JSON.parse(await readFile(muteFile, 'utf8'))
+    for (const [jid, members] of Object.entries(data)) {
+      mutedMembers.set(jid, new Set(members))
+    }
+  } catch {
+    // File belum ada, mulai dengan daftar kosong
+  }
+
+  muteLoaded = true
+}
+
+async function saveMutedMembers() {
+  const data = Object.fromEntries(
+    [...mutedMembers].map(([jid, members]) => [jid, [...members]])
+  )
+  await writeFile(muteFile, JSON.stringify(data, null, 2))
+}
+
+  const bannedAudio = new Set()
+  const bannedFile = new URL('./banned-audio.json', import.meta.url)
+  let bannedLoaded = false
+
+  async function loadBannedAudio() {
+    if (bannedLoaded) return
+    try {
+      for (const hash of JSON.parse(await readFile(bannedFile, 'utf8'))) bannedAudio.add(hash)
+    } catch {
+      // File belum ada, mulai dengan daftar kosong
+    }
+    bannedLoaded = true
+  }
+
+  async function saveBannedAudio() {
+    await writeFile(bannedFile, JSON.stringify([...bannedAudio], null, 2))
+  }
+
+  // Sidik jari file audio/stiker dari WhatsApp (sama untuk file yang sama)
+  function mediaHash(message) {
+    const node = message?.audioMessage || message?.stickerMessage || message?.documentMessage
+    return node?.fileSha256 ? Buffer.from(node.fileSha256).toString('base64') : null
+  }
+
+  // Pesan yang sedang diproses: balasan dikirim sebagai reply ke pesan perintah
+  let currentMsg = null
+
+  const send = async (jid, content) => {
+    const quoted = currentMsg && currentMsg.key.remoteJid === jid ? { quoted: currentMsg } : undefined
+    const result = await sock.sendMessage(jid, content, quoted)
+    if (result?.key?.id) {
+      sentIds.add(result.key.id)
+      if (result.message) msgStore.set(result.key.id, result.message)
+    }
+    return result
+  }
+
+  const download = (message) => downloadMediaMessage(message, 'buffer', {}, {
+    logger,
+    reuploadRequest: sock.updateMediaMessage,
+  })
+
+  const deleteSource = async (jid, key) => {
+    if (!key) return
+    try {
+      await sock.sendMessage(jid, { delete: key })
+    } catch (error) {
+      console.error('[DELETE] Failed:', error.message)
+    }
+  }
+
+  async function sendSoundSticker(jid, visualBuffer, visualExt, audioBuffer = null) {
+    const { webp, ogg, seconds } = await videoToParts(visualBuffer, audioBuffer, visualExt)
+    console.log('[SOUND] WebP:', (webp.length / 1024).toFixed(0), 'KB | OGG:',
+      (ogg.length / 1024).toFixed(0), 'KB | duration metadata:', seconds, 's')
+    const raw = await buildSoundSticker(webp, ogg, seconds)
+    const id = await sendRaw(jid, raw)
+    sentIds.add(id)
+    console.log('[SOUND] Sent | id:', id)
+  }
+
+  sock.ev.on('messages.upsert', async ({ messages }) => {
+    for (const msg of messages) {
+      if (sentIds.has(msg.key.id)) continue
+      currentMsg = msg
+
+      learnLid(msg.key)
+      if (!isAllowedJids(chatJids(msg.key))) {
+        console.log('[IGNORED] chat:', msg.key.remoteJid, '| alt:', msg.key.remoteJidAlt)
+        continue
+      }
+      if (!msg.message) continue
+
+      const jid = msg.key.remoteJid
+      const message = msg.message
+      const text = message.conversation || message.extendedTextMessage?.text || ''
+      const sender = msg.key.participant || msg.key.participantAlt || ''
+      const pairKey = `${jid}|${sender}`
+
+// AKSES: grup yang sudah diaktifkan owner (semua member boleh), chat pribadi hanya owner/nomor izin
+      await loadAccess()
+      const isGroup = jid.endsWith('@g.us')
+      const firstWord = text.trim().toLowerCase().split(/\s+/)[0]
+
+      if (isGroup && ['!aktifgrup', '!nonaktifgrup'].includes(firstWord)) {
+        if (!isOwner(msg.key)) {
+          await send(jid, { text: 'Hanya owner bot yang bisa mengatur grup.' })
+          continue
+        }
+        if (firstWord === '!aktifgrup') {
+          await activateGroup(jid)
+          await send(jid, { text: 'Grup ini sudah diaktifkan. Semua member bisa pakai bot di sini.' })
+        } else {
+          await deactivateGroup(jid)
+          await send(jid, { text: 'Grup ini dinonaktifkan. Bot tidak merespon lagi di sini.' })
+        }
+        continue
+      }
+
+      const allowed = isGroup ? isGroupActive(jid) : isGranted(msg.key)
+      if (!allowed) {
+        console.log('[NO ACCESS]', isGroup ? jid : sender)
+        continue
+      }
+
+// AUTO DELETE MUTED MEMBER MESSAGES
+      if (jid.endsWith('@g.us')) {
+        await loadMutedMembers()
+
+        const groupMuted = mutedMembers.get(jid)
+        const isMuted = groupMuted?.has(sender)
+
+        if (isMuted) {
+          try {
+            await sock.sendMessage(jid, {
+              delete: msg.key
+            })
+            console.log('[MUTE] Deleted message from:', sender)
+          } catch (error) {
+            console.error('[MUTE] Delete failed:', error)
+          }
+          continue
+        }
+      }
+
+// AUTO DELETE BANNED AUDIO / STIKER
+      if (jid.endsWith('@g.us')) {
+        await loadBannedAudio()
+        const hash = mediaHash(message)
+        if (hash && bannedAudio.has(hash)) {
+          await deleteSource(jid, msg.key)
+          console.log('[BANNED AUDIO] Deleted from:', sender)
+          continue
+        }
+      }
+
+// ATUR IZIN (owner saja)
+      const accessCmd = text.trim().toLowerCase().split(/\s+/)
+      if (['!izin', '!cabut', '!daftarizin'].includes(accessCmd[0])) {
+        if (!isOwner(msg.key)) {
+          await send(jid, { text: 'Hanya owner bot yang bisa mengatur izin.' })
+          continue
+        }
+        const number = (accessCmd[1] || '').replace(/\D/g, '')
+        if (accessCmd[0] === '!daftarizin') {
+          const list = listGranted()
+          await send(jid, { text: list.length
+            ? 'Nomor yang punya izin:\n' + list.map((n) => '• ' + n).join('\n')
+            : 'Belum ada nomor yang diberi izin.' })
+        } else if (!number) {
+          await send(jid, { text: `Pakai: ${accessCmd[0]} 628xxxxxxxxxx` })
+        } else if (accessCmd[0] === '!izin') {
+          await grantUser(number)
+          await send(jid, { text: `Nomor ${number} sekarang bisa pakai bot.` })
+        } else {
+          await revokeUser(number)
+          await send(jid, { text: `Izin nomor ${number} dicabut.` })
+        }
+        continue
+      }
+
+// BAN / UNBAN AUDIO / STIKER (balas pesannya, admin saja)
+      if (jid.endsWith('@g.us') && ['!banaudio', '!unbanaudio'].includes(text.trim().toLowerCase())) {
+        const command = text.trim().toLowerCase()
+        const metadata = await sock.groupMetadata(jid)
+        const admins = metadata.participants
+          .filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+          .map(p => p.id)
+        const senderIds = [msg.key.participant, msg.key.participantAlt].filter(Boolean)
+
+        if (!senderIds.some(id => admins.includes(id))) {
+          await send(jid, { text: 'Hanya admin grup yang bisa menggunakan perintah ini.' })
+          continue
+        }
+
+        const ctx = message.extendedTextMessage?.contextInfo
+        const hash = ctx?.quotedMessage ? mediaHash(ctx.quotedMessage) : null
+
+        if (!hash) {
+          await send(jid, { text: `Balas audio atau stiker yang mau di-${command === '!banaudio' ? 'ban' : 'buka'}, lalu ketik ${command}.` })
+          continue
+        }
+
+        await loadBannedAudio()
+        if (command === '!banaudio') {
+          bannedAudio.add(hash)
+          await saveBannedAudio()
+          await deleteSource(jid, { remoteJid: jid, id: ctx.stanzaId, participant: ctx.participant, fromMe: false })
+          await send(jid, { text: 'Audio/stiker dibanned. Kiriman yang sama bakal langsung dihapus.' })
+        } else {
+          bannedAudio.delete(hash)
+          await saveBannedAudio()
+          await send(jid, { text: 'Audio/stiker dibuka lagi.' })
+        }
+        continue
+      }
+
+// LOCK / UNLOCK MEMBER
+      await loadMutedMembers()
+
+      if (jid.endsWith('@g.us') &&
+          (text.trim().toLowerCase().startsWith('!lock') ||
+           text.trim().toLowerCase().startsWith('!unlock'))) {
+
+        const command = text.trim().toLowerCase().split(/\s+/)[0]
+        const metadata = await sock.groupMetadata(jid)
+
+        const senderIds = [
+          msg.key.participant,
+          msg.key.participantAlt
+        ].filter(Boolean)
+
+        const admins = metadata.participants
+          .filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+          .map(p => p.id)
+
+        if (!senderIds.some(id => admins.includes(id))) {
+          await send(jid, { text: 'Hanya admin yang bisa menggunakan perintah ini.' })
+          continue
+        }
+
+        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+
+        if (!target) {
+          await send(jid, { text: `Gunakan ${command} @member` })
+          continue
+        }
+
+        const targetParticipant = metadata.participants.find(p =>
+          p.id === target || p.phoneNumber === target
+        )
+
+        if (!targetParticipant) {
+          await send(jid, { text: 'Member tidak ditemukan.' })
+          continue
+        }
+
+        if (targetParticipant.admin) {
+          await send(jid, { text: 'Admin tidak bisa dikunci.' })
+          continue
+        }
+
+        if (!mutedMembers.has(jid)) {
+          mutedMembers.set(jid, new Set())
+        }
+
+        const groupMuted = mutedMembers.get(jid)
+
+        if (command === '!lock') {
+          groupMuted.add(targetParticipant.id)
+          await saveMutedMembers()
+          await send(jid, { text: 'Member berhasil dibungkam.' })
+        } else {
+          groupMuted.delete(targetParticipant.id)
+          await saveMutedMembers()
+          await send(jid, { text: 'Member berhasil dibuka bungkamnya.' })
+        }
+
+        continue
+      }
+
+// TUTUP / BUKA GRUP (hanya admin yang bisa chat)
+      if (jid.endsWith('@g.us') && ['!tutup', '!buka'].includes(text.trim().toLowerCase())) {
+        const metadata = await sock.groupMetadata(jid)
+        const admins = metadata.participants
+          .filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+          .map(p => p.id)
+
+        if (!admins.includes(sender)) {
+          await send(jid, { text: 'Hanya admin grup yang bisa menggunakan perintah ini.' })
+          continue
+        }
+
+        const botJid = sock.user.id.split(':')[0]
+        const botLid = sock.user.lid?.split(':')[0]
+        const botAdmin = metadata.participants.find(p => {
+          const participantId = p.id.split('@')[0]
+          return participantId === botJid || participantId === botLid
+        })
+
+        if (!botAdmin || !botAdmin.admin) {
+          await send(jid, { text: 'Bot harus menjadi admin grup.' })
+          continue
+        }
+
+        const closing = text.trim().toLowerCase() === '!tutup'
+        try {
+          await sock.groupSettingUpdate(jid, closing ? 'announcement' : 'not_announcement')
+          await send(jid, { text: closing
+            ? 'Grup ditutup. Hanya admin yang bisa kirim pesan. Ketik !buka untuk membuka lagi.'
+            : 'Grup dibuka. Semua member bisa kirim pesan lagi.' })
+        } catch (error) {
+          console.error('[GROUP] Setting failed:', error)
+          await send(jid, { text: 'Gagal mengubah pengaturan grup.' })
+        }
+        continue
+      }
+
+// KICK MEMBER
+
+      if (text.trim().toLowerCase().startsWith('kick')) {
+        if (!jid.endsWith('@g.us')) {
+          await send(jid, { text: 'Perintah ini hanya bisa digunakan di grup.' })
+          continue
+        }
+
+        const metadata = await sock.groupMetadata(jid)
+        const admins = metadata.participants
+          .filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+          .map(p => p.id)
+
+        if (!admins.includes(sender)) {
+          await send(jid, { text: 'Hanya admin grup yang bisa menggunakan perintah ini.' })
+          continue
+        }
+
+      const botJid = sock.user.id.split(':')[0]
+const botLid = sock.user.lid?.split(':')[0]
+
+const botAdmin = metadata.participants.find(p => {
+  const participantId = p.id.split('@')[0]
+  return participantId === botJid || participantId === botLid
+})
+
+if (!botAdmin || !botAdmin.admin) {
+  await send(jid, { text: 'Bot harus menjadi admin grup.' })
+  continue
+}
+
+        const target = msg.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+
+        if (!target) {
+          await send(jid, { text: 'Gunakan: kick @tag' })
+          continue
+        }
+
+        const targetParticipant = metadata.participants.find(p =>
+          p.id === target || p.id.split('@')[0] === target.split('@')[0]
+        )
+
+        if (!targetParticipant) {
+          await send(jid, { text: 'Member tidak ditemukan.' })
+          continue
+        }
+
+        if (targetParticipant.admin) {
+          await send(jid, { text: 'Tidak bisa mengeluarkan admin grup.' })
+          continue
+        }
+
+        try {
+          await sock.groupParticipantsUpdate(jid, [targetParticipant.id], 'remove')
+          await send(jid, { text: 'Member berhasil dikeluarkan.' })
+        } catch (error) {
+          console.error('[KICK] Failed:', error)
+          await send(jid, { text: 'Gagal mengeluarkan member.' })
+        }
+
+        continue
+      }
+
+      if (text.trim().toLowerCase() === '!audio') {
+        if (pendingVisuals.has(pairKey)) {
+          await send(jid, { text: 'agk nunggu audio. kirim audio e disini;dak pake caption.' })
+        } else {
+          await send(jid, { text: 'I don’t have a visual waiting. Send a GIF or video with the caption !ASticker first.' })
+        }
+        continue
+      }
+
+      const gameReply = playGame(text)
+      if (gameReply) {
+        await send(jid, { text: gameReply })
+        continue
+      }
+
+      if (/^!(ig|yta|yt)\b/i.test(text.trim())) {
+        const cmd = text.trim().split(/\s+/)[0].toLowerCase()
+        const link = text.match(SOCIAL_URL)
+        if (!link) {
+          await send(jid, { text: cmd === '!ig' ? 'Pakai: !ig <link Instagram>'
+            : cmd === '!yt' ? 'Pakai: !yt <link YouTube>'
+              : 'Pakai: !yta <link YouTube>' })
+          continue
+        }
+        const isAudio = cmd === '!yta'
+        await send(jid, { text: isAudio ? 'sabar, lagi ambil audio' : 'sabar, lagi unduh video' })
+        try {
+          const result = await downloadSocial(isAudio ? 'audio' : 'video', link[0])
+          if (result.kind === 'audio') {
+            await send(jid, { audio: result.buffer, mimetype: 'audio/mpeg', fileName: 'audio.mp3' })
+          } else {
+            await send(jid, { video: result.buffer, mimetype: 'video/mp4' })
+          }
+          await deleteSource(jid, msg.key)
+        } catch (error) {
+          console.error('[SOCIAL] Failed:', error.message)
+          await send(jid, { text: 'Gagal mengunduh. Pastikan link benar, tidak privat, dan ukuran di bawah 60 MB.' })
+        }
+        continue
+      }
+
+      if (/^!tt[va]\b/i.test(text.trim())) {
+        const wantsVideo = /^!ttv\b/i.test(text.trim())
+        const isUsage = !/tiktok\.com\//i.test(text)
+        if (isUsage) {
+          await send(jid, { text: wantsVideo ? 'Pakai: !ttv <link video TikTok>' : 'Pakai: !tta <link video TikTok>' })
+          continue
+        }
+        await send(jid, { text: wantsVideo ? 'sabar, lagi unduh video TikTok' : 'sabar, lagi ambil audio TikTok' })
+        const result = await handleTikTok(text)
+        if (result.kind === 'video') {
+          await send(jid, { video: result.buffer, mimetype: 'video/mp4' })
+        } else if (result.kind === 'audio') {
+          await send(jid, { audio: result.buffer, mimetype: 'audio/mpeg', fileName: 'tiktok-audio.mp3' })
+        } else {
+          await send(jid, { text: result.text })
+        }
+        if (result.kind === 'video' || result.kind === 'audio') await deleteSource(jid, msg.key)
+        continue
+      }
+
+      if (text.trim().toLowerCase() === '!berita') {
+        await send(jid, { text: 'sabar, lagi ambil berita terkini' })
+        try {
+          const sections = await fetchNews(3)
+          if (!sections.length) throw new Error('kosong')
+          const body = sections.map((s) => `*📰 ${s.name}*\n` + s.items.map((n, i) => `${i + 1}. ${n.title}\n   ${n.link}`).join('\n\n')).join('\n\n────────────\n\n')
+          await send(jid, { text: '*BERITA TERKINI*\n\n' + body })
+        } catch (error) {
+          console.error('[NEWS] Failed:', error.message)
+          await send(jid, { text: 'Gagal ambil berita sekarang. Coba lagi nanti.' })
+        }
+        continue
+      }
+
+      const scoreMatch = text.trim().toLowerCase().match(/^!info(ucl|laliga|inggris|belanda)$/)
+      if (scoreMatch) {
+        await send(jid, { text: 'sabar, lagi ambil skor' })
+        try {
+          const { name, lines, upcoming } = await fetchScores(scoreMatch[1])
+          const body = lines.length ? lines.join('\n\n') : 'Hari ini tidak ada pertandingan.'
+          const next = upcoming.length ? `\n\n*JADWAL 7 HARI KE DEPAN*\n\n${upcoming.join('\n\n')}` : ''
+          await send(jid, { text: `*⚽ ${name.toUpperCase()}*\n\n${body}${next}` })
+        } catch (error) {
+          console.error('[SCORE] Failed:', error.message)
+          await send(jid, { text: 'Gagal ambil skor sekarang. Coba lagi nanti.' })
+        }
+        continue
+      }
+
+      if (text.trim().toLowerCase() === '!viral') {
+        await send(jid, { text: 'sabar, lagi ambil yang lagi viral' })
+        try {
+          const items = await fetchTrends(10)
+          if (!items.length) throw new Error('kosong')
+          await send(jid, { text: '*🔥 LAGI VIRAL DI INDONESIA*\n\n' + items.map((n, i) => `${i + 1}. ${n.title}`).join('\n') })
+        } catch (error) {
+          console.error('[VIRAL] Failed:', error.message)
+          await send(jid, { text: 'Gagal ambil yang viral sekarang. Coba lagi nanti.' })
+        }
+        continue
+      }
+
+      if (/^!roast\b/i.test(text.trim())) {
+        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        if (!isGroup) {
+          await send(jid, { text: 'Fitur !roast hanya bisa di grup.' })
+          continue
+        }
+        if (!target) {
+          await send(jid, { text: 'Pakai: !roast @member' })
+          continue
+        }
+        await send(jid, { text: `@${bare(target)} ${randomRoast()}`, mentions: [target] })
+        continue
+      }
+
+      if (text.trim().toLowerCase() === '!menu') {
+        await send(jid, { text: [
+          '╭─────────────────',
+          '│ *🤖 MENU BOT*',
+          '│ Owner: Anzes',
+          '╰─────────────────',
+          '',
+          '*🛠 UMUM*',
+          '• !menu — tampilkan menu ini',
+          '• !ping — cek bot hidup',
+          '• !roast @member — roasting pedas',
+          '• !berita — berita terkini (ANTARA & CNN Indonesia)',
+          '• !viral — yang lagi ramai dicari di Indonesia',
+          '• !infoucl / !infolaliga / !infoinggris / !infobelanda — skor bola hari ini + jadwal 7 hari ke depan',
+          '• !audio — cek apakah bot menunggu audio',
+          '• !absen — absen harian, catat streak (padam kalau 2 hari tidak absen)',
+          '• !streak — lihat streak absen kamu',
+          '• !forex [pair] — analisis forex (kosong = pair utama, contoh: !forex eurusd)',
+          '• !izin / !cabut / !daftarizin — atur akses chat pribadi (owner)',
+          '• !aktifgrup / !nonaktifgrup — aktifkan bot di grup ini (owner)',
+          '',
+          '*🎨 STIKER & MEDIA*',
+          '• !stiker — foto + caption ini jadi stiker',
+          '• !sound — video + caption ini jadi stiker bersuara',
+          '• !ASticker — GIF/video + caption ini, lalu kirim audio (tanpa caption)',
+          '• !mp3 — video + caption ini jadi file mp3',
+          '• !ttv <link> — unduh video TikTok',
+          '• !tta <link> — unduh audio TikTok (mp3)',
+          '• !ig <link> — unduh video Instagram',
+          '• !yt <link> — unduh video YouTube',
+          '• !yta <link> — unduh audio YouTube (mp3)',
+          '',
+          '*🎮 MINI GAME*',
+          '• !dadu — lempar dadu',
+          '• !koin — lempar koin',
+          '• !suit batu/gunting/kertas — main suit lawan bot',
+          '• !tebakangka <1-10> — tebak angka dari bot',
+          '• !slot — putar mesin slot (hiburan, tanpa taruhan)',
+          '',
+          '*👥 KHUSUS GRUP (ADMIN)*',
+          '• !lock @member — bungkam member',
+          '• !unlock @member — buka bungkam member',
+          '• kick @tag — keluarkan member (bot harus admin)',
+          '• !tutup — grup hanya admin yang bisa chat',
+          '• !buka — grup dibuka lagi untuk semua member',
+          '• !banaudio — (balas audio/stiker) hapus & blokir, kiriman sama otomatis dihapus',
+          '• !unbanaudio — (balas audio/stiker) buka blokirnya',
+        ].join('\n') })
+        continue
+      }
+
+      if (text.trim() === '!ping') {
+        await send(jid, { text: 'kontol' })
+        continue
+      }
+
+      const streakCmd = text.trim().toLowerCase().split(/\s+/)[0]
+      if (streakCmd === '!absen') {
+        const r = await absen(`${jid}|${sender || jid}`)
+        if (r.status === 'sudah') {
+          await send(jid, { text: `Kamu sudah absen hari ini. Streak kamu: ${r.count} hari 🔥` })
+        } else {
+          const note = r.broken ? '\nStreak sebelumnya padam, mulai lagi dari 1.' : ''
+          await send(jid, { text: `✅ Absen tercatat! Streak kamu: ${r.count} hari 🔥${note}` })
+        }
+        continue
+      }
+
+      if (streakCmd === '!forex') {
+        const arg = text.trim().split(/\s+/).slice(1).join(' ')
+        await send(jid, { text: 'sabar, lagi ambil kurs' })
+        try {
+          const r = await fetchForex(arg)
+          await send(jid, { text: r.error || r.text })
+        } catch (error) {
+          console.error('[FOREX] Failed:', error.message)
+          await send(jid, { text: 'Gagal ambil data forex sekarang. Coba lagi nanti.' })
+        }
+        continue
+      }
+
+      if (streakCmd === '!streak') {
+        const r = await streak(`${jid}|${sender || jid}`)
+        let info = 'Kamu belum punya streak aktif. Ketik !absen untuk mulai.'
+        if (r.count) {
+          const hint = r.absenToday
+            ? ' (sudah absen hari ini)'
+            : r.missedYesterday
+              ? '\n⚠️ Kamu belum absen kemarin. Absen hari ini supaya streak tidak padam.'
+              : '\nAbsen hari ini untuk lanjut streak.'
+          info = `🔥 Streak kamu: ${r.count} hari${hint}`
+        }
+        await send(jid, { text: info })
+        continue
+      }
+
+      const video = message.videoMessage
+      const document = message.documentMessage
+      const image = message.imageMessage
+      const documentName = document?.fileName || ''
+      const isAudioDocument = Boolean(document && (
+        document.mimetype?.toLowerCase().startsWith('audio/') ||
+        /\.(aac|amr|flac|m4a|mp3|oga|ogg|opus|wav|weba)$/i.test(documentName)
+      ))
+      const audio = message.audioMessage || (isAudioDocument ? document : null)
+      const visualDocument = document && (
+        document.mimetype?.toLowerCase() === 'image/gif' ||
+        document.mimetype?.toLowerCase().startsWith('video/')
+      ) ? document : null
+      const visualGifImage = image?.mimetype?.toLowerCase() === 'image/gif' ? image : null
+      const caption = video?.caption || visualDocument?.caption || visualGifImage?.caption || ''
+      const callout = caption.trim().toLowerCase()
+      const wantsEmbeddedSound = callout.startsWith('!sound')
+      const wantsSeparateAudio = callout.startsWith('!asticker')
+
+      if (video && (video.caption || '').trim().toLowerCase().startsWith('!mp3')) {
+        try {
+          await send(jid, { text: 'sabar, lagi ekstrak audio jadi mp3' })
+          const mp3 = await videoToMp3(await download(msg))
+          await send(jid, { audio: mp3, mimetype: 'audio/mpeg', fileName: 'audio.mp3' })
+        } catch (error) {
+          console.error('[MP3] Failed:', error)
+          await send(jid, { text: error?.message === 'NO_AUDIO'
+            ? 'Video ini tidak punya audio.'
+            : 'Gagal membuat mp3. Coba video lain.' })
+        }
+        continue
+      }
+
+      if (image && !visualGifImage && (image.caption || '').trim().toLowerCase().startsWith('!stiker')) {
+        try {
+          await send(jid, { text: 'sabar, stiker lagi dibuat' })
+          const webp = await imageToSticker(await download(msg))
+          await send(jid, { sticker: webp })
+          await deleteSource(jid, msg.key)
+        } catch (error) {
+          console.error('[IMAGE STICKER] Failed:', error)
+          await send(jid, { text: 'Gagal membuat stiker. Coba foto lain.' })
+        }
+        continue
+      }
+
+      if (audio) {
+        const pending = pendingVisuals.get(pairKey)
+        if (!pending) continue
+        pendingVisuals.delete(pairKey)
+        if (Date.now() - pending.createdAt > 5 * 60 * 1000) {
+          await send(jid, { text: 'That visual expired. Send it again with the caption !ASticker, then send your audio.' })
+          continue
+        }
+
+        try {
+          await send(jid, { text: 'sabar gik buet audio stiker k' })
+          const audioBuffer = await download(msg)
+          await sendSoundSticker(jid, pending.visualBuffer, pending.visualExt, audioBuffer)
+          await deleteSource(jid, msg.key)
+          await deleteSource(jid, pending.key)
+        } catch (error) {
+          console.error('[SOUND] Failed:', error)
+          const response = error?.message === 'BAD_AUDIO_DURATION'
+            ? 'I couldn’t read that audio file. Try another one.'
+            : error?.message === 'BAD_VISUAL_DURATION'
+              ? 'I couldn’t read the GIF/video duration. Try another visual.'
+              : error?.message === 'MEDIA_TOO_SHORT'
+                ? 'That GIF/video or audio is too short to make a sticker.'
+                : 'Couldn’t make the sound sticker. Try another GIF/video or audio file.'
+          await send(jid, { text: response })
+        }
+        continue
+      }
+
+      const isGifDocument = visualDocument?.mimetype?.toLowerCase() === 'image/gif'
+      const isVisual = Boolean(video || ((wantsEmbeddedSound || wantsSeparateAudio) && (visualDocument || visualGifImage)))
+      if (!isVisual) continue
+
+      try {
+        if (video && (video.seconds || 0) > 20) {
+          await send(jid, { text: 'vidio panjang igak. minimal 20 detik, tulong.' })
+          continue
+        }
+
+        if (wantsSeparateAudio) {
+          const visualBuffer = await download(msg)
+          const visualExt = isGifDocument || visualGifImage ? '.gif' : '.mp4'
+          pendingVisuals.set(pairKey, { visualBuffer, visualExt, createdAt: Date.now(), key: msg.key })
+          await send(jid, { text: 'Visual siap. kirim audio e. waktu sampai 5 menit pantek.' })
+          continue
+        }
+
+        if (wantsEmbeddedSound) {
+          if (!video) {
+            await send(jid, { text: 'The !sound option needs a video with audio. Use !ASticker to pair a separate audio file.' })
+            continue
+          }
+          await send(jid, { text: 'sabar agk ekstrak ' })
+          await sendSoundSticker(jid, await download(msg))
+          await deleteSource(jid, msg.key)
+          continue
+        }
+
+        if (!video) continue
+        await send(jid, { text: 'stiker k jadi' })
+        const webp = await videoToSticker(await download(msg))
+        console.log('[STICKER] Size:', (webp.length / 1024).toFixed(0), 'KB')
+        await send(jid, { sticker: webp })
+        await deleteSource(jid, msg.key)
+      } catch (error) {
+        console.error('[MEDIA] Failed:', error)
+        const response = error?.message === 'NO_AUDIO'
+          ? 'This video has no audio track. Use !ASticker if you want to pair separate audio.'
+          : error?.message === 'BAD_VISUAL_DURATION'
+            ? 'I couldn’t read the video duration. Try another video.'
+            : error?.message === 'MEDIA_TOO_SHORT'
+              ? 'That video is too short to make a sticker.'
+              : 'Couldn’t make the sticker. Try another video.'
+        await send(jid, { text: response })
+      }
+    }
+  })
+}
