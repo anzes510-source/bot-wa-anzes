@@ -10,6 +10,7 @@ import { fetchNews, fetchTrends } from './news.js'
 import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
+import { ITEMS, drawGacha, getInventory, hasItem, rewardStreak } from './gacha.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
@@ -284,6 +285,13 @@ async function saveMutedMembers() {
           continue
         }
 
+        const lockTargetKeys = [targetParticipant.id, targetParticipant.phoneNumber, target]
+          .filter(Boolean).map((id) => `${jid}|${id}`)
+        if (command === '!lock' && await hasItem(lockTargetKeys, 'antilock')) {
+          await send(jid, { text: '🛡️ Target dilindungi Anti Lock! Perintah dibatalkan.' })
+          continue
+        }
+
         if (!mutedMembers.has(jid)) {
           mutedMembers.set(jid, new Set())
         }
@@ -300,6 +308,73 @@ async function saveMutedMembers() {
           await send(jid, { text: 'Member berhasil dibuka bungkamnya.' })
         }
 
+        continue
+      }
+
+// KICK / DEMOTE MEMBER (admin saja, kebal kalau punya item Anti Kick / Anti Demote)
+      if (jid.endsWith('@g.us') && ['!kick', '!demote'].includes(text.trim().toLowerCase().split(/\s+/)[0])) {
+        const command = text.trim().toLowerCase().split(/\s+/)[0]
+        const metadata = await sock.groupMetadata(jid)
+        const admins = metadata.participants
+          .filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+          .map(p => p.id)
+        const senderIds = [msg.key.participant, msg.key.participantAlt].filter(Boolean)
+
+        if (!senderIds.some(id => admins.includes(id))) {
+          await send(jid, { text: 'Hanya admin grup yang bisa menggunakan perintah ini.' })
+          continue
+        }
+
+        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        if (!target) {
+          await send(jid, { text: `Gunakan ${command} @member` })
+          continue
+        }
+
+        const targetParticipant = metadata.participants.find(p =>
+          p.id === target || p.phoneNumber === target
+        )
+        if (!targetParticipant) {
+          await send(jid, { text: 'Member tidak ditemukan.' })
+          continue
+        }
+
+        const targetKeys = [targetParticipant.id, targetParticipant.phoneNumber, target]
+          .filter(Boolean).map((id) => `${jid}|${id}`)
+
+        if (command === '!kick') {
+          if (targetParticipant.admin) {
+            await send(jid, { text: 'Admin tidak bisa di-kick.' })
+            continue
+          }
+          if (await hasItem(targetKeys, 'antikick')) {
+            await send(jid, { text: '🔓 Target dilindungi Anti Kick! Perintah dibatalkan.' })
+            continue
+          }
+          try {
+            await sock.groupParticipantsUpdate(jid, [targetParticipant.id], 'remove')
+            await send(jid, { text: 'Member dikeluarkan dari grup.' })
+          } catch (error) {
+            console.error('[KICK] Failed:', error.message)
+            await send(jid, { text: 'Gagal mengeluarkan member. Pastikan bot jadi admin grup.' })
+          }
+        } else {
+          if (!targetParticipant.admin) {
+            await send(jid, { text: 'Target bukan admin.' })
+            continue
+          }
+          if (await hasItem(targetKeys, 'antidemote')) {
+            await send(jid, { text: '👑 Target dilindungi Anti Demote! Perintah dibatalkan.' })
+            continue
+          }
+          try {
+            await sock.groupParticipantsUpdate(jid, [targetParticipant.id], 'demote')
+            await send(jid, { text: 'Status admin member dicabut.' })
+          } catch (error) {
+            console.error('[DEMOTE] Failed:', error.message)
+            await send(jid, { text: 'Gagal mencabut admin. Pastikan bot jadi admin grup.' })
+          }
+        }
         continue
       }
 
@@ -537,6 +612,9 @@ if (!botAdmin || !botAdmin.admin) {
           '• !audio — cek apakah bot menunggu audio',
           '• !absen — absen harian, catat streak (padam kalau 2 hari tidak absen)',
           '• !streak — lihat streak absen kamu',
+          '• !gacha — pakai 1 tiket gacha (tiap streak 7 hari dapat 1 tiket)',
+          '• !inventory — lihat tiket dan item kamu',
+          '• !iteminfo [id] — info item gacha dan peluangnya',
           '• !forex [pair] — analisis forex (kosong = pair utama, contoh: !forex eurusd)',
           '• !klasemenlaliga / !klasemeninggris / !klasemenbelanda / !klasemenjerman / !klasemenitalia — klasemen liga tertinggi',
           '• !izin / !cabut / !daftarizin — atur akses chat pribadi (owner)',
@@ -563,7 +641,8 @@ if (!botAdmin || !botAdmin.admin) {
           '*👥 KHUSUS GRUP (ADMIN)*',
           '• !lock @member — bungkam member',
           '• !unlock @member — buka bungkam member',
-          '• kick @tag — keluarkan member (bot harus admin)',
+          '• !kick @member — keluarkan member (bot harus admin)',
+          '• !demote @member — cabut status admin member (bot harus admin)',
           '• !tutup — grup hanya admin yang bisa chat',
           '• !buka — grup dibuka lagi untuk semua member',
           '• !banaudio — (balas audio/stiker) hapus & blokir, kiriman sama otomatis dihapus',
@@ -583,7 +662,9 @@ if (!botAdmin || !botAdmin.admin) {
         if (r.status === 'sudah') {
           await send(jid, { text: `Kamu sudah absen hari ini. Streak kamu: ${r.count} hari 🔥` })
         } else {
-          const note = r.broken ? '\nStreak sebelumnya padam, mulai lagi dari 1.' : ''
+          const got = await rewardStreak(`${jid}|${sender || jid}`, r.count)
+          const note = (r.broken ? '\nStreak sebelumnya padam, mulai lagi dari 1.' : '') +
+            (got ? `\n🎟️ Reward streak 7 hari! Kamu dapat ${got} tiket gacha. Pakai !gacha.` : '')
           await send(jid, { text: `✅ Absen tercatat! Streak kamu: ${r.count} hari 🔥${note}` })
         }
         continue
@@ -599,6 +680,37 @@ if (!botAdmin || !botAdmin.admin) {
           console.error('[STANDINGS] Failed:', error.message)
           await send(jid, { text: 'Gagal ambil klasemen sekarang. Coba lagi nanti.' })
         }
+        continue
+      }
+
+      if (streakCmd === '!gacha') {
+        const item = await drawGacha(`${jid}|${sender || jid}`)
+        if (!item) {
+          await send(jid, { text: 'Kamu belum punya tiket gacha. Dapat 1 tiket tiap streak 7 hari (!absen).' })
+        } else {
+          await send(jid, { text: `🎰 *GACHA!*\nKamu dapat: ${item.name} (${item.rarity})\n${item.desc}\n\nSisa tiket: ${item.tickets}` })
+        }
+        continue
+      }
+
+      if (streakCmd === '!inventory') {
+        const inv = await getInventory(`${jid}|${sender || jid}`)
+        const list = Object.entries(inv.items)
+          .filter(([, n]) => n > 0)
+          .map(([id, n]) => `• ${ITEMS[id].name} x${n} (${ITEMS[id].rarity})`)
+        await send(jid, { text: `🎒 *INVENTORY*\nTiket gacha: ${inv.tickets}\n\n${list.length ? list.join('\n') : 'Belum ada item.'}` })
+        continue
+      }
+
+      if (streakCmd === '!iteminfo') {
+        const arg = (text.trim().toLowerCase().split(/\s+/)[1] || '')
+        if (arg && !ITEMS[arg]) {
+          await send(jid, { text: `Item tidak ditemukan. Pilihan: ${Object.keys(ITEMS).join(', ')}` })
+          continue
+        }
+        const ids = arg ? [arg] : Object.keys(ITEMS)
+        const body = ids.map((id) => `${ITEMS[id].name} (${ITEMS[id].rarity})\nID: ${id} | Peluang: ${ITEMS[id].weight}%\n${ITEMS[id].desc}`).join('\n\n')
+        await send(jid, { text: `ℹ️ *INFO ITEM*\n\n${body}` })
         continue
       }
 

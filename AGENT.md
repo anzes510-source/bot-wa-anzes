@@ -3,26 +3,20 @@
 - Runtime: Node.js 20, dependencies di package.json dan node_modules.
 - File project sudah di root. Jangan taruh lagi di subfolder.
 - Session WhatsApp di folder auth/. Jangan dihapus kecuali pairing ulang.
-- Handler utama: src/message-handler.js (urutan: akses grup/izin, mute, banned audio, !banaudio, !izin, lock, tutup/buka grup, mini game, ig/yt/yta, ttv/tta, !menu, !ping, !absen/!streak/!forex, media).
+- Handler utama: src/message-handler.js (urutan: akses grup/izin, mute, banned audio, !banaudio, !izin, lock (cek Anti Lock), kick/demote (cek Anti Kick/Demote), tutup/buka, mini game, ig/yt/yta, ttv/tta, !menu, !ping, !absen/!streak/!gacha/!inventory/!iteminfo/!forex, klasemen, media).
 - Balasan bot dikirim sebagai reply (quote) ke pesan perintah member (variabel currentMsg dan fungsi send).
-- Hapus pesan perintah setelah hasil terkirim: !sound, !stiker, !mp3, !ig, !yt, !yta, !ttv, !tta (deleteSource, butuh bot admin di grup).
-- Akses: src/access.js. Owner = ALLOWED di src/config.js (MY_NUMBER 639750821557 dan 6285758315267) atau fromMe.
-  - Grup: bot hanya merespon di grup yang diaktifkan owner dengan !aktifgrup (src/allowed-groups.json). Semua member boleh. !nonaktifgrup mencabut.
-  - Chat pribadi: hanya owner dan nomor izin !izin 628xxx (src/allowed-users.json). !cabut, !daftarizin.
-  - Yang tidak punya akses diabaikan ([NO ACCESS] di log).
-- Mini game: src/games.js (!dadu, !koin, !suit, !tebakangka, !slot).
-- Media: src/media.js (videoToSticker, imageToSticker, videoToMp3, videoToParts).
-- Social: src/social.js pakai bin/yt-dlp. Ada cadangan jika path output kosong.
-- TikTok: src/tiktok.js (@kazedevid/tiktok-sup).
-- Blokir audio/stiker: !banaudio (balas pesan, admin), data src/banned-audio.json.
-- Skor bola: src/scores.js (ESPN, per hari). !info<liga> = skor hari ini + jadwal 7 hari ke depan (maks 5).
-- Streak absen: src/streak.js, data src/streak.json (kunci chatJid|sender, tanggal WIB). Padam kalau 2 hari berturut-turut tidak absen (bolong 1 hari masih aktif). Perintah !absen dan !streak.
-- Forex: src/forex.js, data kurs ECB dari api.frankfurter.dev/v2 (tanpa key, harian). !forex = 5 pair utama, !forex eurusd = satu pair. Analisis sederhana: perubahan 1 hari dan 7 hari, SMA7, sinyal tren. Tanpa AI.
-- Keterbatasan: stiker suara WhatsApp masuk sebagai pesan kosong di Baileys 7.0.0-rc14 (issue #2932).
+- Hapus pesan perintah setelah hasil terkirim: !sound, !stiker, !mp3, !ig, !yt, !yta, !ttv, !tta (deleteSource, butuh bot admin).
+- Akses: src/access.js. Owner = ALLOWED di src/config.js atau fromMe. Grup aktif lewat !aktifgrup. Chat pribadi lewat !izin/!cabut/!daftarizin.
+- Mini game: src/games.js (perubahan pernah ditolak, tanyakan dulu).
+- Media: src/media.js. Social: src/social.js (bin/yt-dlp). TikTok: src/tiktok.js.
+- Blokir audio/stiker: !banaudio, data src/banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
+- Skor bola: src/scores.js (ESPN). Klasemen: src/standings.js. Berita: src/news.js. Forex: src/forex.js (ECB via Frankfurter, tanpa AI).
+- Streak: src/streak.js (JANGAN diubah), data src/streak.json. Padam kalau 2 hari berturut-turut tidak absen.
+- Gacha: src/gacha.js, data src/gacha.json (kunci chatJid|sender). Tiket 1 tiap kelipatan 7 hari streak (milestone per user, reset saat streak mulai dari 1). Item: antilock (Legendary 5%), antikick (Epic 15%), antidemote (Rare 30%), luckycharm (Common 50%). Item aktif selama ada di inventory, tidak terpakai.
+- Kick/demote: !kick dan !demote (admin, bot harus admin grup), menggantikan "kick @tag" yang di menu sebelumnya tidak punya handler.
 - Menu: blok !menu di message-handler.js. Kalau tambah perintah, update menu juga.
-- User tidak mau watermark owner di stiker/teks (norak). Tampilan bersih.
-- Perubahan ke games.js pernah ditolak user; tanyakan dulu kalau ragu.
-- Panel: paket Standard, subdomain leon.kiospanel.my.id ke port 12255.
+- User tidak mau watermark owner di stiker/teks. Tampilan bersih.
+- Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255.
 - Known: !ping membalas "kontol" (belum dibahas dengan user).
-- Log "Connection closed. Reconnecting..." muncul setelah "Connected as" saat restart, lalu bot tersambung lagi. Penyebab belum diketahui.
-- Hati-hati saat edit_file di message-handler.js: edit sebelumnya pernah merusak baris import. Cek bagian atas file setelah edit.
+- Log "Connection closed. Reconnecting..." muncul setelah "Connected as" saat restart, bot tersambung lagi. Penyebab belum diketahui.
+- Hati-hati saat edit_file di message-handler.js: cek bagian import setelah edit.
