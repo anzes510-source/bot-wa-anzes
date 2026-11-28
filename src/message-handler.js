@@ -698,10 +698,6 @@ if (!botAdmin || !botAdmin.admin) {
           await send(jid, { text: 'Tidak bisa mencuri dari diri sendiri.' })
           continue
         }
-        if (isOwner({ participant: target }) || (member?.phoneNumber && isOwner({ participant: member.phoneNumber }))) {
-          await send(jid, { text: 'Ikan owner bot tidak bisa dicolong.' })
-          continue
-        }
         const victimKeys = [target, member?.id, member?.phoneNumber].filter(Boolean).map((id) => `${jid}|${id}`)
         const r = await stealFish(thiefKey, victimKeys)
         if (r.cooldown) {
