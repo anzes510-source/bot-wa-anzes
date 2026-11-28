@@ -1,14 +1,16 @@
-// Gacha reward streak: tiket, item, dan inventory per member (per chat). Disimpan permanen di src/gacha.json.
+// Gacha reward streak: tiket, item (dengan masa trial), dan inventory per member (per chat). Disimpan permanen di src/gacha.json.
 import { readFile, writeFile } from 'node:fs/promises'
 
 const file = new URL('./gacha.json', import.meta.url)
 const STREAK_REWARD_EVERY = 7
+const DAY = 86400000
 
+// days = masa trial per unit item (hari)
 export const ITEMS = {
-  antilock: { name: '🛡️ Anti Lock', rarity: 'Legendary', weight: 5, desc: 'Kebal dari perintah admin !lock. Aktif selama item ini ada di inventory.' },
-  antikick: { name: '🔓 Anti Kick', rarity: 'Epic', weight: 15, desc: 'Kebal dari perintah admin !kick. Aktif selama item ini ada di inventory.' },
-  antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, desc: 'Kebal dari perintah admin !demote. Aktif selama item ini ada di inventory.' },
-  luckycharm: { name: '🍀 Lucky Charm', rarity: 'Common', weight: 50, desc: 'Item koleksi, belum punya efek.' },
+  antilock: { name: '🛡️ Anti Lock', rarity: 'Legendary', weight: 5, days: 3, desc: 'Kebal dari perintah admin !lock selama masa trial.' },
+  antikick: { name: '🔓 Anti Kick', rarity: 'Epic', weight: 15, days: 5, desc: 'Kebal dari perintah admin !kick selama masa trial.' },
+  antidemote: { name: '👑 Anti Demote', rarity: 'Rare', weight: 30, days: 7, desc: 'Kebal dari perintah admin !demote selama masa trial.' },
+  luckycharm: { name: '🍀 Lucky Charm', rarity: 'Common', weight: 50, days: 14, desc: 'Item koleksi, belum punya efek.' },
 }
 
 let data = null
@@ -28,8 +30,18 @@ async function save() {
 }
 
 const entryOf = (key) => {
-  data[key] ??= { tickets: 0, items: {}, milestone: 0 }
+  data[key] ??= { tickets: 0, items: {}, expiry: {}, milestone: 0 }
+  data[key].expiry ??= {}
   return data[key]
+}
+
+// Menambah item dengan masa trial. Kalau trial sudah habis, hitungan dimulai dari nol lagi.
+function grant(entry, itemId, amount) {
+  const now = Date.now()
+  if ((entry.expiry[itemId] || 0) <= now) entry.items[itemId] = 0
+  const base = Math.max(now, entry.expiry[itemId] || 0)
+  entry.expiry[itemId] = base + ITEMS[itemId].days * DAY * amount
+  entry.items[itemId] = (entry.items[itemId] || 0) + amount
 }
 
 // Dipanggil setelah !absen berhasil. Memberi 1 tiket tiap kelipatan 7 hari streak, hanya sekali per pencapaian.
@@ -58,29 +70,36 @@ export async function drawGacha(key) {
     if (roll < 0) { id = itemId; break }
   }
   entry.tickets -= 1
-  entry.items[id] = (entry.items[id] || 0) + 1
+  grant(entry, id, 1)
   await save()
   return { id, ...ITEMS[id], tickets: entry.tickets }
 }
 
+// Item yang masih aktif saja: { id: { count, left } } dengan left = sisa milidetik trial
 export async function getInventory(key) {
   await load()
   const entry = entryOf(key)
-  return { tickets: entry.tickets, items: entry.items }
+  const now = Date.now()
+  const items = {}
+  for (const [id, count] of Object.entries(entry.items)) {
+    const left = (entry.expiry[id] || 0) - now
+    if (count > 0 && left > 0) items[id] = { count, left }
+  }
+  return { tickets: entry.tickets, items }
 }
 
 // Memberi item langsung (untuk tes owner). Masuk ke semua kunci yang diberikan.
 export async function grantItem(keys, itemId, amount = 1) {
   await load()
   for (const k of [...new Set(keys.filter(Boolean))]) {
-    const entry = entryOf(k)
-    entry.items[itemId] = (entry.items[itemId] || 0) + amount
+    grant(entryOf(k), itemId, amount)
   }
   await save()
 }
 
-// True kalau salah satu kunci (id member yang mungkin) punya item ini
+// True kalau salah satu kunci punya item ini dan masih dalam masa trial
 export async function hasItem(keys, itemId) {
   await load()
-  return keys.filter(Boolean).some((k) => (data[k]?.items?.[itemId] || 0) > 0)
+  const now = Date.now()
+  return keys.filter(Boolean).some((k) => (data[k]?.expiry?.[itemId] || 0) > now && (data[k]?.items?.[itemId] || 0) > 0)
 }

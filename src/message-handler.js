@@ -699,7 +699,7 @@ if (!botAdmin || !botAdmin.admin) {
         const metadata = await sock.groupMetadata(jid).catch(() => null)
         const member = metadata?.participants.find(p => p.id === target || p.phoneNumber === target)
         await grantItem([target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`), itemId, amount)
-        await send(jid, { text: `🎁 ${ITEMS[itemId].name} x${amount} diberikan ke member.` })
+        await send(jid, { text: `🎁 ${ITEMS[itemId].name} x${amount} diberikan ke member (trial ${ITEMS[itemId].days} hari per unit).` })
         continue
       }
 
@@ -716,8 +716,7 @@ if (!botAdmin || !botAdmin.admin) {
       if (streakCmd === '!inventory') {
         const inv = await getInventory(`${jid}|${sender || jid}`)
         const list = Object.entries(inv.items)
-          .filter(([, n]) => n > 0)
-          .map(([id, n]) => `• ${ITEMS[id].name} x${n} (${ITEMS[id].rarity})`)
+          .map(([id, v]) => `• ${ITEMS[id].name} x${v.count} (${ITEMS[id].rarity}) — sisa trial ${Math.ceil(v.left / 86400000)} hari`)
         await send(jid, { text: `🎒 *INVENTORY*\nTiket gacha: ${inv.tickets}\n\n${list.length ? list.join('\n') : 'Belum ada item.'}` })
         continue
       }
@@ -729,7 +728,7 @@ if (!botAdmin || !botAdmin.admin) {
           continue
         }
         const ids = arg ? [arg] : Object.keys(ITEMS)
-        const body = ids.map((id) => `${ITEMS[id].name} (${ITEMS[id].rarity})\nID: ${id} | Peluang: ${ITEMS[id].weight}%\n${ITEMS[id].desc}`).join('\n\n')
+        const body = ids.map((id) => `${ITEMS[id].name} (${ITEMS[id].rarity})\nID: ${id} | Peluang: ${ITEMS[id].weight}%\nTrial: ${ITEMS[id].days} hari\n${ITEMS[id].desc}`).join('\n\n')
         await send(jid, { text: `ℹ️ *INFO ITEM*\n\n${body}` })
         continue
       }
