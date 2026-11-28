@@ -91,6 +91,38 @@
         "kg": 1.1,
         "price": 5500,
         "at": 1795886089513
+      },
+      {
+        "id": "MX0PJEFW5",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.1,
+        "price": 37800,
+        "at": 1795888322780
+      },
+      {
+        "id": "MX0PJLT76",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 85.6,
+        "price": 29960000,
+        "at": 1795888332331
+      },
+      {
+        "id": "MX0PK7S27",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 241,
+        "price": 28920000,
+        "at": 1795888360802
+      },
+      {
+        "id": "MX0PTMQ98",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 6.4,
+        "price": 140800,
+        "at": 1795888800081
       }
     ]
   },
@@ -399,6 +431,38 @@
         "kg": 0.1,
         "price": 550,
         "at": 1795888107671
+      },
+      {
+        "id": "MX0PF2ZV1",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.8,
+        "price": 37800,
+        "at": 1795888121323
+      },
+      {
+        "id": "MX0PFAR52",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 51.9,
+        "price": 6747000,
+        "at": 1795888131377
+      },
+      {
+        "id": "MX0PG7AR3",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 209.4,
+        "price": 83760000,
+        "at": 1795888173555
+      },
+      {
+        "id": "MX0PGYPH4",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 10.8,
+        "price": 756000,
+        "at": 1795888209077
       }
     ]
   }

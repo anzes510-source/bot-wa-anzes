@@ -14,6 +14,7 @@ import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from
 import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish } from './fishing.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
+import { blackjackReply } from './blackjack.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -492,6 +493,12 @@ if (!botAdmin || !botAdmin.admin) {
       const gameReply = playGame(text)
       if (gameReply) {
         await send(jid, { text: gameReply })
+        continue
+      }
+
+      const bjReply = blackjackReply(`${jid}|${sender || jid}`, text)
+      if (bjReply) {
+        await send(jid, { text: bjReply })
         continue
       }
 

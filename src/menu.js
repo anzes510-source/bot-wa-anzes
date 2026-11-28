@@ -106,6 +106,8 @@ const GAMES = [
   '• !suit batu/gunting/kertas',
   '• !tebakangka <1-10>',
   '• !slot — mesin slot',
+  '• !blackjack — main blackjack lawan bandar',
+  '• !hit / !stand — ambil kartu / berhenti',
   '• !roast @member — roasting (di grup)',
 ].join('\n')
 
