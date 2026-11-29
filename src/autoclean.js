@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, rename, writeFile } from 'node:fs/promises'
 
 // Hapus pesan otomatis di satu grup: setiap LIMIT pesan, semua pesan yang tercatat dihapus,
 // kecuali perintah !fishauto dari member. Pesan bot (termasuk gambar) ikut dihapus.
@@ -31,8 +31,13 @@ async function load() {
   }
 }
 
-async function save() {
-  await writeFile(file, JSON.stringify(pending))
+// Penulisan diantre dan lewat file sementara, supaya data tidak tercampur saat dua penulisan bersamaan
+let saving = Promise.resolve()
+const tmpFile = new URL('./autoclean.json.tmp', import.meta.url)
+function save() {
+  const data = JSON.stringify(pending)
+  saving = saving.then(() => writeFile(tmpFile, data)).then(() => rename(tmpFile, file))
+  return saving
 }
 
 function remember(id) {

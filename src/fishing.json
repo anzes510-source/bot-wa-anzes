@@ -13119,6 +13119,70 @@
         "kg": 207.9,
         "price": 7276500,
         "at": 1795965152742
+      },
+      {
+        "id": "MX1ZAE2V5",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 91.7,
+        "price": 1375500,
+        "at": 1795965164742
+      },
+      {
+        "id": "MX1ZANCF6",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 176.2,
+        "price": 2643000,
+        "at": 1795965176750
+      },
+      {
+        "id": "MX1ZAWLS7",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 14.9,
+        "price": 67050,
+        "at": 1795965188752
+      },
+      {
+        "id": "MX1ZB5V88",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 540,
+        "at": 1795965200753
+      },
+      {
+        "id": "MX1ZBOE79",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 600,
+        "at": 1795965224766
+      },
+      {
+        "id": "MX1ZBXNRA",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 9.6,
+        "price": 21120,
+        "at": 1795965236775
+      },
+      {
+        "id": "MX1ZCG6MB",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 240,
+        "at": 1795965260782
+      },
+      {
+        "id": "MX1ZCPG5C",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 140.1,
+        "price": 1681200,
+        "at": 1795965272789
       }
     ],
     "gear": {
