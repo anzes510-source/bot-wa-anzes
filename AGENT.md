@@ -1,28 +1,23 @@
 # Bot WA (WhatsSound)
-- Entry file: index.js di root /home/container (MAIN_FILE = index.js). Reconnect otomatis saat "Connection closed" (index.js baris 59-67).
-- Runtime: Node.js 20, dependencies di package.json dan node_modules.
-- File project sudah di root. Jangan taruh lagi di subfolder.
-- Session WhatsApp di folder auth/. Jangan dihapus kecuali pairing ulang.
-- Handler utama: src/message-handler.js. Urutan: akses grup/izin, pengaturan fitur grup (!groupfitur dll), gate kategori fitur grup, mute, banned audio, !banaudio, !izin, lock, kick/demote, tutup/buka, mini game, ig/yt/yta, ttv/tta, menu (menuFor), !ping, blok streakCmd (!absen, !streak, !give, !fish dan turunannya, !gacha, !inventory, !iteminfo, !forex), klasemen, media.
-- FITUR PER GRUP: src/groupfeatures.js, data src/group-features.json (key = Group JID, kategori belum tercatat = aktif). Kategori: admin, info, rpg, crafting, unduh, forex, games. Pemetaan command di CMD_CATEGORY. Owner: !groupfitur, !enablefitur <kat>, !disablefitur <kat>, !fiturall, !fiturnone (hanya di grup). Command baru wajib ditambah ke CMD_CATEGORY.
-- MENU: src/menu.js (menuFor(text, isOn)). Di grup, !menu hanya menampilkan kategori aktif (format kotak ANZES BOT). Chat pribadi tetap menu lengkap. Setiap kali tambah/hapus command, update src/menu.js juga.
-- TUTUP BOT: src/botpause.js, data src/bot-paused.json. Owner !tutupbot / !bukabot.
-- Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js). Grup aktif lewat !aktifgrup. Chat pribadi lewat !izin/!cabut/!daftarizin.
-- Mini game: src/games.js (JANGAN diubah tanpa tanya dulu). Blackjack di src/blackjack.js (tanpa taruhan).
-- Media: src/media.js. Social: src/social.js (bin/yt-dlp). TikTok: src/tiktok.js.
-- Blokir audio/stiker: !banaudio, data src/banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
-- Skor bola: src/scores.js (ESPN). Klasemen: src/standings.js. Berita: src/news.js. Forex: src/forex.js (ECB via Frankfurter, tanpa AI).
-- Streak: src/streak.js (JANGAN diubah), data src/streak.json. Padam kalau 2 hari berturut-turut tidak absen.
-- Gacha dan inventory: src/gacha.js, data src/gacha.json (kunci chatJid|sender). Tiket tiap 7 hari streak. Item: antilock, antikick, antidemote, luckycharm, pelukikan (trial 2 hari), sempakmaling (dari !fish 2%).
-- Mancing: src/fishing.js, data src/fishing.json. !fish saja (!mancing sudah dihapus). !colongikan @member: 30%, cooldown 1 jam, butuh sempakmaling, batal kalau korban punya pelukikan.
+- Entry: index.js di root /home/container (MAIN_FILE = index.js). Node.js 20, ESM. Reconnect otomatis saat "Connection closed" (index.js baris 59-67). Online = log "Connected as ...".
+- File project di root, jangan dipindah ke subfolder. Session WhatsApp di auth/, jangan dihapus kecuali pairing ulang.
+- Handler utama: src/message-handler.js. Urutan: akses grup/izin, !groupfitur dll, gate kategori grup, mute, banaudio, !izin, lock/kick/demote, tutup/buka, mini game, ig/yt, ttv, menu (menuFor), !ping, blok streakCmd (absen, streak, give, fish, gacha, inventory, iteminfo, forex, pancing, shop, shopinfo, buy, use, fishauto, fishstop), klasemen, media. Setelah edit, cek bagian import (baris 1-22).
+- FITUR PER GRUP: src/groupfeatures.js, data group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY (!fishstop sengaja tidak dibatasi).
+- MENU: src/menu.js (menuFor). Setiap tambah/hapus command, update menu.js juga.
+- TUTUP BOT: src/botpause.js, data bot-paused.json. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
+- src/games.js JANGAN diubah tanpa tanya. Streak: src/streak.js JANGAN diubah.
+- Gacha dan inventory: src/gacha.js, data gacha.json (kunci chatJid|sender). Item: antilock, antikick, antidemote, luckycharm, pelukikan, sempakmaling.
+- Mancing: src/fishing.js, data fishing.json. Uang = money (Uang ikan). Perlengkapan per user di field gear {premium, auto, bait, jimat, jimatUntil}. Semua tulis data lewat fishing.js. !colongikan 30%, cooldown 1 jam.
+- SHOP & PANCING: src/shop.js (katalog 4 item, BOOST, findShopItem, shopInfoText). Auto Fishing Rp500.000 permanen, Umpan Gacor Rp10.000/umpan, Pancing Premium Rp250.000 permanen, Jimat Rp75.000/jimat (30 menit).
+- Bonus rate: umpan +0.2 dan premium +0.1 untuk Uncommon ke atas (maks 1.3). Jimat x1.1 untuk Rare ke atas. Umpan habis 1 per lemparan. Common menyerap selisih, gagal tetap 20%. Cooldown manual 3 detik.
+- src/autofish.js: Auto Fishing tiap 5 detik, satu timer per user, hanya di memori (restart menghentikan), berhenti saat !tutupbot. Ringkasan dikirim saat !fishstop.
+- GAMBAR: src/inventory-card.js. renderInventoryCard (!inventory), renderSheet (template), renderShop (!shop), renderGear (!pancing). Dependency sharp ^0.35.5. Font server hanya DejaVu, tanpa emoji, ikon digambar SVG. Render gagal -> pesan teks singkat.
+- Media: src/media.js. Social: src/social.js (bin/yt-dlp). TikTok: src/tiktok.js. Forex: src/forex.js (tanpa AI). Skor: src/scores.js. Klasemen: src/standings.js. Berita: src/news.js. Blackjack: src/blackjack.js (tanpa taruhan).
+- Blokir audio/stiker: !banaudio, data banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
 - !give @member <item> [jumlah]: hanya owner.
-- User tidak mau watermark owner di stiker/teks. Tampilan bersih, tidak norak. User khawatir biaya AI, fitur sebaiknya tanpa AI.
 - Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
-- Known: !ping membalas "kontol" (belum dibahas dengan user).
-- Known: handler legacy 'kick' tanpa tanda ! di message-handler.js masih ada (kena gate admin).
-- Log "Connection closed. Reconnecting..." sempat muncul setelah "Connected as" saat restart. Penyebab belum diketahui.
-- Hati-hati saat edit_file di message-handler.js: cek bagian import setelah edit.
-- INVENTORY GAMBAR: !inventory kirim SATU PNG. Renderer src/inventory-card.js (renderInventoryCard({name, inv, fish}), SVG lalu sharp). Data: getInventory (gacha.js) + fishCollection (fishing.js). Render gagal -> pesan teks singkat.
-- Dependency baru: sharp ^0.35.5 (sudah ada di node_modules, sekarang di package.json). Font server hanya DejaVu, tanpa emoji, jadi ikon digambar SVG.
-- Backup sebelum ubah: src/message-handler copy.js, src/fishing copy.js, package copy.json.
-- Crafting/material RPG: belum ada datanya di project, belum masuk kartu.
+- User tidak mau watermark owner. Tampilan bersih. Khawatir biaya AI: fitur tanpa AI.
+- Known: !ping membalas "kontol" (belum dibahas). Handler legacy 'kick' tanpa ! masih ada (kena gate admin). "Connection closed" sempat muncul setelah "Connected as" saat restart, penyebab belum diketahui.
+- Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, dan kategori grup. Crafting/material RPG belum ada datanya.
+- Backup copy (boleh dihapus): src/*copy*.js, package copy.json.
+- Harga jual ikan (src/fishing.js FISH_LIST, Rp per kg) sudah diturunkan 10x, supaya sebanding dengan harga shop (keputusan pengguna: harga item tetap). Rata-rata per ikan sekarang: Common ~1 ribu, Uncommon ~16 ribu, Rare ~91 ribu, Epic ~2,5 juta, Legendary ~8,7 juta. Ikan yang sudah tertangkap menyimpan harga lama di catches.
