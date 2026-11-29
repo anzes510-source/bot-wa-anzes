@@ -140,7 +140,7 @@ function pickRarity(boost) {
 
 // Satu kali mancing = paling banyak satu tangkapan. Cooldown diset sebelum acak, jadi spam tidak bisa dobel reward.
 // Umpan Gacor dipakai 1 tiap lemparan (berhasil atau gagal). Kalau umpan habis, rate kembali normal.
-export async function fish(key) {
+export async function fish(key, name) {
   const now = Date.now()
   if (now - (cooldowns.get(key) || 0) < COOLDOWN_MS) return { cooldown: true }
   cooldowns.set(key, now)
@@ -162,6 +162,7 @@ export async function fish(key) {
   const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: Math.round(kg * f.perKg), at: now }
 
   entry.catches.push(item)
+  if (name) entry.name = name
   await save()
   return { ok: true, item, emoji: rarity.emoji, boost, baitUsed, bait: entry.gear.bait }
 }
@@ -276,6 +277,16 @@ export function fishdexText() {
   return lines.join('\n')
 }
 
+// Simpan nama WhatsApp pemain (pushName) di entri yang sudah ada, untuk ditampilkan di leaderboard. Tidak membuat entri baru.
+export async function setPlayerName(key, name) {
+  if (!name) return
+  await load()
+  const e = data[key]
+  if (!e || e.name === name) return
+  e.name = name
+  await save()
+}
+
 // Ranking pemancing di satu grup/chat: jenis ikan terbanyak, lalu rarity terbaik, lalu jumlah ikan.
 // Dipakai juga oleh gambar !fishleaderboard (inventory-card.js). kg = total berat semua ikan pemain.
 export async function fishLeaderboardRows(chatJid) {
@@ -286,7 +297,7 @@ export async function fishLeaderboardRows(chatJid) {
     const species = new Set(entry.catches.map((c) => c.name))
     const best = entry.catches.reduce((b, c) => (RARITY_INDEX[c.rarity] > RARITY_INDEX[b.rarity] ? c : b))
     rows.push({
-      who: bare(key.split('|')[1]),
+      who: entry.name || bare(key.split('|')[1]),
       species: species.size,
       total: entry.catches.length,
       kg: entry.catches.reduce((s, c) => s + c.kg, 0),

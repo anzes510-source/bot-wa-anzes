@@ -415,10 +415,9 @@ export async function renderFishdex({ name }) {
 }
 
 // Gambar !fishleaderboard: ranking pemancing dari fishLeaderboardRows() di fishing.js (urutan dan hitungan tidak diubah).
-// rows: semua pemain grup, sudah terurut. Yang ditampilkan 10 besar, sama dengan teks lama.
+// rows: semua pemain grup yang punya ikan, sudah terurut (pemain tanpa ikan sudah disaring di fishLeaderboardRows).
 export function renderLeaderboard({ name, rows }) {
-  const top = rows.slice(0, 10)
-  const cards = top.map((r, i) => prepare({
+  const cards = rows.map((r, i) => prepare({
     style: RARITY[r.best.rarity] || RARITY.Common,
     icon: 'fish',
     name: r.who,

@@ -24,3 +24,4 @@
 - Backup copy (boleh dihapus): src/*copy*.js, package copy.json, index copy*.js.
 - Belum dites di WhatsApp: !give item shop, !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup, autoclean 500 pesan dan !hapussemuapesan.
 - Notif "Bot mati" belum dites (sockOpen).
+- LEADERBOARD: !fishleaderboard kirim satu gambar (renderLeaderboard di src/inventory-card.js). Data dari fishLeaderboardRows() di src/fishing.js (urutan sama dengan teks lama, ditambah total kg). fishLeaderboardText tetap ada sebagai cadangan. Top 3 pakai penanda emas, perak, perunggu. Backup commit d0bc043.

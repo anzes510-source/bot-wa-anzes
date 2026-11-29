@@ -11,7 +11,7 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
+import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, gearStatus, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
 import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
@@ -794,9 +794,10 @@ if (!botAdmin || !botAdmin.admin) {
       if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
         const fishKey = `${jid}|${sender || jid}`
         const arg = text.trim().slice(streakCmd.length).trim()
+        await setPlayerName(fishKey, msg.pushName)
 
         if (streakCmd === '!fish') {
-          const r = await fish(fishKey)
+          const r = await fish(fishKey, msg.pushName)
           if (r.cooldown) {
             await send(jid, { text: '🎣 Sabar, tunggu 3 detik sebelum mancing lagi!' })
           } else if (!r.ok) {
@@ -855,6 +856,7 @@ if (!botAdmin || !botAdmin.admin) {
 
       if (['!pancing', '!shop', '!shopinfo', '!buy', '!use', '!fishauto', '!fishstop'].includes(streakCmd)) {
         const gearKey = `${jid}|${sender || jid}`
+        await setPlayerName(gearKey, msg.pushName)
         const args = text.trim().split(/\s+/).slice(1)
         const arg = args.join(' ')
         const who = msg.pushName || bare(sender || jid)

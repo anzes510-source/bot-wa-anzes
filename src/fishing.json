@@ -8122,12 +8122,36 @@
         "kg": 0.5,
         "price": 150,
         "at": 1795968921511
+      },
+      {
+        "id": "MX21ZA4D0",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 585,
+        "at": 1795969685244
+      },
+      {
+        "id": "MX21ZJDO1",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 131,
+        "price": 1572000,
+        "at": 1795969697244
+      },
+      {
+        "id": "MX2201WC3",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 24.9,
+        "price": 149400,
+        "at": 1795969721244
       }
     ],
     "gear": {
       "premium": true,
       "auto": true,
-      "bait": 1914,
+      "bait": 1909,
       "jimat": 3,
       "jimatUntil": 1795968757867
     }
@@ -16295,12 +16319,28 @@
         "kg": 0.2,
         "price": 110,
         "at": 1795968922133
+      },
+      {
+        "id": "MX2201S82",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 157.8,
+        "price": 6312000,
+        "at": 1795969721096
+      },
+      {
+        "id": "MX220B1N4",
+        "name": "Leviathan",
+        "rarity": "Mythic",
+        "kg": 154.9,
+        "price": 12392000,
+        "at": 1795969733099
       }
     ],
     "gear": {
       "premium": true,
       "auto": true,
-      "bait": 90,
+      "bait": 87,
       "jimat": 0,
       "jimatUntil": 1795969908997
     }
