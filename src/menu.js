@@ -127,9 +127,28 @@ const CATEGORY = {
   '!games': GAMES,
 }
 
+// Daftar kategori untuk menu grup (urutan sama dengan MAIN)
+const MENU_ITEMS = [
+  ['admin', '👑', '!admin'],
+  ['info', '📰', '!info'],
+  ['rpg', '🎮', '!RPG'],
+  ['crafting', '🎨', '!crafting'],
+  ['unduh', '📥', '!unduh'],
+  ['forex', '📈', '!forex'],
+  ['games', '🎯', '!games'],
+]
+
+// Menu grup: hanya kategori yang aktif di grup itu. isOn(cat) dari groupfeatures.js.
+function groupMenu(isOn) {
+  const lines = MENU_ITEMS.filter(([cat]) => isOn(cat)).map(([, emoji, name]) => `┃ ${emoji} ${name}`)
+  if (!lines.length) return '🤖 *ANZES BOT*\n\nSemua fitur di grup ini sedang nonaktif.'
+  return ['🤖 *ANZES BOT*', '', '╭━━━「 MENU 」', ...lines, '╰━━━━━━━━━━'].join('\n')
+}
+
 // Balas teks menu kalau pesan adalah !menu, !help, atau nama kategori. Selain itu null.
-export function menuFor(text) {
+// isOn: opsional, dipanggil di grup untuk menyaring kategori yang nonaktif.
+export function menuFor(text, isOn) {
   const cmd = String(text).trim().toLowerCase()
-  if (cmd === '!menu' || cmd === '!help') return MAIN
+  if (cmd === '!menu' || cmd === '!help') return isOn ? groupMenu(isOn) : MAIN
   return Object.hasOwn(CATEGORY, cmd) ? CATEGORY[cmd] : null
 }

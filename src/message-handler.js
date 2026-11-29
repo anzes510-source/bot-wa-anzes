@@ -16,6 +16,7 @@ import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
 import { isBotPaused, loadBotPause, setBotPaused } from './botpause.js'
+import { CATEGORIES, categoryOf, featuresText, isCategoryOn, loadGroupFeatures, setAllCategories, setCategory } from './groupfeatures.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -172,6 +173,47 @@ async function saveMutedMembers() {
       if (!allowed) {
         console.log('[NO ACCESS]', isGroup ? jid : sender)
         continue
+      }
+
+      // PENGATURAN FITUR PER GRUP (owner saja)
+      await loadGroupFeatures()
+      if (['!groupfitur', '!enablefitur', '!disablefitur', '!fiturall', '!fiturnone'].includes(firstWord)) {
+        if (!isOwner(msg.key)) {
+          await send(jid, { text: 'Hanya owner bot yang bisa mengatur fitur grup.' })
+          continue
+        }
+        if (!isGroup) {
+          await send(jid, { text: 'Pengaturan fitur dilakukan di grup yang mau diatur.' })
+          continue
+        }
+        const arg = text.trim().toLowerCase().split(/\s+/)[1]?.replace(/^!/, '') || ''
+        if (firstWord === '!groupfitur') {
+          await send(jid, { text: `⚙️ *FITUR GRUP INI*\n\n${featuresText(jid)}` })
+        } else if (firstWord === '!fiturall' || firstWord === '!fiturnone') {
+          const on = firstWord === '!fiturall'
+          await setAllCategories(jid, on)
+          await send(jid, { text: on ? 'Semua fitur diaktifkan di grup ini.' : 'Semua fitur dinonaktifkan di grup ini.' })
+        } else if (!CATEGORIES.includes(arg)) {
+          await send(jid, { text: `Pakai: ${firstWord} <kategori>\nKategori: ${CATEGORIES.join(', ')}` })
+        } else {
+          const on = firstWord === '!enablefitur'
+          await setCategory(jid, arg, on)
+          await send(jid, { text: `${on ? '✅ Diaktifkan' : '⛔ Dinonaktifkan'}: !${arg} di grup ini.` })
+        }
+        continue
+      }
+
+      // CEK FITUR PER GRUP: kategori yang nonaktif tidak dijalankan di grup itu (berlaku juga untuk owner)
+      if (isGroup) {
+        const gateText = text || message.videoMessage?.caption || message.imageMessage?.caption || message.documentMessage?.caption || ''
+        const cat = categoryOf(gateText)
+        if (cat && !isCategoryOn(jid, cat)) {
+          // Kata tanpa "!" (handler kick lama) diam saja, supaya chat biasa tidak dibalas
+          if (gateText.trim().startsWith('!')) {
+            await send(jid, { text: '⛔ FITUR TIDAK TERSEDIA\n\nMaaf, fitur ini tidak diaktifkan untuk grup ini.\n\nSilakan gunakan fitur yang tersedia di grup ini.' })
+          }
+          continue
+        }
       }
 
 // AUTO DELETE MUTED MEMBER MESSAGES
@@ -627,7 +669,7 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      const menuReply = menuFor(text)
+      const menuReply = menuFor(text, isGroup ? (cat) => isCategoryOn(jid, cat) : undefined)
       if (menuReply) {
         await send(jid, { text: menuReply })
         continue
@@ -736,6 +778,10 @@ if (!botAdmin || !botAdmin.admin) {
           } else {
             const f = r.item
             await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!` })
+            if (Math.random() < 0.02) {
+              await grantItem([fishKey], 'pelukikan', 1)
+              await send(jid, { text: '🫂 Bonus! Kamu juga dapat *Peluk Ikan*. Item ini menjaga ikanmu dari !colongikan (trial 2 hari).' })
+            }
             if (Math.random() < 0.02) {
               await grantItem([fishKey], 'sempakmaling', 1)
               await send(jid, { text: '🩲 Bonus! Kamu juga dapat *Sempak Akbar Maling*. Pakai !colongikan @member untuk mencuri ikan orang.' })
