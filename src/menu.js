@@ -26,12 +26,20 @@ const ADMIN = [
   '• !buka — semua bisa chat lagi',
   '• !banaudio — blokir audio/stiker (balas pesannya)',
   '• !unbanaudio — buka blokir (balas pesannya)',
+].join('\n')
+
+const OWNER = [
+  '🔐 *OWNER*',
   '',
-  '*Owner*',
-  '• !aktifgrup / !nonaktifgrup',
-  '• !izin / !cabut / !daftarizin',
-  '• !give @member <item> [jumlah]',
+  '• !aktifgrup / !nonaktifgrup — aktifkan grup',
+  '• !izin / !cabut / !daftarizin — izin chat pribadi',
+  '• !give @member <item> [jumlah] — kirim item',
   '• !tutupbot / !bukabot — bot diam atau aktif lagi',
+  '',
+  '*Fitur per grup (di grup)*',
+  '• !groupfitur — lihat status fitur grup',
+  '• !enablefitur / !disablefitur <kategori>',
+  '• !fiturall / !fiturnone — semua aktif / nonaktif',
 ].join('\n')
 
 const INFO = [
@@ -119,6 +127,7 @@ const GAMES = [
 
 const CATEGORY = {
   '!admin': ADMIN,
+  '!owner': OWNER,
   '!info': INFO,
   '!rpg': RPG,
   '!crafting': CRAFTING,

@@ -670,7 +670,9 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      const menuReply = menuFor(text, isGroup ? (cat) => isCategoryOn(jid, cat) : undefined)
+      // !owner hanya untuk owner. Non-owner diabaikan seperti command tidak dikenal.
+      const ownerMenuBlocked = String(text).trim().toLowerCase() === '!owner' && !isOwner(msg.key)
+      const menuReply = ownerMenuBlocked ? null : menuFor(text, isGroup ? (cat) => isCategoryOn(jid, cat) : undefined)
       if (menuReply) {
         await send(jid, { text: menuReply })
         continue
