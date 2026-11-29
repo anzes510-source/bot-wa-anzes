@@ -1345,7 +1345,8 @@
       "bait": 0,
       "jimat": 9,
       "jimatUntil": 1795968749588
-    }
+    },
+    "name": "anzesprmdhn"
   },
   "120363042296661419@g.us|5497742733399@lid": {
     "money": 0,
@@ -9694,7 +9695,7 @@
     ]
   },
   "120363414336123006@g.us|50505275424989@lid": {
-    "money": 523609000,
+    "money": 522609000,
     "catches": [
       {
         "id": "MX17IBZS2R",
@@ -16335,15 +16336,32 @@
         "kg": 154.9,
         "price": 12392000,
         "at": 1795969733099
+      },
+      {
+        "id": "MX222F970",
+        "name": "Bari Hitam",
+        "rarity": "Epic",
+        "kg": 59.3,
+        "price": 830200,
+        "at": 1795969831865
+      },
+      {
+        "id": "MX222XS31",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 207.1,
+        "price": 8284000,
+        "at": 1795969855875
       }
     ],
     "gear": {
       "premium": true,
       "auto": true,
-      "bait": 87,
-      "jimat": 0,
+      "bait": 83,
+      "jimat": 1,
       "jimatUntil": 1795969908997
-    }
+    },
+    "name": "MUHAMMAD KEVIN K P"
   },
   "120363414336123006@g.us|74053910032425@lid": {
     "money": 118850000,
@@ -19669,7 +19687,7 @@
       "auto": 15,
       "umpan": 0,
       "premium": 29,
-      "jimat": 39
+      "jimat": 38
     }
   },
   "120363414336123006@g.us|6289692126700@s.whatsapp.net": {

@@ -423,8 +423,8 @@ export function renderLeaderboard({ name, rows }) {
     name: r.who,
     label: `${r.species} JENIS`,
     count: null,
-    desc: `Total ikan: ${r.total} ekor`,
-    extra: `Total berat: ${r.kg.toFixed(1)} KG`,
+    desc: `Ikan terbaik: ${r.best.name} (${r.best.rarity})`,
+    extra: `Total ikan: ${r.total} ekor\nTotal berat: ${r.kg.toFixed(1)} KG`,
     rank: i + 1,
   }))
   const totalFish = rows.reduce((s, r) => s + r.total, 0)
