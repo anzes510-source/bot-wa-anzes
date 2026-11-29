@@ -5522,12 +5522,52 @@
         "kg": 347.6,
         "price": 15642000,
         "at": 1795964477945
+      },
+      {
+        "id": "MX1Z6IE80",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 100,
+        "at": 1795964983711
+      },
+      {
+        "id": "MX1Z6RNM1",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.5,
+        "price": 3150,
+        "at": 1795964995714
+      },
+      {
+        "id": "MX1Z70WZ2",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 3.5,
+        "price": 7000,
+        "at": 1795965007714
+      },
+      {
+        "id": "MX1Z7SPN3",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 97.9,
+        "price": 1272700,
+        "at": 1795965043739
+      },
+      {
+        "id": "MX1Z81Z84",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 150,
+        "at": 1795965055747
       }
     ],
     "gear": {
       "premium": true,
       "auto": true,
-      "bait": 2123,
+      "bait": 2113,
       "jimat": 4,
       "jimatUntil": 1795958179782
     }
@@ -13039,6 +13079,46 @@
         "kg": 0.4,
         "price": 200,
         "at": 1795964279867
+      },
+      {
+        "id": "MX1Z8L8V0",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 4.6,
+        "price": 32200,
+        "at": 1795965080717
+      },
+      {
+        "id": "MX1Z8UI51",
+        "name": "Crystal Narwhal",
+        "rarity": "Legendary",
+        "kg": 318.7,
+        "price": 14341500,
+        "at": 1795965092717
+      },
+      {
+        "id": "MX1Z9D0Y2",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 20.6,
+        "price": 92700,
+        "at": 1795965116721
+      },
+      {
+        "id": "MX1Z9MAB3",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.1,
+        "price": 9180,
+        "at": 1795965128723
+      },
+      {
+        "id": "MX1ZA4TJ4",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 207.9,
+        "price": 7276500,
+        "at": 1795965152742
       }
     ],
     "gear": {
