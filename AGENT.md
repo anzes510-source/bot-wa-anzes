@@ -21,3 +21,4 @@
 - Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notifikasi tangkapan, pancing patah, kategori grup. Crafting/material RPG belum ada datanya.
 - Backup copy (boleh dihapus): src/*copy*.js, package copy.json.
 - Harga jual ikan sudah diturunkan 10x (FISH_LIST per kg). Ikan lama di catches menyimpan harga lama. !jualikan semua atau !jualikan <rarity> lewat sellFish.
+- STOK SHOP: src/shop.js STOCK_START (auto 15, umpan 100, premium 30, jimat 50), RESTOCK_MS 24 jam, restockLabel (WIB). Stok di fishing.json key __shop {restockAt, stock}, diatur refreshStock() di fishing.js. buyItem mengembalikan error 'stock' saat habis. Gambar !shop menampilkan stok toko dan waktu restock.
