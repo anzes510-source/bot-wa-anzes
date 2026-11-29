@@ -1,41 +1,84 @@
 // Auto Fishing: memancing otomatis tiap 5 detik per user. Timer hanya di memori, jadi restart bot menghentikan semuanya (tidak jalan liar).
-// Satu user hanya punya satu timer. Hasil tidak dikirim per ikan (biar tidak spam), ringkasannya dikirim saat berhenti.
+// Satu user hanya punya satu sesi. Setiap tangkapan langsung dikirim sebagai notifikasi (sederhana untuk Common/Uncommon, spesial untuk Rare ke atas).
+// Hasil tetap lewat fish() di fishing.js, jadi inventory, rarity, berat, harga, dan bonus perlengkapan sama dengan !fish manual.
 import { fish } from './fishing.js'
 import { isBotPaused } from './botpause.js'
 
 export const AUTO_INTERVAL_MS = 5000
-const running = new Map() // key -> { timer, busy, catches, startedAt, notify }
+const running = new Map() // key -> { timer, busy, pending, stopped, catches, rare, startedAt, notify }
+
+// Gaya notifikasi per rarity. Common dan Uncommon tidak punya gaya khusus (tampilan sederhana).
+const STYLE = {
+  Rare: { title: '🎣 NICE CATCH!', line: '━━━━━━━━━━━━━━━━' },
+  Epic: { title: '🔥 EPIC CATCH!', line: '🔥🔥🔥🔥🔥🔥🔥🔥', note: 'Ikan epic, tangkapan yang bernilai tinggi!' },
+  Legendary: { title: '✨ LEGENDARY CATCH!', line: '✨✨✨✨✨✨✨✨', note: 'Tangkapan legendaris, jarang sekali!' },
+  Mythic: { title: '🌟 MYTHIC CATCH!', line: '🌌🌌🌌🌌🌌🌌🌌🌌', note: 'Hanya sedikit pemancing yang pernah mendapatkannya.' },
+  Secret: { title: '👑 SECRET CATCH!', line: '👑👑👑👑👑👑👑👑', note: 'Ikan rahasia! Peluangnya sangat kecil.' },
+}
+const RARE_PLUS = Object.keys(STYLE)
+
+const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+
+// Teks notifikasi satu tangkapan. Data nama, rarity, berat, dan harga diambil dari item asli.
+export function catchText(item) {
+  const info = [
+    `🐟 Mendapatkan: ${item.name}`,
+    `⭐ Rarity: ${item.rarity}`,
+    `⚖️ Berat: ${item.kg.toFixed(1)} kg`,
+    `💰 Harga jual: ${rupiah(item.price)}`,
+  ]
+  const style = STYLE[item.rarity]
+  if (!style) return ['🎣 AUTO FISHING', '', ...info].join('\n')
+  const lines = [style.line, style.title, style.line, '', ...info]
+  if (style.note) lines.push('', style.note)
+  return lines.join('\n')
+}
 
 export const isAutoRunning = (key) => running.has(key)
 
-// notify(text) dipanggil saat auto berhenti (ringkasan). Mengembalikan false kalau sudah berjalan.
+// notify(text) dipanggil untuk tiap tangkapan dan saat berhenti (rekap). Mengembalikan false kalau sudah berjalan.
 export function startAuto(key, notify) {
   if (running.has(key)) return false
-  const st = { timer: null, busy: false, catches: 0, startedAt: Date.now(), notify }
-  st.timer = setInterval(async () => {
-    if (st.busy) return
-    if (isBotPaused()) return stopAuto(key, 'Bot sedang ditutup (!tutupbot), Auto Fishing dihentikan.')
-    st.busy = true
-    try {
-      const r = await fish(key)
-      if (r.ok) st.catches += 1
-    } catch (err) {
-      console.log('[AUTOFISH] error:', err.message)
-    } finally {
-      st.busy = false
+  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify }
+  st.timer = setInterval(() => {
+    if (st.busy || st.stopped) return
+    if (isBotPaused()) {
+      stopAuto(key, 'Bot sedang ditutup (!tutupbot), Auto Fishing dihentikan.').catch(() => {})
+      return
     }
+    st.busy = true
+    st.pending = tick(key, st).finally(() => { st.busy = false })
   }, AUTO_INTERVAL_MS)
   running.set(key, st)
   return true
 }
 
-export async function stopAuto(key, reason = 'Auto Fishing dihentikan.') {
+// Satu kali mancing. Error ditangkap di sini supaya timer tidak crash. Notifikasi hanya untuk tangkapan yang sudah masuk inventory.
+async function tick(key, st) {
+  let r
+  try {
+    r = await fish(key)
+  } catch (err) {
+    console.log('[AUTOFISH] error:', err.message)
+    return
+  }
+  if (!r?.ok || !r.item) return // gagal atau cooldown: tidak ada notifikasi
+  st.catches += 1
+  if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1
+  if (st.notify) await st.notify(catchText(r.item)).catch((err) => console.log('[AUTOFISH] kirim notifikasi gagal:', err.message))
+}
+
+// Berhenti: timer dimatikan, proses yang sedang jalan ditunggu selesai (supaya tidak ada tangkapan setelah rekap), lalu rekap dikirim.
+export async function stopAuto(key, reason = null) {
   const st = running.get(key)
   if (!st) return null
+  st.stopped = true
   clearInterval(st.timer)
   running.delete(key)
-  const minutes = Math.max(1, Math.round((Date.now() - st.startedAt) / 60000))
-  const text = `🛑 ${reason}\nTangkapan selama auto: ${st.catches} ikan (± ${minutes} menit). Lihat hasilnya dengan !inventory.`
-  if (st.notify) await st.notify(text).catch((err) => console.log('[AUTOFISH] kirim ringkasan gagal:', err.message))
-  return { catches: st.catches }
+  if (st.pending) await st.pending.catch(() => {})
+  const lines = ['🛑 AUTO FISHING BERHENTI', '', `🎣 Total tangkapan: ${st.catches} ikan.`]
+  if (st.rare > 0) lines.push(`✨ Ikan langka: ${st.rare} ikan.`)
+  if (reason) lines.push('', reason)
+  if (st.notify) await st.notify(lines.join('\n')).catch((err) => console.log('[AUTOFISH] kirim rekap gagal:', err.message))
+  return { catches: st.catches, rare: st.rare }
 }
