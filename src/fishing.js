@@ -56,7 +56,7 @@ const FISH_LIST = [
   ['Crystal Narwhal', 'Legendary', 100, 400, 45000],
   ['Leviathan', 'Mythic', 100, 500, 40000],
   ['Celestial Whale', 'Mythic', 200, 800, 35000],
-  ['Ikan Karbu', 'Mythic', 100, 400, 40000],
+  ['Ikan Karbu', 'Mythic', 100, 400, 60000],
   ['Void Serpent', 'Secret', 150, 900, 2000000],
   ['Eclipse Koi', 'Secret', 50, 200, 1500000],
   ['Hiu Hantu Cokro', 'Secret', 50, 300, 2000000],

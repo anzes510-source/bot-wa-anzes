@@ -85,12 +85,12 @@
     "tickets": 0,
     "items": {
       "sempakmaling": 2,
-      "pelukikan": 0,
+      "pelukikan": 1,
       "luckycharm": 2
     },
     "expiry": {
       "sempakmaling": 1800757019509,
-      "pelukikan": 1796287565921,
+      "pelukikan": 1796460365921,
       "luckycharm": 1798361361528
     },
     "milestone": 0
