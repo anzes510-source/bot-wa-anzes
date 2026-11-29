@@ -143,6 +143,16 @@ export async function fish(key) {
   return { ok: true, item, emoji: rarity.emoji, boost, baitUsed, bait: entry.gear.bait }
 }
 
+// Pancing Auto Fishing patah: kepemilikan Auto Fishing dicabut, user harus beli lagi di shop. Ikan yang sudah ada tidak dihapus.
+export async function breakAutoRod(key) {
+  await load()
+  const entry = entryOf(key)
+  if (!entry.gear.auto) return false
+  entry.gear.auto = false
+  await save()
+  return true
+}
+
 // Data koleksi untuk kartu gambar !inventory: uang dan jenis ikan (dikelompokkan per nama, rarity tertinggi dulu)
 export async function fishCollection(key) {
   await load()

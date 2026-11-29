@@ -85,7 +85,7 @@
     "tickets": 0,
     "items": {
       "sempakmaling": 0,
-      "pelukikan": 2,
+      "pelukikan": 1,
       "luckycharm": 2
     },
     "expiry": {
@@ -98,7 +98,7 @@
   "120363414336123006@g.us|74053910032425@lid": {
     "tickets": 0,
     "items": {
-      "sempakmaling": 3,
+      "sempakmaling": 2,
       "luckycharm": 1
     },
     "expiry": {
@@ -110,20 +110,26 @@
   "120363414336123006@g.us|19404813299939@lid": {
     "tickets": 0,
     "items": {
-      "luckycharm": 1
+      "luckycharm": 1,
+      "sempakmaling": 2,
+      "pelukikan": 2
     },
     "expiry": {
-      "luckycharm": 1797139595643
+      "luckycharm": 1797139595643,
+      "sempakmaling": 1798375027642,
+      "pelukikan": 1796302636874
     },
     "milestone": 0
   },
   "120363414336123006@g.us|6289692126700@s.whatsapp.net": {
     "tickets": 0,
     "items": {
-      "luckycharm": 1
+      "luckycharm": 1,
+      "sempakmaling": 2
     },
     "expiry": {
-      "luckycharm": 1797139595643
+      "luckycharm": 1797139595643,
+      "sempakmaling": 1797166655902
     },
     "milestone": 0
   },

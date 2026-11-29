@@ -1,10 +1,12 @@
 // Auto Fishing: memancing otomatis tiap 12 detik per user. Timer hanya di memori, jadi restart bot menghentikan semuanya (tidak jalan liar).
 // Satu user hanya punya satu sesi. Setiap tangkapan langsung dikirim sebagai notifikasi (sederhana untuk Common/Uncommon, spesial untuk Rare ke atas).
 // Hasil tetap lewat fish() di fishing.js, jadi inventory, rarity, berat, harga, dan bonus perlengkapan sama dengan !fish manual.
-import { fish } from './fishing.js'
+import { fish, breakAutoRod } from './fishing.js'
 import { isBotPaused } from './botpause.js'
 
 export const AUTO_INTERVAL_MS = 12000
+// Peluang pancing patah per lemparan Auto Fishing (0,2%). Hanya Auto Fishing, manual tidak terpengaruh.
+export const AUTO_BREAK_CHANCE = 0.002
 const running = new Map() // key -> { timer, busy, pending, stopped, catches, rare, startedAt, notify }
 
 // Gaya notifikasi per rarity. Common dan Uncommon tidak punya gaya khusus (tampilan sederhana).
@@ -62,10 +64,22 @@ async function tick(key, st) {
     console.log('[AUTOFISH] error:', err.message)
     return
   }
-  if (!r?.ok || !r.item) return // gagal atau cooldown: tidak ada notifikasi
-  st.catches += 1
-  if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1
-  if (st.notify) await st.notify(catchText(r.item)).catch((err) => console.log('[AUTOFISH] kirim notifikasi gagal:', err.message))
+  if (!r || r.cooldown) return
+  if (r.ok && r.item) {
+    st.catches += 1
+    if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1
+    if (st.notify) await st.notify(catchText(r.item)).catch((err) => console.log('[AUTOFISH] kirim notifikasi gagal:', err.message))
+  }
+  // Pancing bisa patah di setiap lemparan (berhasil atau gagal)
+  if (Math.random() < AUTO_BREAK_CHANCE) {
+    try {
+      await breakAutoRod(key)
+    } catch (err) {
+      console.log('[AUTOFISH] patah gagal disimpan:', err.message)
+    }
+    // Tidak di-await: stopAuto menunggu tick ini selesai, jadi bisa deadlock kalau di-await di sini
+    stopAuto(key, '💥 PANCINGMU PATAH!\nAuto Fishing dihentikan. Beli lagi di !shop (!buy auto) untuk memancing otomatis lagi.').catch(() => {})
+  }
 }
 
 // Berhenti: timer dimatikan, proses yang sedang jalan ditunggu selesai (supaya tidak ada tangkapan setelah rekap), lalu rekap dikirim.
