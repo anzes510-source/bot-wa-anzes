@@ -53,7 +53,7 @@ const FISH_LIST = [
   ['Leviathan', 'Mythic', 100, 500, 40000],
   ['Celestial Whale', 'Mythic', 200, 800, 35000],
   ['Void Serpent', 'Secret', 150, 900, 2000000],
-  ['Eclipse Koi', 'Secret', 50, 200, 2000000],
+  ['Eclipse Koi', 'Secret', 50, 200, 1500000],
   ['Ikan Candra RGB', 'Celestial', 20, 150, 5000000],
 ]
 export const FISH = FISH_LIST.map(([name, rarity, min, max, perKg]) => ({ name, rarity, min, max, perKg }))
