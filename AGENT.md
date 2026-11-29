@@ -28,3 +28,4 @@
 - FISHDEX: !fishdex sekarang gambar (renderFishdex di src/inventory-card.js, data dari FISH dan RARITIES di fishing.js). Teks fishdexText tetap jadi cadangan kalau render gagal.
 - IKAN BARU: Fih (Uncommon), Penyu Kampas (Rare), Blonde Merah dan Bari Hitam (Epic), Ikan Karbu (Mythic), Hiu Hantu Cokro (Secret), Uget Boyolali (Celestial). Berat dan harga memakai kisaran rarity yang sama. Total 38 jenis ikan.
 - NOTIF OWNER: index.js kirim "🟢 Bot nyala" sekali saat connected pertama per proses, dan "🔴 Bot mati (SIGTERM/SIGINT)" saat berhenti. Backup: index copy.js (boleh dihapus).
+- DATA MANCING: src/fishing copy.json (20:15, 17 pemain) adalah salinan data terbaik. Jangan pernah menimpa/menghapus src/fishing.json saat tes; tes pakai run_snippet atau salinan terpisah. Pemulihan sudah dilakukan (backup data yang reset: src/fishing-reset-backup.json).

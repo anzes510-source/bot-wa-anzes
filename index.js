@@ -4,6 +4,7 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
+import { readFileSync } from 'fs'
 import qrcode from 'qrcode-terminal'
 import { installSound } from './sound.js'
 import { ALLOWED, MY_NUMBER, bare, isAllowedJids } from './src/config.js'
@@ -19,32 +20,32 @@ console.info = (...args) => {
 
 installRawDebug()
 
-// Notifikasi ke owner saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
-const OWNER_JID = `${MY_NUMBER}@s.whatsapp.net`
-const wibNow = () => new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'medium' }) + ' WIB'
+// Notifikasi ke semua grup aktif (allowed-groups.json) saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
+const NOTIF_GROUPS = JSON.parse(readFileSync(new URL('./src/allowed-groups.json', import.meta.url), 'utf8'))
 let currentSock = null
 let sockOpen = false
 let announcedUp = false
 let shuttingDown = false
 
-async function notifyOwner(text) {
+async function notifyGroups(text) {
   if (!currentSock || !sockOpen) return
-  try {
-    await Promise.race([
-      currentSock.sendMessage(OWNER_JID, { text }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000)),
-    ])
-    console.log('[NOTIF] terkirim:', text.split('\n')[0])
-  } catch (err) {
-    console.log('[NOTIF] gagal:', err.message)
-  }
+  const results = await Promise.allSettled(
+    NOTIF_GROUPS.map((jid) =>
+      Promise.race([
+        currentSock.sendMessage(jid, { text }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000)),
+      ])
+    )
+  )
+  const failed = results.filter((r) => r.status === 'rejected').length
+  console.log(`[NOTIF] ${text} terkirim ke ${NOTIF_GROUPS.length - failed}/${NOTIF_GROUPS.length} grup`)
 }
 
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, async () => {
     if (shuttingDown) return
     shuttingDown = true
-    await notifyOwner(`🔴 Bot mati (${sig})\n${wibNow()}`)
+    await notifyGroups('Bot mati')
     process.exit(0)
   })
 }
@@ -90,7 +91,7 @@ async function start() {
       } catch {}
       if (!announcedUp) {
         announcedUp = true
-        notifyOwner(`🟢 Bot nyala\n${wibNow()}`)
+        notifyGroups('Bot nyala')
       }
     }
 
