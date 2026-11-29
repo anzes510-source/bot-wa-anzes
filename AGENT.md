@@ -22,3 +22,5 @@
 - Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup. Crafting/material RPG belum ada datanya.
 - Permintaan aktif: hapus pesan bot di grup bermain setiap 500 pesan (kecuali !fishauto dan gambar tetap dihapus). Hanya di grup itu. Nama grup belum diketahui.
 - AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan tercatat, semua dihapus kecuali !fishauto dari member. Pesan bot dicatat lewat pembungkus sock.sendMessage. Daftar tercatat di src/autoclean.json. Bot harus admin grup untuk hapus pesan member.
+- AUTOCLEAN: balasan untuk perintah !fishauto (termasuk notifikasi tangkapan yang dibalas ke !fishauto) tidak dicatat, jadi tidak dihapus. Pesan !fishauto member juga tidak dihapus. Dicek lewat quoted text di pembungkus sock.sendMessage.
+- !hapussemuapesan (owner, hanya di grup bermain): clearGroup() di autoclean.js, perintah di message-handler.js dekat !tutupbot. Ikut menu OWNER di menu.js.

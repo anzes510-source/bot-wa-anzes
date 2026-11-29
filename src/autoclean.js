@@ -99,7 +99,9 @@ export function installAutoClean(sock, { logger } = {}) {
   const original = sock.sendMessage.bind(sock)
   sock.sendMessage = async (jid, content, ...rest) => {
     const result = await original(jid, content, ...rest)
-    if (jid === CLEAN_GROUP && !content?.delete && result?.key) {
+    // Balasan untuk perintah !fishauto (termasuk notifikasi tangkapan) tidak ikut dihapus
+    const repliedTo = textOf(rest[0]?.quoted).trim()
+    if (jid === CLEAN_GROUP && !content?.delete && result?.key && !KEEP.test(repliedTo)) {
       await track(sock, logger, result.key).catch(() => {})
     }
     return result
