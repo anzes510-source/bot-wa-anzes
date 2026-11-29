@@ -19,6 +19,36 @@ console.info = (...args) => {
 
 installRawDebug()
 
+// Notifikasi ke owner saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
+const OWNER_JID = `${MY_NUMBER}@s.whatsapp.net`
+const wibNow = () => new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'medium' }) + ' WIB'
+let currentSock = null
+let sockOpen = false
+let announcedUp = false
+let shuttingDown = false
+
+async function notifyOwner(text) {
+  if (!currentSock || !sockOpen) return
+  try {
+    await Promise.race([
+      currentSock.sendMessage(OWNER_JID, { text }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000)),
+    ])
+    console.log('[NOTIF] terkirim:', text.split('\n')[0])
+  } catch (err) {
+    console.log('[NOTIF] gagal:', err.message)
+  }
+}
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, async () => {
+    if (shuttingDown) return
+    shuttingDown = true
+    await notifyOwner(`🔴 Bot mati (${sig})\n${wibNow()}`)
+    process.exit(0)
+  })
+}
+
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth')
   const { version } = await fetchLatestBaileysVersion()
@@ -29,6 +59,9 @@ async function start() {
     logger,
     getMessage: async (key) => msgStore.get(key.id),
   })
+
+  currentSock = sock
+  sockOpen = false
 
   const sound = installSound(sock, {
     logger,
@@ -46,6 +79,7 @@ async function start() {
     }
 
     if (connection === 'open') {
+      sockOpen = true
       console.log('Connected as', sock.user.id)
       try {
         const lid = await sock.signalRepository?.lidMapping?.getLIDForPN?.(`${MY_NUMBER}@s.whatsapp.net`)
@@ -54,9 +88,14 @@ async function start() {
           console.log('[ALLOWED] Your LID:', bare(lid))
         }
       } catch {}
+      if (!announcedUp) {
+        announcedUp = true
+        notifyOwner(`🟢 Bot nyala\n${wibNow()}`)
+      }
     }
 
     if (connection === 'close') {
+      sockOpen = false
       const code = lastDisconnect?.error?.output?.statusCode
       if (code !== DisconnectReason.loggedOut) {
         console.log('Connection closed. Reconnecting...')
