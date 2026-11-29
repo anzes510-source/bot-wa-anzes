@@ -20,6 +20,7 @@ import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
 import { isBotPaused, loadBotPause, setBotPaused } from './botpause.js'
 import { CATEGORIES, categoryOf, featuresText, isCategoryOn, loadGroupFeatures, setAllCategories, setCategory } from './groupfeatures.js'
+import { CLEAN_GROUP, clearGroup } from './autoclean.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
@@ -154,6 +155,16 @@ async function saveMutedMembers() {
       // TUTUP / BUKA BOT (owner saja). Saat tertutup, bot tidak merespon siapa pun kecuali !bukabot dari owner
       await loadBotPause()
       const botCmd = text.trim().toLowerCase()
+      if (botCmd === '!hapussemuapesan') {
+        if (!isOwner(msg.key)) continue
+        if (jid !== CLEAN_GROUP) {
+          await send(jid, { text: 'Perintah ini hanya bisa dipakai di grup bermain bot.' })
+          continue
+        }
+        const result = await clearGroup(sock)
+        if (result.busy) await send(jid, { text: 'Penghapusan sedang berjalan, coba lagi sebentar.' })
+        continue
+      }
       if (botCmd === '!tutupbot' || botCmd === '!bukabot') {
         if (!isOwner(msg.key)) continue
         if (botCmd === '!tutupbot') {

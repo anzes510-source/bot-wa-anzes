@@ -35,6 +35,7 @@ const OWNER = [
   '• !izin / !cabut / !daftarizin — izin chat pribadi',
   '• !give @member <item> [jumlah] — kirim item',
   '• !tutupbot / !bukabot — bot diam atau aktif lagi',
+  '• !hapussemuapesan — hapus semua pesan di grup bermain bot',
   '',
   '*Fitur per grup (di grup)*',
   '• !groupfitur — lihat status fitur grup',

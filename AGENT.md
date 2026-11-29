@@ -1,31 +1,24 @@
 # Bot WA (WhatsSound)
 - Entry: index.js di root /home/container (MAIN_FILE = index.js). Node.js 20, ESM. Reconnect otomatis saat "Connection closed". Online = log "Connected as ...".
 - Semua file di root, jangan dipindah ke subfolder. Session WhatsApp di auth/, jangan dihapus kecuali pairing ulang.
-- Handler utama: src/message-handler.js. Urutan: akses grup/izin, !groupfitur, gate kategori grup, mute, banaudio, !izin, lock/kick, tutup/buka, mini game, ig/yt, menu (menuFor), !ping, blok streakCmd (absen, streak, give, fish, gacha, inventory, pancing, shop, shopinfo, buy, use, fishauto, fishstop), klasemen, media. Setelah edit, cek import baris 1-22.
-- send(jid, content, replyTo) di handler: replyTo = pesan yang di-quote. Notifikasi auto dibalas ke pesan !fishauto asli.
-- FITUR PER GRUP: src/groupfeatures.js, data group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY (!fishstop sengaja tidak dibatasi).
-- MENU: src/menu.js (menuFor). Tiap tambah/hapus command, update menu.js.
-- TUTUP BOT: src/botpause.js, data bot-paused.json. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
-- src/games.js dan src/streak.js JANGAN diubah tanpa tanya.
-- Gacha dan inventory: src/gacha.js, data gacha.json (kunci chatJid|sender).
-- MANCING: src/fishing.js, data fishing.json. Uang = money. Perlengkapan per user di gear {premium, auto, bait, jimat, jimatUntil}. Semua tulis data lewat fishing.js. Cooldown manual 3 detik. fish() dipakai manual dan auto.
-- breakAutoRod(key) di fishing.js: cabut gear.auto (pancing patah).
-- SHOP: src/shop.js. Auto Fishing Rp50jt permanen, Umpan Gacor Rp100rb/umpan, Pancing Premium Rp10jt permanen, Jimat Keberuntungan Rp1jt (30 menit).
-- AUTO FISHING: src/autofish.js. AUTO_INTERVAL_MS = 12000 (atas permintaan pengguna). AUTO_BREAK_CHANCE = 0.002 per lemparan, pancing patah lalu gear.auto dicabut dan sesi berhenti (harus !buy auto lagi). Satu timer per user, hanya di memori (restart menghentikan), berhenti saat !tutupbot.
-- Notifikasi tangkapan per rarity (catchText): Common/Uncommon sederhana, Rare NICE CATCH, Epic EPIC CATCH, Legendary LEGENDARY CATCH, Mythic MYTHIC CATCH, Secret SECRET CATCH. !fishstop kirim rekap total dan ikan langka, tanpa menambah ikan ke inventory.
-- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear). Dependency sharp. Font hanya DejaVu, tanpa emoji. Render gagal -> teks singkat.
-- Media: src/media.js. Social: src/social.js (bin/yt-dlp). TikTok: src/tiktok.js. Forex: src/forex.js. Skor: src/scores.js. Klasemen: src/standings.js. Berita: src/news.js. Blackjack: src/blackjack.js.
-- Blokir audio/stiker: !banaudio, banned-audio.json. Stiker suara WA tidak terdeteksi (Baileys 7.0.0-rc14 issue #2932).
+- Notif bot: index.js kirim "Bot nyala" / "Bot mati" ke semua grup di src/allowed-groups.json (3 grup). Backup: index copy (2).js. Commit b9924ea.
+- Handler utama: src/message-handler.js. Urutan: akses grup/izin, !groupfitur, gate kategori, mute, banaudio, !izin, lock/kick, tutup/buka, mini game, ig/yt, menu (menuFor), !ping, blok streakCmd (absen, streak, give, fish, gacha, inventory, pancing, shop, shopinfo, buy, use, fishauto, fishstop), klasemen, media. Setelah edit, cek import baris 1-22.
+- send(jid, content, replyTo): replyTo = pesan yang di-quote. Notifikasi auto dibalas ke pesan !fishauto asli.
+- FITUR PER GRUP: src/groupfeatures.js, group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY (!fishstop sengaja tidak dibatasi). Menu: src/menu.js (menuFor), update tiap command berubah.
+- TUTUP BOT: src/botpause.js, bot-paused.json. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
+- src/games.js dan src/streak.js JANGAN diubah tanpa tanya. Gacha: src/gacha.js, gacha.json.
+- MANCING: src/fishing.js, data fishing.json. Uang = money. Gear per user {premium, auto, bait, jimat, jimatUntil}. Semua tulis data lewat fishing.js. JANGAN tulis/hapus fishing.json saat bot jalan atau saat tes. Salinan data terbaik: src/fishing copy.json (17 pemain). Backup data yang sempat reset: src/fishing-reset-backup.json.
+- Cooldown manual 3 detik. fish() dipakai manual dan auto. breakAutoRod(key) cabut gear.auto.
+- SHOP: src/shop.js. Auto Fishing Rp50jt permanen, Umpan Gacor Rp100rb/umpan, Pancing Premium Rp10jt permanen, Jimat Rp1jt (30 menit). Stok STOCK_START (auto 15, umpan 100, premium 30, jimat 50), restock 24 jam (RESTOCK_MS), stok di fishing.json key __shop (refreshStock). Gambar !shop tampilkan stok dan restock.
+- AUTO FISHING: src/autofish.js. AUTO_INTERVAL_MS 12000, AUTO_BREAK_CHANCE 0.002. Timer hanya di memori, berhenti saat restart atau !tutupbot. Notif per rarity (catchText). !fishstop kirim rekap tanpa menambah ikan.
+- RARITY: Celestial di atas Secret, peluang 1/10000, diambil dari Common. Ikan Candra RGB (Celestial, Rp5000000/kg), Uget Boyolali (Celestial, Rp5000000/kg). Secret Rp2000000/kg (Void Serpent, Eclipse Koi Rp1500000, Hiu Hantu Cokro Rp2000000). Ikan Karbu Rp60000, Leviathan Rp80000, Celestial Whale Rp75000. Fugu Gadi Common Rp300/kg. Total 38 jenis ikan.
+- Harga jual ikan dibagi 10 (FISH_LIST per kg). Ikan lama di catches menyimpan harga lama. !jualikan semua atau <rarity> lewat sellFish.
+- FISHDEX: !fishdex gambar (renderFishdex). fishdexText cadangan kalau render gagal.
+- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear, renderFishdex). Dependency sharp. Font DejaVu saja, emoji tampil kotak. Render gagal -> teks singkat.
+- Media src/media.js. Social src/social.js (bin/yt-dlp). TikTok src/tiktok.js. Forex src/forex.js. Skor src/scores.js. Klasemen src/standings.js. Berita src/news.js. Blackjack src/blackjack.js. Blokir audio: !banaudio, banned-audio.json (stiker suara WA tidak terdeteksi, Baileys issue #2932).
 - Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
-- Known: !ping membalas "kontol" (belum dibahas). Handler legacy 'kick' tanpa ! masih ada. "Connection closed" kadang muncul setelah "Connected as" saat restart, penyebab belum diketahui.
-- Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notifikasi tangkapan, pancing patah, kategori grup. Crafting/material RPG belum ada datanya.
-- Backup copy (boleh dihapus): src/*copy*.js, package copy.json.
-- Harga jual ikan sudah diturunkan 10x (FISH_LIST per kg). Ikan lama di catches menyimpan harga lama. !jualikan semua atau !jualikan <rarity> lewat sellFish.
-- STOK SHOP: src/shop.js STOCK_START (auto 15, umpan 100, premium 30, jimat 50), RESTOCK_MS 24 jam, restockLabel (WIB). Stok di fishing.json key __shop {restockAt, stock}, diatur refreshStock() di fishing.js. buyItem mengembalikan error 'stock' saat habis. Gambar !shop menampilkan stok toko dan waktu restock.
-- RARITY CELESTIAL (di atas Secret): peluang 1/10000 (0,01%), diambil dari Common (Common jadi 39,99%). Notifikasi "🌠 CELESTIAL CATCH!" (autofish.js STYLE), warna kartu di inventory-card.js RARITY. Ikan eksklusif: Ikan Candra RGB (20–150 kg, Rp500000/kg). Dibuat di fishing.js FISH_LIST.
-- Ikan baru Fugu Gadi (Common, 0,2–1,5 kg, Rp300/kg).
-- Harga terbaru: Secret (Void Serpent, Eclipse Koi) Rp2000000/kg. Celestial (Ikan Candra RGB) Rp5000000/kg. Bagian harga Celestial di catatan atas (Rp500000/kg) sudah tidak berlaku.
-- FISHDEX: !fishdex sekarang gambar (renderFishdex di src/inventory-card.js, data dari FISH dan RARITIES di fishing.js). Teks fishdexText tetap jadi cadangan kalau render gagal.
-- IKAN BARU: Fih (Uncommon), Penyu Kampas (Rare), Blonde Merah dan Bari Hitam (Epic), Ikan Karbu (Mythic), Hiu Hantu Cokro (Secret), Uget Boyolali (Celestial). Berat dan harga memakai kisaran rarity yang sama. Total 38 jenis ikan.
-- NOTIF OWNER: index.js kirim "🟢 Bot nyala" sekali saat connected pertama per proses, dan "🔴 Bot mati (SIGTERM/SIGINT)" saat berhenti. Backup: index copy.js (boleh dihapus).
-- DATA MANCING: src/fishing copy.json (20:15, 17 pemain) adalah salinan data terbaik. Jangan pernah menimpa/menghapus src/fishing.json saat tes; tes pakai run_snippet atau salinan terpisah. Pemulihan sudah dilakukan (backup data yang reset: src/fishing-reset-backup.json).
+- Known: !ping membalas "kontol" (belum dibahas). Handler legacy 'kick' tanpa ! masih ada. "Connection closed" kadang muncul setelah "Connected as" saat restart (penyebab belum diketahui). Leaderboard ikan tampilkan ID LID mentah untuk member tak dikenal.
+- Backup copy (boleh dihapus): src/*copy*.js, package copy.json, index copy*.js.
+- Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup. Crafting/material RPG belum ada datanya.
+- Permintaan aktif: hapus pesan bot di grup bermain setiap 500 pesan (kecuali !fishauto dan gambar tetap dihapus). Hanya di grup itu. Nama grup belum diketahui.
+- AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan tercatat, semua dihapus kecuali !fishauto dari member. Pesan bot dicatat lewat pembungkus sock.sendMessage. Daftar tercatat di src/autoclean.json. Bot harus admin grup untuk hapus pesan member.
