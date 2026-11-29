@@ -33,6 +33,30 @@
         "kg": 1,
         "price": 5000,
         "at": 1795891650208
+      },
+      {
+        "id": "MX17HO1D2O",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 46.6,
+        "price": 2796000,
+        "at": 1795918474993
+      },
+      {
+        "id": "MX17HTUZ2P",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1200,
+        "at": 1795918482539
+      },
+      {
+        "id": "MX17HXX92Q",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 4,
+        "price": 360000,
+        "at": 1795918487805
       }
     ]
   },
@@ -663,6 +687,182 @@
         "kg": 10.8,
         "price": 756000,
         "at": 1795888209077
+      },
+      {
+        "id": "MX16V5KY22",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.3,
+        "price": 18400,
+        "at": 1795917424642
+      },
+      {
+        "id": "MX16VC4Z23",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 5400,
+        "at": 1795917433139
+      },
+      {
+        "id": "MX16VG8424",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 9750,
+        "at": 1795917438436
+      },
+      {
+        "id": "MX16VOEU25",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 3.1,
+        "price": 62000,
+        "at": 1795917449046
+      },
+      {
+        "id": "MX16VRNQ26",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2,
+        "price": 16000,
+        "at": 1795917453254
+      },
+      {
+        "id": "MX16VY1L27",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 2200,
+        "at": 1795917461529
+      },
+      {
+        "id": "MX16W1DK28",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1500,
+        "at": 1795917465848
+      },
+      {
+        "id": "MX16W6YB29",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 22.5,
+        "price": 450000,
+        "at": 1795917473075
+      },
+      {
+        "id": "MX16WA6V2A",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2,
+        "price": 16000,
+        "at": 1795917477271
+      },
+      {
+        "id": "MX16WD3J2B",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795917481039
+      },
+      {
+        "id": "MX16WFZD2C",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.1,
+        "price": 23100,
+        "at": 1795917484777
+      },
+      {
+        "id": "MX16WIU42D",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 89.9,
+        "price": 11687000,
+        "at": 1795917488476
+      },
+      {
+        "id": "MX16WMNM2E",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795917493426
+      },
+      {
+        "id": "MX16WPJZ2F",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 244,
+        "price": 36600000,
+        "at": 1795917497183
+      },
+      {
+        "id": "MX16WTIN2G",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 3500,
+        "at": 1795917502319
+      },
+      {
+        "id": "MX16WW892H",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 240,
+        "price": 36000000,
+        "at": 1795917505833
+      },
+      {
+        "id": "MX16WYTF2I",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 28.3,
+        "price": 566000,
+        "at": 1795917509187
+      },
+      {
+        "id": "MX16X1GT2J",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.6,
+        "price": 20800,
+        "at": 1795917512621
+      },
+      {
+        "id": "MX16X4AQ2K",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 5200,
+        "at": 1795917516290
+      },
+      {
+        "id": "MX16X6XC2L",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.7,
+        "price": 11900,
+        "at": 1795917519696
+      },
+      {
+        "id": "MX16X9KM2M",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 4.3,
+        "price": 77400,
+        "at": 1795917523126
+      },
+      {
+        "id": "MX16XSBG2N",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 9.2,
+        "price": 184000,
+        "at": 1795917547420
       }
     ]
   },
@@ -907,6 +1107,1482 @@
         "kg": 2.2,
         "price": 14300,
         "at": 1795895538400
+      }
+    ]
+  },
+  "120363042296661419@g.us|50505275424989@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX1096SHA",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 9000,
+        "at": 1795906322081
+      },
+      {
+        "id": "MX109C3AB",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 50400,
+        "at": 1795906328950
+      },
+      {
+        "id": "MX109JEUC",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.7,
+        "price": 21600,
+        "at": 1795906338438
+      },
+      {
+        "id": "MX109OCHD",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.9,
+        "price": 106200,
+        "at": 1795906344833
+      },
+      {
+        "id": "MX151DVOE",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 10.1,
+        "price": 707000,
+        "at": 1795914356100
+      },
+      {
+        "id": "MX151ZBHG",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4000,
+        "at": 1795914383885
+      },
+      {
+        "id": "MX1522G5H",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 4,
+        "price": 360000,
+        "at": 1795914387941
+      },
+      {
+        "id": "MX152IUPK",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 58800,
+        "at": 1795914409201
+      },
+      {
+        "id": "MX152LS8M",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 400,
+        "at": 1795914413000
+      },
+      {
+        "id": "MX152OMKN",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 48.3,
+        "price": 6279000,
+        "at": 1795914416684
+      },
+      {
+        "id": "MX152VTAP",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 6.3,
+        "price": 567000,
+        "at": 1795914425998
+      },
+      {
+        "id": "MX152ZOGR",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.4,
+        "price": 29400,
+        "at": 1795914431008
+      },
+      {
+        "id": "MX15336US",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 2.2,
+        "price": 13200,
+        "at": 1795914435558
+      },
+      {
+        "id": "MX1538DUU",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 24.2,
+        "price": 1452000,
+        "at": 1795914442290
+      },
+      {
+        "id": "MX153YUKY",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.7,
+        "price": 56700,
+        "at": 1795914476588
+      },
+      {
+        "id": "MX155CD914",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 32.9,
+        "price": 1974000,
+        "at": 1795914540765
+      },
+      {
+        "id": "MX155J7T16",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1800,
+        "at": 1795914549641
+      },
+      {
+        "id": "MX155LRP17",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 139.8,
+        "price": 20970000,
+        "at": 1795914552949
+      },
+      {
+        "id": "MX155OAG18",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 5.8,
+        "price": 261000,
+        "at": 1795914556216
+      },
+      {
+        "id": "MX155SZ71A",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.1,
+        "price": 91800,
+        "at": 1795914562291
+      },
+      {
+        "id": "MX155YW01C",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 28.2,
+        "price": 1692000,
+        "at": 1795914569952
+      },
+      {
+        "id": "MX1561WC1D",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 18.3,
+        "price": 1006500,
+        "at": 1795914573852
+      },
+      {
+        "id": "MX1566J31G",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.7,
+        "price": 56700,
+        "at": 1795914579855
+      },
+      {
+        "id": "MX1569NF1H",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 6300,
+        "at": 1795914583899
+      },
+      {
+        "id": "MX156DVV1J",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 37.9,
+        "price": 4927000,
+        "at": 1795914589387
+      },
+      {
+        "id": "MX156T291M",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 3500,
+        "at": 1795914609057
+      },
+      {
+        "id": "MX156XE91O",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1,
+        "price": 8000,
+        "at": 1795914614672
+      },
+      {
+        "id": "MX1572VY1P",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1650,
+        "at": 1795914621790
+      },
+      {
+        "id": "MX157CT91R",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 58800,
+        "at": 1795914634653
+      },
+      {
+        "id": "MX157G811S",
+        "name": "Leviathan",
+        "rarity": "Mythic",
+        "kg": 126.6,
+        "price": 50640000,
+        "at": 1795914639073
+      },
+      {
+        "id": "MX157U1S1V",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795914656992
+      },
+      {
+        "id": "MX157X0O1W",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 15.6,
+        "price": 858000,
+        "at": 1795914660840
+      },
+      {
+        "id": "MX157ZTT1X",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.7,
+        "price": 29600,
+        "at": 1795914664481
+      },
+      {
+        "id": "MX1582R71Y",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 15.9,
+        "price": 874500,
+        "at": 1795914668275
+      },
+      {
+        "id": "MX1585NE1Z",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 4.3,
+        "price": 94600,
+        "at": 1795914672026
+      },
+      {
+        "id": "MX1588PY20",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.5,
+        "price": 31500,
+        "at": 1795914676006
+      },
+      {
+        "id": "MX158F2321",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 2750,
+        "at": 1795914684219
+      }
+    ]
+  },
+  "120363042296661419@g.us|74053910032425@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX151NP8F",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 6.6,
+        "price": 165000,
+        "at": 1795914368828
+      },
+      {
+        "id": "MX1525F2I",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 107.8,
+        "price": 43120000,
+        "at": 1795914391789
+      },
+      {
+        "id": "MX152EI5J",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1000,
+        "at": 1795914403565
+      },
+      {
+        "id": "MX152KK2L",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.1,
+        "price": 91800,
+        "at": 1795914411410
+      },
+      {
+        "id": "MX152RWKO",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 5500,
+        "at": 1795914420932
+      },
+      {
+        "id": "MX152YL2Q",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 17.6,
+        "price": 792000,
+        "at": 1795914429590
+      },
+      {
+        "id": "MX153444T",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 20.6,
+        "price": 412000,
+        "at": 1795914436756
+      },
+      {
+        "id": "MX1539W1V",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 61600,
+        "at": 1795914444241
+      },
+      {
+        "id": "MX153EG0W",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1650,
+        "at": 1795914450144
+      },
+      {
+        "id": "MX153NRKX",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 6000,
+        "at": 1795914462224
+      },
+      {
+        "id": "MX154571Z",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 3600,
+        "at": 1795914484813
+      },
+      {
+        "id": "MX154EB210",
+        "name": "Leviathan",
+        "rarity": "Mythic",
+        "kg": 319.5,
+        "price": 127800000,
+        "at": 1795914496621
+      },
+      {
+        "id": "MX154UF311",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 256.3,
+        "price": 30756000,
+        "at": 1795914517503
+      },
+      {
+        "id": "MX154ZQ912",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.4,
+        "price": 11200,
+        "at": 1795914524385
+      },
+      {
+        "id": "MX155A0A13",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 10.7,
+        "price": 214000,
+        "at": 1795914537706
+      },
+      {
+        "id": "MX155HAT15",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 14.2,
+        "price": 284000,
+        "at": 1795914547157
+      },
+      {
+        "id": "MX155QL419",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 10.5,
+        "price": 231000,
+        "at": 1795914559192
+      },
+      {
+        "id": "MX155YMU1B",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 3.6,
+        "price": 72000,
+        "at": 1795914569622
+      },
+      {
+        "id": "MX1562PS1E",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 7700,
+        "at": 1795914574912
+      },
+      {
+        "id": "MX1566B51F",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.4,
+        "price": 8400,
+        "at": 1795914579569
+      },
+      {
+        "id": "MX156ANX1I",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1100,
+        "at": 1795914585213
+      },
+      {
+        "id": "MX156LEO1K",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 2,
+        "price": 14000,
+        "at": 1795914599136
+      },
+      {
+        "id": "MX156RI91L",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 9000,
+        "at": 1795914607041
+      },
+      {
+        "id": "MX156WI71N",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 173.6,
+        "price": 20832000,
+        "at": 1795914613519
+      },
+      {
+        "id": "MX157AQG1Q",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.8,
+        "price": 30400,
+        "at": 1795914631960
+      },
+      {
+        "id": "MX157HFA1T",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 7500,
+        "at": 1795914640630
+      },
+      {
+        "id": "MX157RMV1U",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 5500,
+        "at": 1795914653863
+      }
+    ]
+  },
+  "120363414336123006@g.us|50505275424989@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX17IBZS2R",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 42.7,
+        "price": 2562000,
+        "at": 1795918506040
+      },
+      {
+        "id": "MX17IF512S",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 7800,
+        "at": 1795918510117
+      },
+      {
+        "id": "MX17IJ442T",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 26.6,
+        "price": 532000,
+        "at": 1795918515268
+      },
+      {
+        "id": "MX17IN642U",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 10800,
+        "at": 1795918520524
+      },
+      {
+        "id": "MX17ISH32V",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1650,
+        "at": 1795918527399
+      },
+      {
+        "id": "MX17IUVT2W",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.1,
+        "price": 24800,
+        "at": 1795918530521
+      },
+      {
+        "id": "MX17IZ2J2X",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 15.1,
+        "price": 679500,
+        "at": 1795918535947
+      },
+      {
+        "id": "MX17J2YW2Y",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 33.5,
+        "price": 4020000,
+        "at": 1795918541000
+      },
+      {
+        "id": "MX17J5CR2Z",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 44.7,
+        "price": 6705000,
+        "at": 1795918544091
+      },
+      {
+        "id": "MX17JCVL30",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 2750,
+        "at": 1795918553841
+      },
+      {
+        "id": "MX17JGI731",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1,
+        "price": 5000,
+        "at": 1795918558543
+      },
+      {
+        "id": "MX17JKF032",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4000,
+        "at": 1795918563612
+      },
+      {
+        "id": "MX17JONK33",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 27.7,
+        "price": 554000,
+        "at": 1795918569104
+      },
+      {
+        "id": "MX17JRXZ34",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 8.2,
+        "price": 738000,
+        "at": 1795918573367
+      },
+      {
+        "id": "MX17JURG35",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1200,
+        "at": 1795918577020
+      },
+      {
+        "id": "MX17K06436",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 4,
+        "price": 32000,
+        "at": 1795918584028
+      },
+      {
+        "id": "MX17K5T937",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795918591341
+      },
+      {
+        "id": "MX17K8JQ38",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 4.4,
+        "price": 96800,
+        "at": 1795918594886
+      },
+      {
+        "id": "MX17KC5339",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 6.6,
+        "price": 165000,
+        "at": 1795918599542
+      },
+      {
+        "id": "MX17KEXZ3A",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 48.4,
+        "price": 2904000,
+        "at": 1795918603175
+      },
+      {
+        "id": "MX17KHQX3B",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 9.8,
+        "price": 539000,
+        "at": 1795918606809
+      },
+      {
+        "id": "MX17KR4P3C",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 1.4,
+        "price": 35000,
+        "at": 1795918618969
+      },
+      {
+        "id": "MX17M5FH3D",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 7.1,
+        "price": 156200,
+        "at": 1795918684157
+      },
+      {
+        "id": "MX17M8LT3E",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 3.7,
+        "price": 333000,
+        "at": 1795918688273
+      },
+      {
+        "id": "MX17MF3Q3F",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 14.5,
+        "price": 797500,
+        "at": 1795918696694
+      },
+      {
+        "id": "MX17MHKY3G",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 1.7,
+        "price": 11050,
+        "at": 1795918699906
+      },
+      {
+        "id": "MX17MNXL3H",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 5.8,
+        "price": 127600,
+        "at": 1795918708137
+      },
+      {
+        "id": "MX17MSIK3I",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 5400,
+        "at": 1795918714076
+      },
+      {
+        "id": "MX17MVL93J",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 3300,
+        "at": 1795918718061
+      },
+      {
+        "id": "MX17MY593K",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 2.5,
+        "price": 16250,
+        "at": 1795918721373
+      },
+      {
+        "id": "MX17N1AX3L",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 13.2,
+        "price": 924000,
+        "at": 1795918725464
+      },
+      {
+        "id": "MX17N51E3M",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4800,
+        "at": 1795918730305
+      },
+      {
+        "id": "MX17N7W83N",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 27.6,
+        "price": 1242000,
+        "at": 1795918734008
+      },
+      {
+        "id": "MX17NCA03O",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 3000,
+        "at": 1795918739688
+      },
+      {
+        "id": "MX17NFOX3P",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.7,
+        "price": 13600,
+        "at": 1795918744113
+      },
+      {
+        "id": "MX17NI4C3Q",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 219.5,
+        "price": 87800000,
+        "at": 1795918747260
+      },
+      {
+        "id": "MX17NRNU3R",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 11.8,
+        "price": 826000,
+        "at": 1795918759626
+      },
+      {
+        "id": "MX17NUP93S",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 5.8,
+        "price": 37700,
+        "at": 1795918763565
+      },
+      {
+        "id": "MX17NY5X3T",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 254,
+        "price": 88900000,
+        "at": 1795918768053
+      },
+      {
+        "id": "MX17O6LR3U",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 3.8,
+        "price": 24700,
+        "at": 1795918778991
+      },
+      {
+        "id": "MX17ODYD3V",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 6500,
+        "at": 1795918788517
+      },
+      {
+        "id": "MX17OGSM3W",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 8400,
+        "at": 1795918792198
+      },
+      {
+        "id": "MX17OJZB3X",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 9.5,
+        "price": 665000,
+        "at": 1795918796327
+      },
+      {
+        "id": "MX17OQME3Y",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795918804934
+      },
+      {
+        "id": "MX17OTSQ3Z",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 14400,
+        "at": 1795918809050
+      },
+      {
+        "id": "MX17OWFR40",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 8.2,
+        "price": 180400,
+        "at": 1795918812471
+      },
+      {
+        "id": "MX17P3UI41",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 8100,
+        "at": 1795918822074
+      },
+      {
+        "id": "MX17P8K742",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.6,
+        "price": 28800,
+        "at": 1795918828183
+      },
+      {
+        "id": "MX17PCFI43",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 448.8,
+        "price": 67320000,
+        "at": 1795918833198
+      },
+      {
+        "id": "MX17PG8044",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 13.3,
+        "price": 266000,
+        "at": 1795918838112
+      },
+      {
+        "id": "MX17PK0D45",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 4.1,
+        "price": 73800,
+        "at": 1795918843021
+      },
+      {
+        "id": "MX17PS7W46",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 24.7,
+        "price": 494000,
+        "at": 1795918853660
+      },
+      {
+        "id": "MX17PW8D47",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1650,
+        "at": 1795918858861
+      },
+      {
+        "id": "MX17PZWJ48",
+        "name": "Leviathan",
+        "rarity": "Mythic",
+        "kg": 404.4,
+        "price": 161760000,
+        "at": 1795918863619
+      },
+      {
+        "id": "MX17QT9P0",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 4800,
+        "at": 1795918901677
+      },
+      {
+        "id": "MX17R9X01",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 4900,
+        "at": 1795918923252
+      },
+      {
+        "id": "MX17RHFF2",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 256.6,
+        "price": 38490000,
+        "at": 1795918932987
+      },
+      {
+        "id": "MX17RTEW3",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 1.5,
+        "price": 37500,
+        "at": 1795918948520
+      },
+      {
+        "id": "MX17SOET4",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 2800,
+        "at": 1795918988693
+      },
+      {
+        "id": "MX17STIH5",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 2200,
+        "at": 1795918995305
+      },
+      {
+        "id": "MX17SYHT6",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 36.8,
+        "price": 2208000,
+        "at": 1795919001761
+      },
+      {
+        "id": "MX17T3LM7",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 4.6,
+        "price": 82800,
+        "at": 1795919008378
+      },
+      {
+        "id": "MX17T8I68",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 7.4,
+        "price": 162800,
+        "at": 1795919014734
+      },
+      {
+        "id": "MX17TE0G9",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 6500,
+        "at": 1795919021872
+      },
+      {
+        "id": "MX17TMSTA",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 5.6,
+        "price": 36400,
+        "at": 1795919033261
+      },
+      {
+        "id": "MX17TSWJB",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 8.5,
+        "price": 467500,
+        "at": 1795919041171
+      },
+      {
+        "id": "MX17U4VOC",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.3,
+        "price": 18400,
+        "at": 1795919056692
+      },
+      {
+        "id": "MX17UC2JD",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795919066010
+      },
+      {
+        "id": "MX17UOQWE",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 14400,
+        "at": 1795919082440
+      }
+    ]
+  },
+  "120363414336123006@g.us|74053910032425@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX185F4PF",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 6.3,
+        "price": 157500,
+        "at": 1795919583193
+      },
+      {
+        "id": "MX185HOQG",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.4,
+        "price": 8400,
+        "at": 1795919586506
+      },
+      {
+        "id": "MX185NRUH",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.9,
+        "price": 70200,
+        "at": 1795919594394
+      },
+      {
+        "id": "MX185RPUI",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 4500,
+        "at": 1795919599506
+      },
+      {
+        "id": "MX185YCNJ",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 174.9,
+        "price": 26235000,
+        "at": 1795919608103
+      },
+      {
+        "id": "MX1862SJK",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 4.3,
+        "price": 236500,
+        "at": 1795919613859
+      },
+      {
+        "id": "MX18675WL",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 1.9,
+        "price": 41800,
+        "at": 1795919619524
+      },
+      {
+        "id": "MX186A0TM",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 10.8,
+        "price": 216000,
+        "at": 1795919623229
+      },
+      {
+        "id": "MX186D40N",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 11.7,
+        "price": 257400,
+        "at": 1795919627232
+      },
+      {
+        "id": "MX186FU5O",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 0.7,
+        "price": 14700,
+        "at": 1795919630765
+      },
+      {
+        "id": "MX186ILOP",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 39.1,
+        "price": 782000,
+        "at": 1795919634348
+      },
+      {
+        "id": "MX186LHFQ",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 800,
+        "at": 1795919638083
+      },
+      {
+        "id": "MX186PETR",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 434.8,
+        "price": 65220000,
+        "at": 1795919643173
+      },
+      {
+        "id": "MX186UJJS",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 29.1,
+        "price": 1746000,
+        "at": 1795919649823
+      },
+      {
+        "id": "MX186XVFT",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 67.4,
+        "price": 23590000,
+        "at": 1795919654139
+      },
+      {
+        "id": "MX1871ZYU",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.8,
+        "price": 30400,
+        "at": 1795919659486
+      },
+      {
+        "id": "MX187A76V",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 9600,
+        "at": 1795919670114
+      },
+      {
+        "id": "MX187GIYW",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.6,
+        "price": 28800,
+        "at": 1795919678314
+      },
+      {
+        "id": "MX187JEGX",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 10.9,
+        "price": 239800,
+        "at": 1795919682040
+      },
+      {
+        "id": "MX187M4BY",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 17.3,
+        "price": 951500,
+        "at": 1795919685563
+      },
+      {
+        "id": "MX1881ONZ",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.5,
+        "price": 52500,
+        "at": 1795919705735
+      },
+      {
+        "id": "MX1888BN10",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 3000,
+        "at": 1795919714339
+      },
+      {
+        "id": "MX188BNN11",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 7200,
+        "at": 1795919718659
+      },
+      {
+        "id": "MX188EPM12",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 2,
+        "price": 12000,
+        "at": 1795919722618
+      },
+      {
+        "id": "MX188KKP13",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 32.8,
+        "price": 656000,
+        "at": 1795919730217
+      },
+      {
+        "id": "MX188NIJ14",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 12,
+        "price": 840000,
+        "at": 1795919734026
+      },
+      {
+        "id": "MX188QVM15",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1100,
+        "at": 1795919738386
+      },
+      {
+        "id": "MX188UHR16",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 5.7,
+        "price": 399000,
+        "at": 1795919743071
+      },
+      {
+        "id": "MX18913H17",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 36.1,
+        "price": 722000,
+        "at": 1795919751629
+      },
+      {
+        "id": "MX18948J18",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 6300,
+        "at": 1795919755699
+      },
+      {
+        "id": "MX189B3N19",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1800,
+        "at": 1795919764595
+      },
+      {
+        "id": "MX189KC81A",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.9,
+        "price": 31200,
+        "at": 1795919776568
+      },
+      {
+        "id": "MX189VHB1B",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 8100,
+        "at": 1795919791007
+      },
+      {
+        "id": "MX18AO5I1C",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.8,
+        "price": 22400,
+        "at": 1795919828166
+      },
+      {
+        "id": "MX18AS1D1D",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 7800,
+        "at": 1795919833201
+      },
+      {
+        "id": "MX18B0II1E",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 7200,
+        "at": 1795919844186
+      },
+      {
+        "id": "MX18B77T1F",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1100,
+        "at": 1795919852873
+      },
+      {
+        "id": "MX18BAZP1G",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 3500,
+        "at": 1795919857765
+      },
+      {
+        "id": "MX18BDNS1H",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.4,
+        "price": 27200,
+        "at": 1795919861224
+      },
+      {
+        "id": "MX18BGO01I",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.2,
+        "price": 93600,
+        "at": 1795919865120
+      },
+      {
+        "id": "MX18BKIG1J",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 10400,
+        "at": 1795919870104
+      },
+      {
+        "id": "MX18BN571K",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 19.5,
+        "price": 877500,
+        "at": 1795919873515
+      },
+      {
+        "id": "MX18BTWL1L",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 26.8,
+        "price": 536000,
+        "at": 1795919882277
+      },
+      {
+        "id": "MX18BXPJ1M",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 400,
+        "at": 1795919887206
+      },
+      {
+        "id": "MX18C6251N",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 51.9,
+        "price": 3114000,
+        "at": 1795919898029
+      },
+      {
+        "id": "MX18C9ZA1O",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 1100,
+        "at": 1795919903110
+      },
+      {
+        "id": "MX18CCSZ1P",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 4800,
+        "at": 1795919906771
+      },
+      {
+        "id": "MX18CH8T1Q",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 6.2,
+        "price": 434000,
+        "at": 1795919912525
+      },
+      {
+        "id": "MX18CJN01R",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 14.1,
+        "price": 634500,
+        "at": 1795919915628
       }
     ]
   }

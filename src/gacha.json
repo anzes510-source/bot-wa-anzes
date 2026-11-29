@@ -4,7 +4,7 @@
     "items": {
       "antilock": 0,
       "sempakmaling": 0,
-      "pelukikan": 1
+      "pelukikan": 0
     },
     "milestone": 0,
     "expiry": {
@@ -18,7 +18,7 @@
     "items": {
       "antilock": 0,
       "sempakmaling": 1,
-      "pelukikan": 1
+      "pelukikan": 0
     },
     "milestone": 0,
     "expiry": {
@@ -36,10 +36,12 @@
   "120363042296661419@g.us|50505275424989@lid": {
     "tickets": 0,
     "items": {
-      "antilock": 1
+      "antilock": 1,
+      "sempakmaling": 3
     },
     "expiry": {
-      "antilock": 1796144913129
+      "antilock": 1796144913129,
+      "sempakmaling": 1798333556573
     },
     "milestone": 0
   },
@@ -50,6 +52,48 @@
     },
     "expiry": {
       "antilock": 1796144913129
+    },
+    "milestone": 0
+  },
+  "120363042296661419@g.us|34703453237411@lid": {
+    "tickets": 0,
+    "items": {},
+    "expiry": {},
+    "milestone": 0
+  },
+  "120363042296661419@g.us|5497742733399@lid": {
+    "tickets": 0,
+    "items": {},
+    "expiry": {},
+    "milestone": 0
+  },
+  "120363042296661419@g.us|74053910032425@lid": {
+    "tickets": 0,
+    "items": {
+      "sempakmaling": 1
+    },
+    "expiry": {
+      "sempakmaling": 1796519385677
+    },
+    "milestone": 0
+  },
+  "120363414336123006@g.us|50505275424989@lid": {
+    "tickets": 0,
+    "items": {
+      "sempakmaling": 0
+    },
+    "expiry": {
+      "sempakmaling": 1796523419509
+    },
+    "milestone": 0
+  },
+  "120363414336123006@g.us|74053910032425@lid": {
+    "tickets": 0,
+    "items": {
+      "sempakmaling": 2
+    },
+    "expiry": {
+      "sempakmaling": 1797129243517
     },
     "milestone": 0
   }
