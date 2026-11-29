@@ -276,8 +276,9 @@ export function fishdexText() {
   return lines.join('\n')
 }
 
-// Ranking pemancing di satu grup/chat: jenis ikan terbanyak, lalu rarity terbaik, lalu jumlah ikan
-export async function fishLeaderboardText(chatJid) {
+// Ranking pemancing di satu grup/chat: jenis ikan terbanyak, lalu rarity terbaik, lalu jumlah ikan.
+// Dipakai juga oleh gambar !fishleaderboard (inventory-card.js). kg = total berat semua ikan pemain.
+export async function fishLeaderboardRows(chatJid) {
   await load()
   const rows = []
   for (const [key, entry] of Object.entries(data)) {
@@ -288,11 +289,17 @@ export async function fishLeaderboardText(chatJid) {
       who: bare(key.split('|')[1]),
       species: species.size,
       total: entry.catches.length,
+      kg: entry.catches.reduce((s, c) => s + c.kg, 0),
       bestRank: RARITY_INDEX[best.rarity],
       best,
     })
   }
   rows.sort((a, b) => b.species - a.species || b.bestRank - a.bestRank || b.total - a.total)
+  return rows
+}
+
+export async function fishLeaderboardText(chatJid) {
+  const rows = await fishLeaderboardRows(chatJid)
   if (!rows.length) return '🏆 Belum ada yang memancing di sini. Ketik !fish.'
   const lines = rows.slice(0, 10).map((r, i) =>
     `${i + 1}. ${r.who} — ${r.species} jenis, ${r.total} ikan, terbaik ${rarityOf(r.best.rarity).emoji} ${r.best.name}`)

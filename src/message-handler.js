@@ -11,8 +11,8 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
-import { renderInventoryCard, renderGear, renderShop, renderFishdex } from './inventory-card.js'
+import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
+import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
@@ -829,7 +829,15 @@ if (!botAdmin || !botAdmin.admin) {
             await send(jid, { text: info || 'Ikan tidak ditemukan. Lihat daftar di !fishdex.' })
           }
         } else if (streakCmd === '!fishleaderboard') {
-          await send(jid, { text: await fishLeaderboardText(jid) })
+          try {
+            // Data dari fishLeaderboardRows (fishing.json, sama dengan ranking teks lama)
+            const rows = await fishLeaderboardRows(jid)
+            const png = await renderLeaderboard({ name: msg.pushName || bare(sender || jid), rows })
+            await send(jid, { image: png })
+          } catch (err) {
+            console.log('[LEADERBOARD] render gagal:', err.message)
+            await send(jid, { text: 'Maaf, gambar leaderboard gagal dibuat. Coba lagi sebentar lagi.' })
+          }
         } else {
           if (!arg) {
             await send(jid, { text: 'Pakai: !jualikan <nama ikan>, !jualikan <ID tangkapan>, !jualikan semua, atau !jualikan <rarity> (contoh: !jualikan common)' })

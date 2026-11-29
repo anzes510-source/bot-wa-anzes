@@ -25,6 +25,12 @@ const RARITY = {
   Celestial: { color: '#0b7285', text: '#0b7285', bg: '#e3fafc', stroke: '#0b7285' },
 }
 const TICKET = { color: '#0096c7', text: '#0077b6', bg: '#e0f7fc', stroke: '#0096c7' }
+// Penanda Top 3 !fishleaderboard
+const MEDAL = {
+  1: { fill: '#f5b700', text: '#ffffff' },
+  2: { fill: '#adb5bd', text: '#ffffff' },
+  3: { fill: '#c77d3a', text: '#ffffff' },
+}
 
 // Kategori dan ikon tiap item gacha. Item yang belum ada di sini masuk OTHER ITEMS dengan ikon default.
 const SECTION_OF = { antilock: 'PROTECTION', antikick: 'PROTECTION', antidemote: 'PROTECTION', pelukikan: 'PROTECTION', luckycharm: 'GACHA', sempakmaling: 'OTHER' }
@@ -112,6 +118,12 @@ function cardSvg(c, x, y) {
   c.idLines.forEach((line, i) => {
     out += `<text x="${tx}" y="${y + c.idBase + i * 18}" font-family="${FONT}" font-size="13" fill="#5b6b7b">${esc(line)}</text>`
   })
+  if (c.rank) {
+    // Penanda peringkat di pojok kanan atas. Top 3 pakai warna emas, perak, perunggu (emoji 🥇🥈🥉 tidak ada di font server)
+    const medal = MEDAL[c.rank] || { fill: '#bde0fe', text: '#0077b6' }
+    out += `<circle cx="${x + CARD_W - 34}" cy="${y + 34}" r="20" fill="${medal.fill}" stroke="#ffffff" stroke-width="3"/>`
+    out += `<text x="${x + CARD_W - 34}" y="${y + 41}" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="700" fill="${medal.text}">${c.rank}</text>`
+  }
   return out
 }
 
@@ -399,5 +411,31 @@ export async function renderFishdex({ name }) {
     chips: [`Jenis ikan: ${FISH.length}`, `Rarity: ${RARITIES.length}`],
     sections,
     footer: 'Detail: !fishinfo <nama ikan>',
+  })
+}
+
+// Gambar !fishleaderboard: ranking pemancing dari fishLeaderboardRows() di fishing.js (urutan dan hitungan tidak diubah).
+// rows: semua pemain grup, sudah terurut. Yang ditampilkan 10 besar, sama dengan teks lama.
+export function renderLeaderboard({ name, rows }) {
+  const top = rows.slice(0, 10)
+  const cards = top.map((r, i) => prepare({
+    style: RARITY[r.best.rarity] || RARITY.Common,
+    icon: 'fish',
+    name: r.who,
+    label: `${r.species} JENIS`,
+    count: null,
+    desc: `Total ikan: ${r.total} ekor`,
+    extra: `Total berat: ${r.kg.toFixed(1)} KG`,
+    rank: i + 1,
+  }))
+  const totalFish = rows.reduce((s, r) => s + r.total, 0)
+  const totalKg = rows.reduce((s, r) => s + r.kg, 0)
+  return renderSheet({
+    title: 'FISHING LEADERBOARD',
+    name,
+    chips: [`Pemancing: ${rows.length}`, `Total ikan: ${totalFish}`, `Total berat: ${totalKg.toFixed(1)} KG`],
+    sections: cards.length ? [['RANKING', cards]] : [],
+    empty: { title: 'Belum ada pemancing', text: 'Ketik !fish untuk mulai memancing.' },
+    footer: cards.length ? 'Ranking dihitung ulang dari data terbaru setiap kali dibuka.' : null,
   })
 }
