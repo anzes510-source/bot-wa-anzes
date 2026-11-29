@@ -250,6 +250,30 @@
         "kg": 1.2,
         "price": 360,
         "at": 1795962306427
+      },
+      {
+        "id": "MX1Y39YZ0",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.7,
+        "price": 6660,
+        "at": 1795963153209
+      },
+      {
+        "id": "MX1Y3H5E1",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 40,
+        "at": 1795963162514
+      },
+      {
+        "id": "MX1Y3JPU2",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 300.1,
+        "price": 4501500,
+        "at": 1795963165841
       }
     ],
     "gear": {
