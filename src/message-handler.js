@@ -12,7 +12,7 @@ import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
 import { buyItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
-import { renderInventoryCard, renderGear, renderShop } from './inventory-card.js'
+import { renderInventoryCard, renderGear, renderShop, renderFishdex } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
@@ -794,7 +794,13 @@ if (!botAdmin || !botAdmin.admin) {
             }
           }
         } else if (streakCmd === '!fishdex') {
-          await send(jid, { text: fishdexText() })
+          try {
+            const png = await renderFishdex({ name: msg.pushName || bare(sender || jid) })
+            await send(jid, { image: png })
+          } catch (err) {
+            console.log('[FISHDEX] render gagal:', err.message)
+            await send(jid, { text: fishdexText() })
+          }
         } else if (streakCmd === '!fishinfo') {
           if (!arg) {
             await send(jid, { text: 'Pakai: !fishinfo <nama ikan>. Lihat daftar di !fishdex.' })

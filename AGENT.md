@@ -25,3 +25,4 @@
 - RARITY CELESTIAL (di atas Secret): peluang 1/10000 (0,01%), diambil dari Common (Common jadi 39,99%). Notifikasi "🌠 CELESTIAL CATCH!" (autofish.js STYLE), warna kartu di inventory-card.js RARITY. Ikan eksklusif: Ikan Candra RGB (20–150 kg, Rp500000/kg). Dibuat di fishing.js FISH_LIST.
 - Ikan baru Fugu Gadi (Common, 0,2–1,5 kg, Rp300/kg).
 - Harga terbaru: Secret (Void Serpent, Eclipse Koi) Rp2000000/kg. Celestial (Ikan Candra RGB) Rp5000000/kg. Bagian harga Celestial di catatan atas (Rp500000/kg) sudah tidak berlaku.
+- FISHDEX: !fishdex sekarang gambar (renderFishdex di src/inventory-card.js, data dari FISH dan RARITIES di fishing.js). Teks fishdexText tetap jadi cadangan kalau render gagal.

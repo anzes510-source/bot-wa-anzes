@@ -3,6 +3,7 @@
 import sharp from 'sharp'
 import { ITEMS } from './gacha.js'
 import { BOOST, SHOP, SHOP_ORDER, STOCK_START, restockLabel } from './shop.js'
+import { FISH, RARITIES } from './fishing.js'
 
 const W = 1180
 const M = 30 // margin kiri-kanan dan atas
@@ -375,5 +376,28 @@ export function renderGear({ name, st, running }) {
     chips: [`Bonus rate: +${bonus}%`, st.jimatLeft > 0 ? `Jimat: ${mins(st.jimatLeft)}` : 'Jimat: tidak aktif', `Umpan: ${st.bait}`, `Uang ikan: ${rupiah(st.money)}`],
     sections: cards,
     footer: 'Pakai jimat: !use jimat | Beli perlengkapan: !shop',
+  })
+}
+
+// Gambar !fishdex: semua jenis ikan dikelompokkan per rarity (dari tertinggi). Data dari FISH dan RARITIES di fishing.js
+export async function renderFishdex({ name }) {
+  const sections = RARITIES.slice().reverse().map((r) => [
+    r.name.toUpperCase(),
+    FISH.filter((f) => f.rarity === r.name).map((f) => prepare({
+      style: RARITY[r.name] || RARITY.Common,
+      icon: 'fish',
+      name: f.name,
+      label: r.name.toUpperCase(),
+      count: null,
+      desc: `Berat ${f.min} – ${f.max} KG`,
+      extra: `Harga ${rupiah(f.perKg)} per KG`,
+    })),
+  ])
+  return renderSheet({
+    title: 'FISHDEX',
+    name,
+    chips: [`Jenis ikan: ${FISH.length}`, `Rarity: ${RARITIES.length}`],
+    sections,
+    footer: 'Detail: !fishinfo <nama ikan>',
   })
 }
