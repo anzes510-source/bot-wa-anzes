@@ -266,6 +266,126 @@
         "kg": 4.1,
         "price": 10250,
         "at": 1795963318214
+      },
+      {
+        "id": "MX1Y6XQZC",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 2.9,
+        "price": 5800,
+        "at": 1795963323995
+      },
+      {
+        "id": "MX1Y75DK0",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 7.8,
+        "price": 17160,
+        "at": 1795963333875
+      },
+      {
+        "id": "MX1Y7NW71",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 250,
+        "at": 1795963357878
+      },
+      {
+        "id": "MX1Y7RH92",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 55,
+        "at": 1795963362525
+      },
+      {
+        "id": "MX1Y80Z83",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 7.9,
+        "price": 55300,
+        "at": 1795963374836
+      },
+      {
+        "id": "MX1Y84MP4",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 6160,
+        "at": 1795963379568
+      },
+      {
+        "id": "MX1Y87RU5",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 120,
+        "at": 1795963383642
+      },
+      {
+        "id": "MX1Y8BVX6",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 4.1,
+        "price": 2665,
+        "at": 1795963388972
+      },
+      {
+        "id": "MX1Y8G6E7",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 660,
+        "at": 1795963394534
+      },
+      {
+        "id": "MX1Y8K228",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 650,
+        "at": 1795963399562
+      },
+      {
+        "id": "MX1Y8QMQ9",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 40,
+        "at": 1795963408082
+      },
+      {
+        "id": "MX1Y8TF5A",
+        "name": "Blonde Merah",
+        "rarity": "Epic",
+        "kg": 60.7,
+        "price": 789100,
+        "at": 1795963411697
+      },
+      {
+        "id": "MX1Y8Y8KB",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 720,
+        "at": 1795963417940
+      },
+      {
+        "id": "MX1Y92A8C",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 11.5,
+        "price": 25300,
+        "at": 1795963423184
+      },
+      {
+        "id": "MX1Y9536D",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 345,
+        "price": 13800000,
+        "at": 1795963426818
       }
     ],
     "gear": {
