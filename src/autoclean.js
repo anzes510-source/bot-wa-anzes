@@ -12,7 +12,6 @@ let pending = []
 let loaded = false
 let busy = false
 const seen = new Set()
-const keepIds = new Set() // id balasan !fishauto, jangan dicatat walau event balik dari WhatsApp
 
 const textOf = (m) =>
   m?.message?.conversation ||
@@ -105,10 +104,7 @@ export function installAutoClean(sock, { logger } = {}) {
   const original = sock.sendMessage.bind(sock)
   sock.sendMessage = async (jid, content, ...rest) => {
     const result = await original(jid, content, ...rest)
-    // Balasan untuk perintah !fishauto (termasuk notifikasi tangkapan) tidak ikut dihapus
-    const repliedTo = textOf(rest[0]?.quoted).trim()
-    if (jid === CLEAN_GROUP && !content?.delete && result?.key && KEEP.test(repliedTo)) keepIds.add(result.key.id)
-    if (jid === CLEAN_GROUP && !content?.delete && result?.key && !KEEP.test(repliedTo)) {
+    if (jid === CLEAN_GROUP && !content?.delete && result?.key) {
       await track(sock, logger, result.key).catch(() => {})
     }
     return result
@@ -119,8 +115,7 @@ export function installAutoClean(sock, { logger } = {}) {
     if (type !== 'notify') return
     for (const msg of messages) {
       if (msg.key?.remoteJid !== CLEAN_GROUP) continue
-      const quotedText = textOf({ message: msg.message?.extendedTextMessage?.contextInfo?.quotedMessage }).trim()
-      if (!keepIds.has(msg.key.id) && !KEEP.test(quotedText) && !KEEP.test(textOf(msg).trim())) {
+      if (!KEEP.test(textOf(msg).trim())) {
         await track(sock, logger, msg.key).catch(() => {})
       } else {
         remember(msg.key.id)
