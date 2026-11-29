@@ -26,3 +26,4 @@
 - Ikan baru Fugu Gadi (Common, 0,2–1,5 kg, Rp300/kg).
 - Harga terbaru: Secret (Void Serpent, Eclipse Koi) Rp2000000/kg. Celestial (Ikan Candra RGB) Rp5000000/kg. Bagian harga Celestial di catatan atas (Rp500000/kg) sudah tidak berlaku.
 - FISHDEX: !fishdex sekarang gambar (renderFishdex di src/inventory-card.js, data dari FISH dan RARITIES di fishing.js). Teks fishdexText tetap jadi cadangan kalau render gagal.
+- IKAN BARU: Fih (Uncommon), Penyu Kampas (Rare), Blonde Merah dan Bari Hitam (Epic), Ikan Karbu (Mythic), Hiu Hantu Cokro (Secret), Uget Boyolali (Celestial). Berat dan harga memakai kisaran rarity yang sama. Total 38 jenis ikan.
