@@ -8155,7 +8155,8 @@
       "bait": 1909,
       "jimat": 3,
       "jimatUntil": 1795968757867
-    }
+    },
+    "name": "Septian"
   },
   "120363414336123006@g.us|11790138237044@lid": {
     "money": 0,
@@ -16352,14 +16353,278 @@
         "kg": 207.1,
         "price": 8284000,
         "at": 1795969855875
+      },
+      {
+        "id": "MX22GQ8F0",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 100,
+        "at": 1795970499279
+      },
+      {
+        "id": "MX22H5IY1",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 7.5,
+        "price": 18750,
+        "at": 1795970519098
+      },
+      {
+        "id": "MX22HO1U2",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.7,
+        "price": 4860,
+        "at": 1795970543106
+      },
+      {
+        "id": "MX22HXBC3",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 110,
+        "at": 1795970555112
+      },
+      {
+        "id": "MX22I6KR4",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 2.3,
+        "price": 16100,
+        "at": 1795970567115
+      },
+      {
+        "id": "MX22IYD65",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.6,
+        "price": 10080,
+        "at": 1795970603129
+      },
+      {
+        "id": "MX22J7MP6",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 275,
+        "at": 1795970615137
+      },
+      {
+        "id": "MX22JGW27",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 4.4,
+        "price": 7920,
+        "at": 1795970627138
+      },
+      {
+        "id": "MX22JQ5N8",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 24.4,
+        "price": 48800,
+        "at": 1795970639146
+      },
+      {
+        "id": "MX22JZF09",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 36.7,
+        "price": 220200,
+        "at": 1795970651148
+      },
+      {
+        "id": "MX22K8OJA",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 33.4,
+        "price": 434200,
+        "at": 1795970663155
+      },
+      {
+        "id": "MX22L0GPB",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 1.1,
+        "price": 2310,
+        "at": 1795970699160
+      },
+      {
+        "id": "MX22LIZIC",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 47.2,
+        "price": 283200,
+        "at": 1795970723166
+      },
+      {
+        "id": "MX22LS91D",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 8.4,
+        "price": 46200,
+        "at": 1795970735173
+      },
+      {
+        "id": "MX22MK18E",
+        "name": "Celestial Whale",
+        "rarity": "Mythic",
+        "kg": 775.1,
+        "price": 58132500,
+        "at": 1795970771180
+      },
+      {
+        "id": "MX22MTANF",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.6,
+        "price": 5460,
+        "at": 1795970783183
+      },
+      {
+        "id": "MX22N2K0G",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 207.8,
+        "price": 7273000,
+        "at": 1795970795184
+      },
+      {
+        "id": "MX22NBTDH",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 5.2,
+        "price": 36400,
+        "at": 1795970807184
+      },
+      {
+        "id": "MX22NL2SI",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 210,
+        "at": 1795970819188
+      },
+      {
+        "id": "MX22NUCDJ",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 720,
+        "at": 1795970831197
+      },
+      {
+        "id": "MX22O3LYK",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 14.8,
+        "price": 103600,
+        "at": 1795970843206
+      },
+      {
+        "id": "MX22OCVIL",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 4.8,
+        "price": 12000,
+        "at": 1795970855214
+      },
+      {
+        "id": "MX22OM4XM",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 270,
+        "at": 1795970867217
+      },
+      {
+        "id": "MX22OVECN",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 3.8,
+        "price": 7600,
+        "at": 1795970879219
+      },
+      {
+        "id": "MX22P4NQO",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 7.9,
+        "price": 55300,
+        "at": 1795970891222
+      },
+      {
+        "id": "MX22PDXAP",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 6.4,
+        "price": 14080,
+        "at": 1795970903230
+      },
+      {
+        "id": "MX22PN6NQ",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 40,
+        "at": 1795970915230
+      },
+      {
+        "id": "MX22PWG1R",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 900,
+        "at": 1795970927233
+      },
+      {
+        "id": "MX22Q5PLS",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 269,
+        "price": 9415000,
+        "at": 1795970939241
+      },
+      {
+        "id": "MX22QEZ6T",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 220,
+        "at": 1795970951250
+      },
+      {
+        "id": "MX22QO8QU",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.4,
+        "price": 2720,
+        "at": 1795970963258
+      },
+      {
+        "id": "MX22R6RSV",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 55,
+        "at": 1795970987271
+      },
+      {
+        "id": "MX22RYK7W",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 66.6,
+        "price": 865800,
+        "at": 1795971023287
       }
     ],
     "gear": {
       "premium": true,
       "auto": true,
-      "bait": 83,
-      "jimat": 1,
-      "jimatUntil": 1795969908997
+      "bait": 39,
+      "jimat": 0,
+      "jimatUntil": 1795972292821
     },
     "name": "MUHAMMAD KEVIN K P"
   },

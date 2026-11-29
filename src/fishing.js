@@ -3,6 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { bare } from './config.js'
 import { BOOST, JIMAT_MS, RESTOCK_MS, SHOP, STOCK_START } from './shop.js'
+import { auraKinds } from './aura.js'
 
 const file = new URL('./fishing.json', import.meta.url)
 const COOLDOWN_MS = 3000
@@ -303,6 +304,7 @@ export async function fishLeaderboardRows(chatJid) {
       kg: entry.catches.reduce((s, c) => s + c.kg, 0),
       bestRank: RARITY_INDEX[best.rarity],
       best,
+      auras: auraKinds(entry.catches.map((c) => c.rarity)),
     })
   }
   rows.sort((a, b) => b.species - a.species || b.bestRank - a.bestRank || b.total - a.total)

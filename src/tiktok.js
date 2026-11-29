@@ -1,7 +1,8 @@
-import { scrapeVideo } from '@kazedevid/tiktok-sup'
+import { scrapeVideo, downloadBuffer } from '@kazedevid/tiktok-sup'
 import { videoToMp3 } from './media.js'
 
 const TIKTOK_URL = /https?:\/\/[^\s]*tiktok\.com\/[^\s]+/i
+const MAX_PHOTOS = 20
 
 // Mengembalikan null kalau pesan bukan perintah !ttv / !tta
 export async function handleTikTok(text) {
@@ -19,6 +20,14 @@ export async function handleTikTok(text) {
   try {
     const post = await scrapeVideo(match[0])
     if (lower === '!ttv') {
+      if (post.isPhoto && post.photos?.length) {
+        const urls = post.photos.slice(0, MAX_PHOTOS)
+        const buffers = []
+        for (const url of urls) {
+          buffers.push(await downloadBuffer(url, post.sessionCookies))
+        }
+        return { kind: 'photos', buffers, total: post.photos.length }
+      }
       if (!post.downloadBuffer) throw new Error('NO_VIDEO')
       return { kind: 'video', buffer: await post.downloadBuffer() }
     }

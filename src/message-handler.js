@@ -615,16 +615,23 @@ if (!botAdmin || !botAdmin.admin) {
           await send(jid, { text: wantsVideo ? 'Pakai: !ttv <link video TikTok>' : 'Pakai: !tta <link video TikTok>' })
           continue
         }
-        await send(jid, { text: wantsVideo ? 'sabar, lagi unduh video TikTok' : 'sabar, lagi ambil audio TikTok' })
+        await send(jid, { text: wantsVideo ? 'sabar, lagi unduh video/foto TikTok' : 'sabar, lagi ambil audio TikTok' })
         const result = await handleTikTok(text)
         if (result.kind === 'video') {
           await send(jid, { video: result.buffer, mimetype: 'video/mp4' })
         } else if (result.kind === 'audio') {
           await send(jid, { audio: result.buffer, mimetype: 'audio/mpeg', fileName: 'tiktok-audio.mp3' })
+        } else if (result.kind === 'photos') {
+          for (let i = 0; i < result.buffers.length; i++) {
+            const caption = i === 0 && result.total > result.buffers.length
+              ? `Foto TikTok: ${result.buffers.length} dari ${result.total} foto pertama`
+              : undefined
+            await send(jid, { image: result.buffers[i], caption })
+          }
         } else {
           await send(jid, { text: result.text })
         }
-        if (result.kind === 'video' || result.kind === 'audio') await deleteSource(jid, msg.key)
+        if (result.kind === 'video' || result.kind === 'audio' || result.kind === 'photos') await deleteSource(jid, msg.key)
         continue
       }
 

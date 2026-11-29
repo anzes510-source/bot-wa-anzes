@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import { ITEMS } from './gacha.js'
 import { BOOST, SHOP, SHOP_ORDER, STOCK_START, restockLabel } from './shop.js'
 import { FISH, RARITIES } from './fishing.js'
+import { AURA_DEFS, auraBadgesSvg, auraKinds, auraLine, auraRingSvg } from './aura.js'
 
 const W = 1180
 const M = 30 // margin kiri-kanan dan atas
@@ -101,6 +102,7 @@ function cardSvg(c, x, y) {
   const s = c.style
   const tx = x + 112
   let out = `<rect x="${x}" y="${y}" width="${CARD_W}" height="${c.h}" rx="22" fill="#ffffff" stroke="${s.stroke}" stroke-width="${s.secret ? 3 : 2}"/>`
+  if (c.aura?.length) out += auraRingSvg(c.aura, x + 58, y + 58, 34)
   out += `<g transform="translate(${x + 24},${y + 24})"><circle cx="34" cy="34" r="34" fill="${s.bg}"/>${iconSvg(c.icon, s.color, s.bg)}</g>`
   c.nameLines.forEach((line, i) => {
     out += `<text x="${tx}" y="${y + 42 + i * 27}" font-family="${FONT}" font-size="20" font-weight="700" fill="#1d3557">${esc(line)}</text>`
@@ -215,6 +217,7 @@ export async function renderInventoryCard({ name, inv, fish }) {
   }
   let body = `<rect x="${M}" y="${hTop}" width="${W - M * 2}" height="${headerH}" rx="28" fill="url(#hdr)"/>`
   body += `<text x="${M + 40}" y="${hTop + 62}" font-family="${FONT}" font-size="44" font-weight="700" fill="#ffffff">MY INVENTORY</text>`
+  body += auraBadgesSvg(auraKinds(fish.groups.map((g) => g.rarity)), W - M - 40, hTop + headerH / 2 - 8, FONT)
   nameLines.forEach((line, i) => {
     body += `<text x="${M + 40}" y="${hTop + 98 + i * 30}" font-family="${FONT}" font-size="24" fill="#ffffff">${esc(line)}</text>`
   })
@@ -238,7 +241,7 @@ export async function renderInventoryCard({ name, inv, fish }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>
   <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0096c7"/><stop offset="1" stop-color="#48cae4"/></linearGradient>
-  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>
+  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>${AURA_DEFS}
 </defs>
 <rect width="${W}" height="${H}" fill="#f4fbff"/>
 ${body}
@@ -294,7 +297,7 @@ export async function renderSheet({ title, name, chips, sections, empty, footer 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>
   <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0096c7"/><stop offset="1" stop-color="#48cae4"/></linearGradient>
-  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>
+  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>${AURA_DEFS}
 </defs>
 <rect width="${W}" height="${H}" fill="#f4fbff"/>
 ${body}
@@ -424,8 +427,9 @@ export function renderLeaderboard({ name, rows }) {
     label: `${r.species} JENIS`,
     count: null,
     desc: `Ikan terbaik: ${r.best.name} (${r.best.rarity})`,
-    extra: `Total ikan: ${r.total} ekor\nTotal berat: ${r.kg.toFixed(1)} KG`,
+    extra: [`Total ikan: ${r.total} ekor`, `Total berat: ${r.kg.toFixed(1)} KG`, ...auraLine(r.auras)].join('\n'),
     rank: i + 1,
+    aura: r.auras,
   }))
   const totalFish = rows.reduce((s, r) => s + r.total, 0)
   const totalKg = rows.reduce((s, r) => s + r.kg, 0)
