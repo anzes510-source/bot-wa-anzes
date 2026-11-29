@@ -3,7 +3,7 @@
 export const SHOP = {
   auto: {
     name: 'Auto Fishing',
-    price: 5000000,
+    price: 50000000,
     unit: '',
     permanent: true,
     icon: 'bolt',
@@ -23,7 +23,7 @@ export const SHOP = {
   },
   premium: {
     name: 'Pancing Premium',
-    price: 2500000,
+    price: 10000000,
     unit: '',
     permanent: true,
     icon: 'rod',
@@ -33,7 +33,7 @@ export const SHOP = {
   },
   jimat: {
     name: 'Jimat Keberuntungan',
-    price: 750000,
+    price: 1000000,
     unit: '/ jimat',
     permanent: false,
     icon: 'charm',
