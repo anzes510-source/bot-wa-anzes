@@ -13,7 +13,7 @@ import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
 import { buyItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
 import { renderInventoryCard, renderGear, renderShop } from './inventory-card.js'
-import { SHOP, SHOP_ORDER, findShopItem, shopInfoText } from './shop.js'
+import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
@@ -850,6 +850,7 @@ if (!botAdmin || !botAdmin.admin) {
           } else {
             const r = await buyItem(gearKey, id, qty)
             if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
+            else if (r.error === 'stock') await send(jid, { text: `Stok ${SHOP[id].name} tidak cukup.\nStok tersisa: ${r.left}\nRestock berikutnya: ${restockLabel(r.restockAt)}` })
             else if (r.error === 'money') await send(jid, { text: `Uang ikan kamu kurang.\nHarga: ${rp(r.need)}\nUang ikan kamu: ${rp(r.money)}\nJual ikan dengan !jualikan.` })
             else await send(jid, { text: `✅ Berhasil membeli ${r.name}${r.qty > 1 ? ` x${r.qty}` : ''}.\nTotal: ${rp(r.total)}\nSisa uang ikan: ${rp(r.money)}` })
           }

@@ -2,7 +2,7 @@
 // Uang ikan disimpan per user di file ini (belum ada sistem saldo lain di project).
 import { readFile, writeFile } from 'node:fs/promises'
 import { bare } from './config.js'
-import { BOOST, JIMAT_MS, SHOP } from './shop.js'
+import { BOOST, JIMAT_MS, RESTOCK_MS, SHOP, STOCK_START } from './shop.js'
 
 const file = new URL('./fishing.json', import.meta.url)
 const COOLDOWN_MS = 3000
@@ -77,6 +77,19 @@ const entryOf = (key) => {
   data[key] ??= { money: 0, catches: [] }
   data[key].gear ??= newGear()
   return data[key]
+}
+
+// Stok toko (satu untuk semua member) disimpan di key __shop. Key ini tidak berawalan chatJid, jadi tidak ikut leaderboard.
+// Semua stok kembali ke STOCK_START setiap RESTOCK_MS. Kembalian true kalau data stok baru dibuat atau di-restock (perlu save).
+function refreshStock(now = Date.now()) {
+  const created = !data.__shop
+  data.__shop ??= { restockAt: now + RESTOCK_MS, stock: { ...STOCK_START } }
+  const s = data.__shop
+  if (now < s.restockAt) return created
+  const steps = Math.floor((now - s.restockAt) / RESTOCK_MS) + 1
+  s.restockAt += steps * RESTOCK_MS
+  s.stock = { ...STOCK_START }
+  return true
 }
 
 const cooldowns = new Map()
@@ -307,18 +320,22 @@ export async function buyItem(key, id, qty = 1) {
   const flag = id === 'auto' || id === 'premium' ? id : null // item permanen
   const n = flag ? 1 : Math.max(1, Math.min(100, Math.floor(qty) || 1))
   await load()
+  if (refreshStock()) await save()
   const entry = entryOf(key)
   const gear = entry.gear
   if (flag && gear[flag]) return { error: 'owned' }
+  const left = data.__shop.stock[id]
+  if (left < n) return { error: 'stock', left, need: n, restockAt: data.__shop.restockAt }
   const total = def.price * n
   if (entry.money < total) return { error: 'money', need: total, money: entry.money }
 
   entry.money -= total
+  data.__shop.stock[id] -= n
   if (flag) gear[flag] = true
   else if (id === 'umpan') gear.bait += n
   else gear.jimat += n
   await save()
-  return { ok: true, name: def.name, qty: n, total, money: entry.money }
+  return { ok: true, name: def.name, qty: n, total, money: entry.money, stockLeft: data.__shop.stock[id] }
 }
 
 // Pakai Jimat Keberuntungan: aktif 30 menit, tidak bisa menumpuk dengan Jimat yang masih aktif
@@ -337,9 +354,12 @@ export async function useJimat(key) {
 // Status perlengkapan member untuk !pancing dan kepemilikan untuk !shop
 export async function gearStatus(key) {
   await load()
+  if (refreshStock()) await save()
   const gear = entryOf(key).gear
   const now = Date.now()
   return {
+    stock: { ...data.__shop.stock },
+    restockAt: data.__shop.restockAt,
     money: entryOf(key).money,
     auto: gear.auto,
     premium: gear.premium,

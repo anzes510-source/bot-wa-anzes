@@ -53,6 +53,16 @@ export const BOOST = {
 }
 export const JIMAT_MS = 30 * 60 * 1000
 
+// Stok toko: jumlah awal tiap item. Semua stok kembali ke jumlah awal setiap 24 jam (RESTOCK_MS).
+// Stok sebenarnya disimpan di fishing.json (key __shop) lewat fishing.js.
+export const STOCK_START = { auto: 15, umpan: 100, premium: 30, jimat: 50 }
+export const RESTOCK_MS = 24 * 60 * 60 * 1000
+
+// Label waktu restock untuk teks dan gambar, zona WIB (Asia/Jakarta)
+export function restockLabel(ms) {
+  return new Date(ms).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' WIB'
+}
+
 // Teks !shopinfo untuk satu item
 export function shopInfoText(id) {
   const d = SHOP[id]
