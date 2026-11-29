@@ -362,7 +362,7 @@ export function renderGear({ name, st, running }) {
   if (st.auto) {
     cards.push(['AUTO FISHING', [prepare({
       style: RARITY.Legendary, icon: 'bolt', name: 'Auto Fishing', label: 'LEGENDARY', count: null,
-      desc: 'Memancing otomatis tiap 5 detik. Mulai: !fishauto, berhenti: !fishstop.',
+      desc: 'Memancing otomatis tiap 12 detik. Mulai: !fishauto, berhenti: !fishstop.',
       extra: running ? 'Status: BERJALAN' : 'Status: BERHENTI',
     })]])
   }

@@ -1,10 +1,10 @@
-// Auto Fishing: memancing otomatis tiap 5 detik per user. Timer hanya di memori, jadi restart bot menghentikan semuanya (tidak jalan liar).
+// Auto Fishing: memancing otomatis tiap 12 detik per user. Timer hanya di memori, jadi restart bot menghentikan semuanya (tidak jalan liar).
 // Satu user hanya punya satu sesi. Setiap tangkapan langsung dikirim sebagai notifikasi (sederhana untuk Common/Uncommon, spesial untuk Rare ke atas).
 // Hasil tetap lewat fish() di fishing.js, jadi inventory, rarity, berat, harga, dan bonus perlengkapan sama dengan !fish manual.
 import { fish } from './fishing.js'
 import { isBotPaused } from './botpause.js'
 
-export const AUTO_INTERVAL_MS = 5000
+export const AUTO_INTERVAL_MS = 12000
 const running = new Map() // key -> { timer, busy, pending, stopped, catches, rare, startedAt, notify }
 
 // Gaya notifikasi per rarity. Common dan Uncommon tidak punya gaya khusus (tampilan sederhana).

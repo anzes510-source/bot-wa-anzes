@@ -9,7 +9,7 @@ export const SHOP = {
     icon: 'bolt',
     rarity: 'Legendary',
     aliases: ['auto', 'autofishing', 'fishauto'],
-    desc: 'Memancing otomatis tiap 5 detik. Wajib dibeli dulu. Mulai: !fishauto, berhenti: !fishstop.',
+    desc: 'Memancing otomatis tiap 12 detik. Wajib dibeli dulu. Mulai: !fishauto, berhenti: !fishstop.',
   },
   umpan: {
     name: 'Umpan Gacor',

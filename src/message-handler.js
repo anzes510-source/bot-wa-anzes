@@ -869,7 +869,7 @@ if (!botAdmin || !botAdmin.admin) {
           else {
             const origin = currentMsg // pesan !fishauto asli, semua notifikasi sesi ini dibalas ke sini
             startAuto(gearKey, (t) => send(jid, { text: t }, origin))
-            await send(jid, { text: '🎣 Auto Fishing dimulai. Memancing otomatis tiap 5 detik. Hentikan dengan !fishstop.' })
+            await send(jid, { text: '🎣 Auto Fishing dimulai. Memancing otomatis tiap 12 detik. Hentikan dengan !fishstop.' })
           }
         } else if (streakCmd === '!fishstop') {
           // Ringkasan dikirim oleh stopAuto sendiri

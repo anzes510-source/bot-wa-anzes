@@ -26,3 +26,5 @@
 - src/autofish.js (diperbarui): notifikasi tiap tangkapan lewat catchText(item). Common/Uncommon teks sederhana (🎣 AUTO FISHING). Rare NICE CATCH, Epic EPIC CATCH, Legendary LEGENDARY CATCH, Mythic MYTHIC CATCH, Secret SECRET CATCH. Rekap saat !fishstop: total tangkapan dan ikan langka (Rare ke atas). Rekap tidak menambah ikan ke inventory. Tick dengan try/catch. Ikan masuk inventory lewat fish() di fishing.js (sama dengan manual).
 - Backup sebelum edit autofish: src/autofish copy.js, src/message-handler copy (11).js.
 - Belum dites di WhatsApp: notifikasi tangkapan asli dan rekap !fishstop. Diuji lewat run_snippet dengan data palsu (format dan start/stop saja).
+- Interval Auto Fishing sekarang 12 detik (AUTO_INTERVAL_MS di src/autofish.js), atas permintaan pengguna supaya tidak spam. Teks pesan start, desc shop, dan inventory-card sudah ikut 12 detik. Cooldown manual 3 detik tidak berubah.
+- Notifikasi auto dibalas ke pesan !fishauto asli lewat send(jid, content, replyTo).
