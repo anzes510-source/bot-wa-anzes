@@ -57,6 +57,86 @@
         "kg": 4,
         "price": 360000,
         "at": 1795918487805
+      },
+      {
+        "id": "MX1DUD2M0",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795929145006
+      },
+      {
+        "id": "MX1DUHVL1",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 4800,
+        "at": 1795929151233
+      },
+      {
+        "id": "MX1DUMDJ2",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 2500,
+        "at": 1795929157063
+      },
+      {
+        "id": "MX1DUQ8P3",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 216,
+        "price": 32400000,
+        "at": 1795929162072
+      },
+      {
+        "id": "MX1DUUUH4",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 7200,
+        "at": 1795929168041
+      },
+      {
+        "id": "MX1DUYG95",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 280.6,
+        "price": 33672000,
+        "at": 1795929172713
+      },
+      {
+        "id": "MX1DV2IH6",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 16.2,
+        "price": 729000,
+        "at": 1795929177977
+      },
+      {
+        "id": "MX1DV9RV7",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 13,
+        "price": 910000,
+        "at": 1795929187386
+      },
+      {
+        "id": "MX1DVE398",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 4000,
+        "at": 1795929192981
+      },
+      {
+        "id": "MX1DVMAU9",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 79.2,
+        "price": 10296000,
+        "at": 1795929203622
       }
     ]
   },
@@ -347,6 +427,54 @@
         "kg": 2.9,
         "price": 60900,
         "at": 1795894066184
+      },
+      {
+        "id": "MX1EWIFDA",
+        "name": "Crystal Narwhal",
+        "rarity": "Legendary",
+        "kg": 254.1,
+        "price": 114345000,
+        "at": 1795930924873
+      },
+      {
+        "id": "MX1EWYCAB",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 3.8,
+        "price": 95000,
+        "at": 1795930945498
+      },
+      {
+        "id": "MX1EX6E3C",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 27.6,
+        "price": 1242000,
+        "at": 1795930955931
+      },
+      {
+        "id": "MX1HSH67D",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 8.9,
+        "price": 489500,
+        "at": 1795935775471
+      },
+      {
+        "id": "MX1HSYXPE",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 6600,
+        "at": 1795935798493
+      },
+      {
+        "id": "MX1HT5W4F",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 202.4,
+        "price": 24288000,
+        "at": 1795935807508
       }
     ]
   },
