@@ -2,6 +2,7 @@
 // Uang ikan disimpan per user di file ini (belum ada sistem saldo lain di project).
 import { readFile, writeFile } from 'node:fs/promises'
 import { bare } from './config.js'
+import { BOOST, JIMAT_MS, SHOP } from './shop.js'
 
 const file = new URL('./fishing.json', import.meta.url)
 const COOLDOWN_MS = 3000
@@ -69,8 +70,11 @@ async function load() {
 async function save() {
   await writeFile(file, JSON.stringify(data, null, 2))
 }
+// Perlengkapan per user (Pancing Premium, Auto Fishing, Umpan Gacor, Jimat). Disimpan di entry yang sama dengan uang dan ikan.
+const newGear = () => ({ premium: false, auto: false, bait: 0, jimat: 0, jimatUntil: 0 })
 const entryOf = (key) => {
   data[key] ??= { money: 0, catches: [] }
+  data[key].gear ??= newGear()
   return data[key]
 }
 
@@ -78,34 +82,64 @@ const cooldowns = new Map()
 let seq = 0
 const newId = () => (Date.now().toString(36) + (seq++).toString(36)).toUpperCase()
 
-function pickRarity() {
+// Bonus dari perlengkapan aktif: pengali untuk rarity Uncommon ke atas, plus Jimat untuk Rare ke atas
+export function boostOf(gear, now = Date.now()) {
+  let mult = 1
+  if (gear.bait > 0) mult += BOOST.umpan
+  if (gear.premium) mult += BOOST.premium
+  return { mult: Math.min(mult, BOOST.maxMult), jimat: gear.jimatUntil > now }
+}
+
+// Tabel peluang rarity (satuan 1/10000). Gagal tetap 20%. Common menyerap selisihnya, jadi total tetap sama.
+function rarityTable(boost) {
+  const table = RARITIES.map((r, i) => {
+    if (i === 0) return 0
+    let w = r.chance * boost.mult
+    if (boost.jimat && i >= RARITY_INDEX.Rare) w *= BOOST.jimat
+    return w
+  })
+  table[0] = SCALE - FAIL_CHANCE - table.reduce((s, w) => s + w, 0)
+  return table
+}
+
+function pickRarity(boost) {
+  const table = rarityTable(boost)
   let roll = Math.random() * SCALE
   if (roll < FAIL_CHANCE) return null
   roll -= FAIL_CHANCE
-  for (const r of RARITIES) {
-    if (roll < r.chance) return r
-    roll -= r.chance
+  for (let i = 0; i < RARITIES.length; i++) {
+    if (roll < table[i]) return RARITIES[i]
+    roll -= table[i]
   }
   return RARITIES[0]
 }
 
 // Satu kali mancing = paling banyak satu tangkapan. Cooldown diset sebelum acak, jadi spam tidak bisa dobel reward.
+// Umpan Gacor dipakai 1 tiap lemparan (berhasil atau gagal). Kalau umpan habis, rate kembali normal.
 export async function fish(key) {
   const now = Date.now()
   if (now - (cooldowns.get(key) || 0) < COOLDOWN_MS) return { cooldown: true }
   cooldowns.set(key, now)
 
-  const rarity = pickRarity()
-  if (!rarity) return { ok: false }
+  await load()
+  const entry = entryOf(key)
+  const boost = boostOf(entry.gear, now)
+  const baitUsed = entry.gear.bait > 0
+  if (baitUsed) entry.gear.bait -= 1
+
+  const rarity = pickRarity(boost)
+  if (!rarity) {
+    if (baitUsed) await save()
+    return { ok: false, baitUsed, bait: entry.gear.bait }
+  }
   const pool = FISH.filter((f) => f.rarity === rarity.name)
   const f = pool[Math.floor(Math.random() * pool.length)]
   const kg = Math.round((f.min + Math.random() * (f.max - f.min)) * 10) / 10
   const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: Math.round(kg * f.perKg), at: now }
 
-  await load()
-  entryOf(key).catches.push(item)
+  entry.catches.push(item)
   await save()
-  return { ok: true, item, emoji: rarity.emoji }
+  return { ok: true, item, emoji: rarity.emoji, boost, baitUsed, bait: entry.gear.bait }
 }
 
 // Data koleksi untuk kartu gambar !inventory: uang dan jenis ikan (dikelompokkan per nama, rarity tertinggi dulu)
@@ -239,4 +273,54 @@ export async function stealFish(thiefKey, victimKeys) {
   entryOf(thiefKey).catches.push(item)
   await save()
   return { ok: true, item }
+}
+
+// Shop: beli item dengan Uang ikan. Cek saldo dan kurangi saldo dalam satu blok sinkron (setelah await load), jadi tidak bisa terpotong dua kali.
+export async function buyItem(key, id, qty = 1) {
+  const def = SHOP[id]
+  if (!def) return { error: 'none' }
+  const flag = id === 'auto' || id === 'premium' ? id : null // item permanen
+  const n = flag ? 1 : Math.max(1, Math.min(100, Math.floor(qty) || 1))
+  await load()
+  const entry = entryOf(key)
+  const gear = entry.gear
+  if (flag && gear[flag]) return { error: 'owned' }
+  const total = def.price * n
+  if (entry.money < total) return { error: 'money', need: total, money: entry.money }
+
+  entry.money -= total
+  if (flag) gear[flag] = true
+  else if (id === 'umpan') gear.bait += n
+  else gear.jimat += n
+  await save()
+  return { ok: true, name: def.name, qty: n, total, money: entry.money }
+}
+
+// Pakai Jimat Keberuntungan: aktif 30 menit, tidak bisa menumpuk dengan Jimat yang masih aktif
+export async function useJimat(key) {
+  await load()
+  const gear = entryOf(key).gear
+  const now = Date.now()
+  if (gear.jimatUntil > now) return { error: 'active', left: gear.jimatUntil - now }
+  if (gear.jimat < 1) return { error: 'none' }
+  gear.jimat -= 1
+  gear.jimatUntil = now + JIMAT_MS
+  await save()
+  return { ok: true }
+}
+
+// Status perlengkapan member untuk !pancing dan kepemilikan untuk !shop
+export async function gearStatus(key) {
+  await load()
+  const gear = entryOf(key).gear
+  const now = Date.now()
+  return {
+    money: entryOf(key).money,
+    auto: gear.auto,
+    premium: gear.premium,
+    bait: gear.bait,
+    jimat: gear.jimat,
+    jimatLeft: Math.max(0, gear.jimatUntil - now),
+    boost: boostOf(gear, now),
+  }
 }

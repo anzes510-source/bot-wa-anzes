@@ -1,0 +1,215 @@
+// Kartu inventory !inventory sebagai SATU gambar PNG. SVG dibuat dari data inventory yang sudah ada
+// (gacha.js dan fishing.js), lalu dirender dengan sharp. Tanpa AI, tanpa database baru, tanpa emoji (font server tidak punya emoji).
+import sharp from 'sharp'
+import { ITEMS } from './gacha.js'
+
+const W = 1180
+const M = 30 // margin kiri-kanan dan atas
+const CARD_W = 360
+const GAP = 20
+const COLS = 3
+const DAY = 86400000
+const FONT = "'DejaVu Sans', Arial, sans-serif"
+
+// Warna per rarity. Secret pakai gradasi.
+const RARITY = {
+  Common: { color: '#8a97a6', text: '#8a97a6', bg: '#eef2f6', stroke: '#8a97a6' },
+  Uncommon: { color: '#2f9e44', text: '#2f9e44', bg: '#e6f7ea', stroke: '#2f9e44' },
+  Rare: { color: '#1c7ed6', text: '#1c7ed6', bg: '#e5f1fc', stroke: '#1c7ed6' },
+  Epic: { color: '#7048e8', text: '#7048e8', bg: '#efeafc', stroke: '#7048e8' },
+  Legendary: { color: '#e8a300', text: '#b87d00', bg: '#fff6dc', stroke: '#e8a300' },
+  Mythic: { color: '#e64980', text: '#e64980', bg: '#fdeaf2', stroke: '#e64980' },
+  Secret: { color: 'url(#secret)', text: '#7048e8', bg: '#ecf9f6', stroke: 'url(#secret)', secret: true },
+}
+const TICKET = { color: '#0096c7', text: '#0077b6', bg: '#e0f7fc', stroke: '#0096c7' }
+
+// Kategori dan ikon tiap item gacha. Item yang belum ada di sini masuk OTHER ITEMS dengan ikon default.
+const SECTION_OF = { antilock: 'PROTECTION', antikick: 'PROTECTION', antidemote: 'PROTECTION', pelukikan: 'PROTECTION', luckycharm: 'GACHA', sempakmaling: 'OTHER' }
+const ICON_OF = { antilock: 'shield', antikick: 'door', antidemote: 'crown', pelukikan: 'heart', luckycharm: 'clover', sempakmaling: 'shorts' }
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+// Nama item di gacha.js ada emoji di depannya, di kartu tidak dipakai
+const plain = (s) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u200d]/gu, '').replace(/\s+/g, ' ').trim()
+
+// Pecah teks per kata sesuai lebar (dalam jumlah karakter). Kata panjang dipotong per baris, tidak dibuang.
+function wrap(text, max) {
+  const out = []
+  for (const para of String(text).split('\n')) {
+    let line = ''
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let w = word
+      while (w.length > max) {
+        if (line) { out.push(line); line = '' }
+        out.push(w.slice(0, max))
+        w = w.slice(max)
+      }
+      if (!w) continue
+      if (!line) line = w
+      else if (line.length + 1 + w.length <= max) line += ' ' + w
+      else { out.push(line); line = w }
+    }
+    out.push(line)
+  }
+  return out
+}
+
+function iconSvg(kind, c, bg) {
+  const shapes = {
+    fish: `<ellipse cx="30" cy="34" rx="19" ry="12" fill="${c}"/><polygon points="46,34 60,22 60,46" fill="${c}"/><circle cx="23" cy="31" r="3" fill="${bg}"/>`,
+    ticket: `<rect x="12" y="21" width="44" height="26" rx="6" fill="${c}"/><circle cx="12" cy="34" r="5" fill="${bg}"/><circle cx="56" cy="34" r="5" fill="${bg}"/>`,
+    shield: `<path d="M34 12 L53 19 V34 C53 45 45 52 34 56 C23 52 15 45 15 34 V19 Z" fill="${c}"/><path d="M26 34 L32 40 L43 29" stroke="${bg}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    door: `<rect x="14" y="15" width="26" height="38" rx="4" fill="${c}"/><path d="M34 34 H56 M48 26 L56 34 L48 42" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    crown: `<path d="M13 47 L11 21 L26 32 L34 16 L42 32 L57 21 L55 47 Z" fill="${c}"/>`,
+    heart: `<path d="M34 52 C17 41 12 33 12 26 C12 19 17 14 24 14 C28 14 32 16 34 21 C36 16 40 14 44 14 C51 14 56 19 56 26 C56 33 51 41 34 52 Z" fill="${c}"/>`,
+    clover: `<circle cx="27" cy="26" r="8" fill="${c}"/><circle cx="41" cy="26" r="8" fill="${c}"/><circle cx="27" cy="40" r="8" fill="${c}"/><circle cx="41" cy="40" r="8" fill="${c}"/><path d="M34 46 V58" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+    shorts: `<rect x="14" y="16" width="40" height="7" rx="3" fill="${c}"/><path d="M14 23 H54 L51 36 C50 44 45 52 39 52 L34 40 L29 52 C23 52 18 44 17 36 Z" fill="${c}"/>`,
+    diamond: `<polygon points="34,14 54,34 34,54 14,34" fill="${c}"/>`,
+  }
+  return shapes[kind] || shapes.diamond
+}
+
+// Hitung tinggi kartu dulu supaya baris bisa diatur rapi (tidak ada teks yang bertumpuk atau terpotong)
+function prepare(c) {
+  const nameLines = wrap(c.name, 18)
+  const descLines = wrap(c.desc, 26)
+  const extraLines = c.extra ? wrap(c.extra, 26) : []
+  const pillTop = 26 + nameLines.length * 27
+  const descBase = pillTop + 50
+  const descLast = descBase + (descLines.length - 1) * 21
+  const extraBase = descLast + 26
+  const last = extraLines.length ? extraBase + (extraLines.length - 1) * 20 : descLast
+  return { ...c, nameLines, descLines, extraLines, pillTop, descBase, extraBase, h: Math.max(last + 24, 130) }
+}
+
+function cardSvg(c, x, y) {
+  const s = c.style
+  const tx = x + 112
+  let out = `<rect x="${x}" y="${y}" width="${CARD_W}" height="${c.h}" rx="22" fill="#ffffff" stroke="${s.stroke}" stroke-width="${s.secret ? 3 : 2}"/>`
+  out += `<g transform="translate(${x + 24},${y + 24})"><circle cx="34" cy="34" r="34" fill="${s.bg}"/>${iconSvg(c.icon, s.color, s.bg)}</g>`
+  c.nameLines.forEach((line, i) => {
+    out += `<text x="${tx}" y="${y + 42 + i * 27}" font-family="${FONT}" font-size="20" font-weight="700" fill="#1d3557">${esc(line)}</text>`
+  })
+  const pillW = c.label.length * 9 + 24
+  out += `<rect x="${tx}" y="${y + c.pillTop}" width="${pillW}" height="26" rx="13" fill="${s.color}"/>`
+  out += `<text x="${tx + pillW / 2}" y="${y + c.pillTop + 18}" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="700" fill="#ffffff">${esc(c.label)}</text>`
+  out += `<text x="${tx + pillW + 12}" y="${y + c.pillTop + 19}" font-family="${FONT}" font-size="18" font-weight="700" fill="#1d3557">x${c.count}</text>`
+  c.descLines.forEach((line, i) => {
+    out += `<text x="${tx}" y="${y + c.descBase + i * 21}" font-family="${FONT}" font-size="15" fill="#5b6b7b">${esc(line)}</text>`
+  })
+  c.extraLines.forEach((line, i) => {
+    out += `<text x="${tx}" y="${y + c.extraBase + i * 20}" font-family="${FONT}" font-size="14" font-weight="700" fill="${s.text}">${esc(line)}</text>`
+  })
+  return out
+}
+
+// Judul bagian, lalu kartu dalam grid 3 kolom. Tinggi baris mengikuti kartu terpanjang.
+function sectionSvg(title, cards, y) {
+  let out = `<text x="${M}" y="${y + 28}" font-family="${FONT}" font-size="22" font-weight="700" fill="#0077b6">${esc(title)} (${cards.length})</text>`
+  out += `<rect x="${M}" y="${y + 40}" width="${W - M * 2}" height="3" rx="1.5" fill="#bde0fe"/>`
+  let cy = y + 62
+  for (let i = 0; i < cards.length; i += COLS) {
+    const row = cards.slice(i, i + COLS)
+    const rowH = Math.max(...row.map((c) => c.h))
+    row.forEach((c, col) => { out += cardSvg(c, M + col * (CARD_W + GAP), cy) })
+    cy += rowH + GAP
+  }
+  return { svg: out, height: cy - y + 10 }
+}
+
+// data: { name, inv: hasil getInventory, fish: hasil fishCollection } -> Buffer PNG
+export async function renderInventoryCard({ name, inv, fish }) {
+  const sections = []
+
+  const fishCards = fish.groups.map((g) => prepare({
+    style: RARITY[g.rarity] || RARITY.Common,
+    icon: 'fish',
+    name: g.name,
+    label: g.rarity.toUpperCase(),
+    count: g.count,
+    desc: 'Ikan hasil memancing. Bisa dijual dengan !jualikan.',
+    extra: `Total berat ${g.kg.toFixed(1)} KG`,
+  }))
+  if (fishCards.length) sections.push(['FISH COLLECTION', fishCards])
+
+  const gacha = []
+  const protection = []
+  const other = []
+  if (inv.tickets > 0) {
+    gacha.push(prepare({
+      style: TICKET, icon: 'ticket', name: 'Tiket Gacha', label: 'TIKET', count: inv.tickets,
+      desc: 'Dipakai untuk !gacha. Dapat 1 tiket tiap kelipatan 7 hari streak.',
+    }))
+  }
+  for (const [id, v] of Object.entries(inv.items)) {
+    const def = ITEMS[id]
+    if (!def) continue
+    const card = prepare({
+      style: RARITY[def.rarity] || RARITY.Common,
+      icon: ICON_OF[id] || 'diamond',
+      name: plain(def.name),
+      label: def.rarity.toUpperCase(),
+      count: v.count,
+      desc: def.desc,
+      extra: `Sisa trial: ${Math.ceil(v.left / DAY)} hari`,
+    })
+    const section = SECTION_OF[id] || 'OTHER'
+    if (section === 'GACHA') gacha.push(card)
+    else if (section === 'PROTECTION') protection.push(card)
+    else other.push(card)
+  }
+  if (gacha.length) sections.push(['GACHA ITEMS', gacha])
+  if (protection.length) sections.push(['PROTECTION ITEMS', protection])
+  if (other.length) sections.push(['OTHER ITEMS', other])
+
+  const fishTotal = fish.groups.reduce((s, g) => s + g.count, 0)
+  const itemTotal = Object.values(inv.items).reduce((s, v) => s + v.count, 0)
+  const total = inv.tickets + fishTotal + itemTotal
+
+  // Header: judul, nama member, dan ringkasan
+  const nameLines = wrap(`Member: ${name}`, 60)
+  const hTop = 30
+  const lastNameY = hTop + 98 + (nameLines.length - 1) * 30
+  const chipTop = lastNameY + 22
+  const headerH = chipTop + 30 + 26 - hTop
+  const chips = [`Total item: ${total}`, `Tiket gacha: ${inv.tickets}`, `Uang ikan: Rp${Math.round(fish.money).toLocaleString('id-ID')}`]
+  let chipX = M + 40
+  let chipSvg = ''
+  for (const label of chips) {
+    const w = label.length * 9.5 + 36
+    chipSvg += `<rect x="${chipX}" y="${chipTop}" width="${w}" height="30" rx="15" fill="#ffffff" fill-opacity="0.25"/>`
+    chipSvg += `<text x="${chipX + w / 2}" y="${chipTop + 20}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#ffffff">${esc(label)}</text>`
+    chipX += w + 14
+  }
+  let body = `<rect x="${M}" y="${hTop}" width="${W - M * 2}" height="${headerH}" rx="28" fill="url(#hdr)"/>`
+  body += `<text x="${M + 40}" y="${hTop + 62}" font-family="${FONT}" font-size="44" font-weight="700" fill="#ffffff">MY INVENTORY</text>`
+  nameLines.forEach((line, i) => {
+    body += `<text x="${M + 40}" y="${hTop + 98 + i * 30}" font-family="${FONT}" font-size="24" fill="#ffffff">${esc(line)}</text>`
+  })
+  body += chipSvg
+
+  let y = hTop + headerH + 30
+  if (!sections.length) {
+    body += `<rect x="${M}" y="${y}" width="${W - M * 2}" height="200" rx="28" fill="#ffffff" stroke="#bde0fe" stroke-width="2"/>`
+    body += `<text x="${W / 2}" y="${y + 80}" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="700" fill="#0077b6">Inventory masih kosong</text>`
+    body += `<text x="${W / 2}" y="${y + 125}" text-anchor="middle" font-family="${FONT}" font-size="18" fill="#5b6b7b">Belum ada item. Coba !fish, !absen, atau !gacha.</text>`
+    y += 200 + 30
+  } else {
+    for (const [title, cards] of sections) {
+      const block = sectionSvg(title, cards, y)
+      body += block.svg
+      y += block.height + 20
+    }
+  }
+
+  const H = y + 10
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs>
+  <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0096c7"/><stop offset="1" stop-color="#48cae4"/></linearGradient>
+  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>
+</defs>
+<rect width="${W}" height="${H}" fill="#f4fbff"/>
+${body}
+</svg>`
+
+  return sharp(Buffer.from(svg), { density: 96 }).png({ compressionLevel: 9 }).toBuffer()
+}

@@ -4,7 +4,7 @@
     "items": {
       "antilock": 0,
       "sempakmaling": 0,
-      "pelukikan": 1,
+      "pelukikan": 0,
       "luckycharm": 1
     },
     "milestone": 0,
@@ -84,7 +84,7 @@
   "120363414336123006@g.us|50505275424989@lid": {
     "tickets": 0,
     "items": {
-      "sempakmaling": 2,
+      "sempakmaling": 1,
       "pelukikan": 2,
       "luckycharm": 2
     },
@@ -98,7 +98,7 @@
   "120363414336123006@g.us|74053910032425@lid": {
     "tickets": 0,
     "items": {
-      "sempakmaling": 4,
+      "sempakmaling": 3,
       "luckycharm": 1
     },
     "expiry": {
@@ -148,6 +148,12 @@
     "milestone": 0
   },
   "120363414336123006@g.us|23193008009429@lid": {
+    "tickets": 0,
+    "items": {},
+    "expiry": {},
+    "milestone": 0
+  },
+  "120363414336123006@g.us|70695279132703@lid": {
     "tickets": 0,
     "items": {},
     "expiry": {},

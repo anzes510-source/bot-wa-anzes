@@ -835,6 +835,30 @@
         "kg": 4.4,
         "price": 28600,
         "at": 1795948252900
+      },
+      {
+        "id": "MX1QVIO15",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1200,
+        "at": 1795951033921
+      },
+      {
+        "id": "MX1QVUBO6",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 400,
+        "at": 1795951049028
+      },
+      {
+        "id": "MX1QVYKM7",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 2.9,
+        "price": 63800,
+        "at": 1795951054534
       }
     ]
   },
@@ -1699,6 +1723,22 @@
         "kg": 2.2,
         "price": 14300,
         "at": 1795895538400
+      },
+      {
+        "id": "MX1QJ34I0",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 8100,
+        "at": 1795950453906
+      },
+      {
+        "id": "MX1QJBCH1",
+        "name": "Golden Dragon Fish",
+        "rarity": "Legendary",
+        "kg": 142.9,
+        "price": 57160000,
+        "at": 1795950464561
       }
     ]
   },
@@ -3834,6 +3874,30 @@
         "kg": 0.4,
         "price": 2400,
         "at": 1795947688471
+      },
+      {
+        "id": "MX1QRVWT2",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 3500,
+        "at": 1795950864460
+      },
+      {
+        "id": "MX1QT0TK3",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 1200,
+        "at": 1795950917480
+      },
+      {
+        "id": "MX1QT5RN4",
+        "name": "Oarfish",
+        "rarity": "Epic",
+        "kg": 29.2,
+        "price": 3796000,
+        "at": 1795950923891
       }
     ]
   },

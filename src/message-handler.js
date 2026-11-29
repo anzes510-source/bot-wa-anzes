@@ -11,8 +11,10 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, sellFish, stealFish } from './fishing.js'
-import { renderInventoryCard } from './inventory-card.js'
+import { buyItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
+import { renderInventoryCard, renderGear, renderShop } from './inventory-card.js'
+import { SHOP, SHOP_ORDER, findShopItem, shopInfoText } from './shop.js'
+import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
@@ -780,7 +782,7 @@ if (!botAdmin || !botAdmin.admin) {
             await send(jid, { text: '🎣 Ikan tidak menyambar kail kali ini. Coba lagi!' })
           } else {
             const f = r.item
-            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!` })
+            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}` })
             if (Math.random() < 0.02) {
               await grantItem([fishKey], 'pelukikan', 1)
               await send(jid, { text: '🫂 Bonus! Kamu juga dapat *Peluk Ikan*. Item ini menjaga ikanmu dari !colongikan (trial 2 hari).' })
@@ -812,6 +814,65 @@ if (!botAdmin || !botAdmin.admin) {
               await send(jid, { text: `💰 Terjual ${r.count} ekor ${r.name}.\nDapat: Rp${r.total.toLocaleString('id-ID')}\nUang ikan kamu: Rp${r.money.toLocaleString('id-ID')}` })
             }
           }
+        }
+        continue
+      }
+
+      if (['!pancing', '!shop', '!shopinfo', '!buy', '!use', '!fishauto', '!fishstop'].includes(streakCmd)) {
+        const gearKey = `${jid}|${sender || jid}`
+        const args = text.trim().split(/\s+/).slice(1)
+        const arg = args.join(' ')
+        const who = msg.pushName || bare(sender || jid)
+        const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+
+        if (streakCmd === '!pancing' || streakCmd === '!shop') {
+          try {
+            // Gambar dari data yang sama dengan !inventory (uang, umpan, jimat, dan kepemilikan dari fishing.json)
+            const st = await gearStatus(gearKey)
+            const png = streakCmd === '!shop'
+              ? await renderShop({ name: who, st })
+              : await renderGear({ name: who, st, running: isAutoRunning(gearKey) })
+            await send(jid, { image: png })
+          } catch (err) {
+            console.log('[SHOP] render gagal:', err.message)
+            await send(jid, { text: 'Maaf, gambar gagal dibuat. Coba lagi sebentar lagi.' })
+          }
+        } else if (streakCmd === '!shopinfo') {
+          const id = findShopItem(arg)
+          await send(jid, { text: id ? shopInfoText(id) : `Pakai: !shopinfo <nama item>\nPilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}` })
+        } else if (streakCmd === '!buy') {
+          let qty = 1
+          if (args.length > 1 && /^\d+$/.test(args.at(-1))) qty = Number(args.pop())
+          const id = findShopItem(args.join(' '))
+          if (!id) {
+            await send(jid, { text: `Item tidak ditemukan. Pilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}\nContoh: !buy umpan 5` })
+          } else {
+            const r = await buyItem(gearKey, id, qty)
+            if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
+            else if (r.error === 'money') await send(jid, { text: `Uang ikan kamu kurang.\nHarga: ${rp(r.need)}\nUang ikan kamu: ${rp(r.money)}\nJual ikan dengan !jualikan.` })
+            else await send(jid, { text: `✅ Berhasil membeli ${r.name}${r.qty > 1 ? ` x${r.qty}` : ''}.\nTotal: ${rp(r.total)}\nSisa uang ikan: ${rp(r.money)}` })
+          }
+        } else if (streakCmd === '!use') {
+          if (findShopItem(arg) !== 'jimat') {
+            await send(jid, { text: 'Pakai: !use jimat. Hanya Jimat Keberuntungan yang diaktifkan dengan !use.' })
+          } else {
+            const r = await useJimat(gearKey)
+            if (r.error === 'active') await send(jid, { text: `Jimat masih aktif, sisa ${Math.ceil(r.left / 60000)} menit. Jimat tidak bisa ditumpuk.` })
+            else if (r.error === 'none') await send(jid, { text: 'Kamu belum punya Jimat Keberuntungan. Beli di !shop.' })
+            else await send(jid, { text: '🍀 Jimat Keberuntungan aktif 30 menit. Peluang ikan Rare ke atas naik. Cek dengan !pancing.' })
+          }
+        } else if (streakCmd === '!fishauto') {
+          const st = await gearStatus(gearKey)
+          if (!st.auto) await send(jid, { text: 'Kamu belum punya Auto Fishing. Beli dulu di !shop (!buy auto).' })
+          else if (isAutoRunning(gearKey)) await send(jid, { text: 'Auto Fishing kamu sudah berjalan. Hentikan dengan !fishstop.' })
+          else {
+            startAuto(gearKey, (t) => send(jid, { text: t }))
+            await send(jid, { text: '🎣 Auto Fishing dimulai. Memancing otomatis tiap 5 detik. Hentikan dengan !fishstop.' })
+          }
+        } else if (streakCmd === '!fishstop') {
+          // Ringkasan dikirim oleh stopAuto sendiri
+          const r = await stopAuto(gearKey)
+          if (!r) await send(jid, { text: 'Auto Fishing kamu tidak sedang berjalan.' })
         }
         continue
       }

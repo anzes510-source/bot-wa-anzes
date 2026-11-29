@@ -2,6 +2,7 @@
 // (gacha.js dan fishing.js), lalu dirender dengan sharp. Tanpa AI, tanpa database baru, tanpa emoji (font server tidak punya emoji).
 import sharp from 'sharp'
 import { ITEMS } from './gacha.js'
+import { BOOST, SHOP, SHOP_ORDER } from './shop.js'
 
 const W = 1180
 const M = 30 // margin kiri-kanan dan atas
@@ -63,6 +64,10 @@ function iconSvg(kind, c, bg) {
     heart: `<path d="M34 52 C17 41 12 33 12 26 C12 19 17 14 24 14 C28 14 32 16 34 21 C36 16 40 14 44 14 C51 14 56 19 56 26 C56 33 51 41 34 52 Z" fill="${c}"/>`,
     clover: `<circle cx="27" cy="26" r="8" fill="${c}"/><circle cx="41" cy="26" r="8" fill="${c}"/><circle cx="27" cy="40" r="8" fill="${c}"/><circle cx="41" cy="40" r="8" fill="${c}"/><path d="M34 46 V58" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
     shorts: `<rect x="14" y="16" width="40" height="7" rx="3" fill="${c}"/><path d="M14 23 H54 L51 36 C50 44 45 52 39 52 L34 40 L29 52 C23 52 18 44 17 36 Z" fill="${c}"/>`,
+    bolt: `<polygon points="38,10 20,36 32,36 27,58 46,30 34,30" fill="${c}"/>`,
+    bait: `<path d="M14 40 C14 30 22 24 32 24 C42 24 50 30 50 38 C50 46 42 50 32 50 C22 50 14 46 14 40 Z" fill="${c}"/><path d="M24 32 L28 38 M36 30 L40 36 M30 42 L34 46" stroke="${bg}" stroke-width="2.5" stroke-linecap="round"/>`,
+    rod: `<path d="M10 56 L50 14" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M50 14 C52 26 52 40 48 52" stroke="${c}" stroke-width="1.5" fill="none"/><circle cx="48" cy="54" r="4" fill="${c}"/>`,
+    charm: `<path d="M34 14 V24" stroke="${c}" stroke-width="3"/><circle cx="34" cy="38" r="15" fill="${c}"/><circle cx="34" cy="38" r="7" fill="${bg}"/>`,
     diamond: `<polygon points="34,14 54,34 34,54 14,34" fill="${c}"/>`,
   }
   return shapes[kind] || shapes.diamond
@@ -92,7 +97,7 @@ function cardSvg(c, x, y) {
   const pillW = c.label.length * 9 + 24
   out += `<rect x="${tx}" y="${y + c.pillTop}" width="${pillW}" height="26" rx="13" fill="${s.color}"/>`
   out += `<text x="${tx + pillW / 2}" y="${y + c.pillTop + 18}" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="700" fill="#ffffff">${esc(c.label)}</text>`
-  out += `<text x="${tx + pillW + 12}" y="${y + c.pillTop + 19}" font-family="${FONT}" font-size="18" font-weight="700" fill="#1d3557">x${c.count}</text>`
+  if (c.count != null) out += `<text x="${tx + pillW + 12}" y="${y + c.pillTop + 19}" font-family="${FONT}" font-size="18" font-weight="700" fill="#1d3557">x${c.count}</text>`
   c.descLines.forEach((line, i) => {
     out += `<text x="${tx}" y="${y + c.descBase + i * 21}" font-family="${FONT}" font-size="15" fill="#5b6b7b">${esc(line)}</text>`
   })
@@ -212,4 +217,148 @@ ${body}
 </svg>`
 
   return sharp(Buffer.from(svg), { density: 96 }).png({ compressionLevel: 9 }).toBuffer()
+}
+
+// Kartu bergaya !inventory untuk !shop dan !pancing (desain, warna, header, dan grid kartu sama).
+// data: { title, name, chips: [teks], sections: [[judul, cards]], empty: { title, text }, footer }
+// Kartu: { style, icon, name, label, count (null = tanpa jumlah), desc, extra } dengan prepare() dari atas.
+export async function renderSheet({ title, name, chips, sections, empty, footer }) {
+  const nameLines = wrap(`Member: ${name}`, 60)
+  const hTop = 30
+  const lastNameY = hTop + 98 + (nameLines.length - 1) * 30
+  const chipTop = lastNameY + 22
+  const headerH = chipTop + 30 + 26 - hTop
+
+  let chipX = M + 40
+  let chipSvg = ''
+  for (const label of chips) {
+    const w = label.length * 9.5 + 36
+    chipSvg += `<rect x="${chipX}" y="${chipTop}" width="${w}" height="30" rx="15" fill="#ffffff" fill-opacity="0.25"/>`
+    chipSvg += `<text x="${chipX + w / 2}" y="${chipTop + 20}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#ffffff">${esc(label)}</text>`
+    chipX += w + 14
+  }
+  let body = `<rect x="${M}" y="${hTop}" width="${W - M * 2}" height="${headerH}" rx="28" fill="url(#hdr)"/>`
+  body += `<text x="${M + 40}" y="${hTop + 62}" font-family="${FONT}" font-size="44" font-weight="700" fill="#ffffff">${esc(title)}</text>`
+  nameLines.forEach((line, i) => {
+    body += `<text x="${M + 40}" y="${hTop + 98 + i * 30}" font-family="${FONT}" font-size="24" fill="#ffffff">${esc(line)}</text>`
+  })
+  body += chipSvg
+
+  let y = hTop + headerH + 30
+  if (!sections.length) {
+    body += `<rect x="${M}" y="${y}" width="${W - M * 2}" height="200" rx="28" fill="#ffffff" stroke="#bde0fe" stroke-width="2"/>`
+    body += `<text x="${W / 2}" y="${y + 80}" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="700" fill="#0077b6">${esc(empty.title)}</text>`
+    body += `<text x="${W / 2}" y="${y + 125}" text-anchor="middle" font-family="${FONT}" font-size="18" fill="#5b6b7b">${esc(empty.text)}</text>`
+    y += 200 + 30
+  } else {
+    for (const [sTitle, cards] of sections) {
+      const block = sectionSvg(sTitle, cards, y)
+      body += block.svg
+      y += block.height + 20
+    }
+  }
+  if (footer) {
+    body += `<text x="${M + 4}" y="${y + 16}" font-family="${FONT}" font-size="16" font-weight="700" fill="#0077b6">${esc(footer)}</text>`
+    y += 40
+  }
+
+  const H = y + 10
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs>
+  <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0096c7"/><stop offset="1" stop-color="#48cae4"/></linearGradient>
+  <linearGradient id="secret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#12b886"/><stop offset="0.5" stop-color="#7048e8"/><stop offset="1" stop-color="#e64980"/></linearGradient>
+</defs>
+<rect width="${W}" height="${H}" fill="#f4fbff"/>
+${body}
+</svg>`
+
+  return sharp(Buffer.from(svg), { density: 96 }).png({ compressionLevel: 9 }).toBuffer()
+}
+
+// Kartu !shop dari katalog SHOP (shop.js). owned: { auto, premium }, stock: { umpan, jimat }. Kembalian: { id: kartu }
+export function shopCards({ owned, stock }) {
+  const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+  const status = (on) => (on ? '✔ Sudah dimiliki (permanen)' : 'Belum dimiliki')
+  const extra = {
+    auto: [`Harga: ${rp(SHOP.auto.price)}`, status(owned.auto)],
+    umpan: [`Harga: ${rp(SHOP.umpan.price)} ${SHOP.umpan.unit}`, `Stok kamu: ${stock.umpan}`],
+    premium: [`Harga: ${rp(SHOP.premium.price)}`, status(owned.premium)],
+    jimat: [`Harga: ${rp(SHOP.jimat.price)} ${SHOP.jimat.unit}`, `Stok kamu: ${stock.jimat}`],
+  }
+  const look = {
+    auto: { style: RARITY[SHOP.auto.rarity], icon: 'bolt', label: SHOP.auto.rarity.toUpperCase() },
+    umpan: { style: RARITY[SHOP.umpan.rarity], icon: 'bait', label: SHOP.umpan.rarity.toUpperCase() },
+    premium: { style: RARITY[SHOP.premium.rarity], icon: 'rod', label: SHOP.premium.rarity.toUpperCase() },
+    jimat: { style: RARITY[SHOP.jimat.rarity], icon: 'charm', label: SHOP.jimat.rarity.toUpperCase() },
+  }
+  const out = {}
+  for (const id of ['auto', 'umpan', 'premium', 'jimat']) {
+    out[id] = prepare({ ...look[id], name: SHOP[id].name, desc: SHOP[id].desc, count: null, extra: extra[id].join('\n') })
+  }
+  return out
+}
+
+const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+const pct = (x) => Math.round(x * 100)
+const mins = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} menit`
+
+// Gambar !shop: 4 item toko dengan harga dan status kepemilikan member. st = hasil gearStatus()
+export function renderShop({ name, st }) {
+  const cards = shopCards({ owned: { auto: st.auto, premium: st.premium }, stock: { umpan: st.bait, jimat: st.jimat } })
+  return renderSheet({
+    title: 'FISHING SHOP',
+    name,
+    chips: [`Uang ikan: ${rupiah(st.money)}`, `Item dijual: ${SHOP_ORDER.length}`],
+    sections: [['ITEM DIJUAL', SHOP_ORDER.map((id) => cards[id])]],
+    footer: 'Beli: !buy <nama item> | Info: !shopinfo <nama item>',
+  })
+}
+
+// Gambar !pancing: perlengkapan, umpan, jimat, dan auto fishing milik member. running = auto sedang berjalan
+export function renderGear({ name, st, running }) {
+  const cards = []
+  const premium = st.premium
+  const rods = [prepare({
+    style: RARITY.Common, icon: 'rod', name: 'Pancing Biasa', label: 'AWAL', count: null,
+    desc: premium ? 'Perlengkapan awal.' : 'Kamu masih memakai perlengkapan awal. Belum ada perlengkapan tambahan.',
+    extra: premium ? 'Status: TIDAK DIPAKAI' : 'Status: DIGUNAKAN',
+  })]
+  if (premium) {
+    rods.push(prepare({
+      style: RARITY.Epic, icon: 'rod', name: 'Pancing Premium', label: 'EPIC', count: null,
+      desc: `Bonus rate +${pct(BOOST.premium)}%. Permanen, tidak mengubah cooldown.`,
+      extra: 'Status: DIGUNAKAN',
+    }))
+  }
+  cards.push(['PANCING', rods])
+
+  if (st.bait > 0) {
+    cards.push(['UMPAN', [prepare({
+      style: RARITY.Uncommon, icon: 'bait', name: 'Umpan Gacor', label: 'UNCOMMON', count: st.bait,
+      desc: `Bonus rate +${pct(BOOST.umpan)}%. 1 umpan habis tiap memancing, lalu rate kembali normal.`,
+    })]])
+  }
+  if (st.jimatLeft > 0 || st.jimat > 0) {
+    cards.push(['JIMAT KEBERUNTUNGAN', [prepare({
+      style: RARITY.Rare, icon: 'charm', name: 'Jimat Keberuntungan', label: 'RARE', count: st.jimat,
+      desc: `Bonus ${pct(BOOST.jimat - 1)}% peluang ikan Rare ke atas. Aktifkan dengan !use jimat.`,
+      extra: st.jimatLeft > 0 ? `Aktif, sisa ${mins(st.jimatLeft)}` : 'Tidak aktif',
+    })]])
+  }
+  if (st.auto) {
+    cards.push(['AUTO FISHING', [prepare({
+      style: RARITY.Legendary, icon: 'bolt', name: 'Auto Fishing', label: 'LEGENDARY', count: null,
+      desc: 'Memancing otomatis tiap 5 detik. Mulai: !fishauto, berhenti: !fishstop.',
+      extra: running ? 'Status: BERJALAN' : 'Status: BERHENTI',
+    })]])
+  }
+
+  const bonus = pct(st.boost.mult - 1)
+  return renderSheet({
+    title: 'MY FISHING GEAR',
+    name,
+    chips: [`Bonus rate: +${bonus}%`, st.jimatLeft > 0 ? `Jimat: ${mins(st.jimatLeft)}` : 'Jimat: tidak aktif', `Umpan: ${st.bait}`, `Uang ikan: ${rupiah(st.money)}`],
+    sections: cards,
+    footer: 'Pakai jimat: !use jimat | Beli perlengkapan: !shop',
+  })
 }
