@@ -194,8 +194,21 @@ export async function sellFish(key, arg) {
   const entry = entryOf(key)
   const q = arg.trim().toLowerCase()
   if (!q) return { error: 'empty' }
-  let sold = entry.catches.filter((c) => c.id.toLowerCase() === q)
-  if (!sold.length) sold = entry.catches.filter((c) => c.name.toLowerCase() === q)
+  // Semua ikan, atau semua ikan satu rarity (contoh: semua, common, epic)
+  const rarity = RARITIES.find((r) => r.name.toLowerCase() === q)
+  let sold
+  let label
+  if (q === 'semua' || q === 'all') {
+    sold = entry.catches.slice()
+    label = 'semua ikan'
+  } else if (rarity) {
+    sold = entry.catches.filter((c) => c.rarity === rarity.name)
+    label = `ikan ${rarity.name} (semua)`
+  } else {
+    sold = entry.catches.filter((c) => c.id.toLowerCase() === q)
+    if (!sold.length) sold = entry.catches.filter((c) => c.name.toLowerCase() === q)
+    label = sold.length ? sold[0].name : ''
+  }
   if (!sold.length) return { error: 'none' }
 
   const ids = new Set(sold.map((c) => c.id))
@@ -203,7 +216,7 @@ export async function sellFish(key, arg) {
   const total = sold.reduce((s, c) => s + c.price, 0)
   entry.money += total
   await save()
-  return { count: sold.length, total, money: entry.money, name: sold[0].name }
+  return { count: sold.length, total, money: entry.money, name: label }
 }
 
 export function fishInfoText(arg) {

@@ -98,7 +98,14 @@
         "price": 6000,
         "at": 1795946774811
       }
-    ]
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   },
   "120363042296661419@g.us|5497742733399@lid": {
     "money": 0,
@@ -114,7 +121,7 @@
     ]
   },
   "120363414336123006@g.us|140441487991023@lid": {
-    "money": 1224200,
+    "money": 131704200,
     "catches": [
       {
         "id": "MX0O1VQ22",
@@ -149,14 +156,6 @@
         "at": 1795888322780
       },
       {
-        "id": "MX0PJLT76",
-        "name": "Azure Marlin",
-        "rarity": "Legendary",
-        "kg": 85.6,
-        "price": 29960000,
-        "at": 1795888332331
-      },
-      {
         "id": "MX0PK7S27",
         "name": "Giant Ray",
         "rarity": "Epic",
@@ -187,14 +186,6 @@
         "kg": 0.8,
         "price": 4000,
         "at": 1795889693731
-      },
-      {
-        "id": "MX0QCXKP6",
-        "name": "Azure Marlin",
-        "rarity": "Legendary",
-        "kg": 287.2,
-        "price": 100520000,
-        "at": 1795889700601
       },
       {
         "id": "MX0R77PR0",
@@ -860,7 +851,14 @@
         "price": 63800,
         "at": 1795951054534
       }
-    ]
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   },
   "120363414336123006@g.us|11790138237044@lid": {
     "money": 0,

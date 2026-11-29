@@ -805,7 +805,7 @@ if (!botAdmin || !botAdmin.admin) {
           await send(jid, { text: await fishLeaderboardText(jid) })
         } else {
           if (!arg) {
-            await send(jid, { text: 'Pakai: !jualikan <nama ikan> atau !jualikan <ID tangkapan>' })
+            await send(jid, { text: 'Pakai: !jualikan <nama ikan>, !jualikan <ID tangkapan>, !jualikan semua, atau !jualikan <rarity> (contoh: !jualikan common)' })
           } else {
             const r = await sellFish(fishKey, arg)
             if (r.error) {

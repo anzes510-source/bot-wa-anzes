@@ -21,3 +21,5 @@
 - Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, dan kategori grup. Crafting/material RPG belum ada datanya.
 - Backup copy (boleh dihapus): src/*copy*.js, package copy.json.
 - Harga jual ikan (src/fishing.js FISH_LIST, Rp per kg) sudah diturunkan 10x, supaya sebanding dengan harga shop (keputusan pengguna: harga item tetap). Rata-rata per ikan sekarang: Common ~1 ribu, Uncommon ~16 ribu, Rare ~91 ribu, Epic ~2,5 juta, Legendary ~8,7 juta. Ikan yang sudah tertangkap menyimpan harga lama di catches.
+- Jual ikan: !jualikan semua, atau !jualikan <rarity> (contoh common, epic) selain nama/ID. Logika di sellFish (src/fishing.js). Cadangan: src/fishing copy (4).js, src/message-handler copy (3).js.
+- Harga shop sekarang: Auto Rp50jt, Umpan Rp100rb/umpan, Premium Rp10jt, Jimat Rp1jt. Cadangan: src/shop copy (2).js.

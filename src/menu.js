@@ -74,7 +74,7 @@ const RPG = [
   '• !fishinfo <nama ikan> — detail ikan',
   '• !fishleaderboard — ranking pemancing',
   '• 🫂 Peluk Ikan — item penjaga ikan dari !colongikan (dari gacha, trial 2 hari)',
-  '• !jualikan <nama / ID> — jual ikan',
+  '• !jualikan <nama / ID / semua / rarity> — jual ikan (contoh: !jualikan semua, !jualikan common)',
   '• !pancing — lihat perlengkapan memancing',
   '• !shop — toko perlengkapan memancing',
   '• !shopinfo <item> — info item toko',
