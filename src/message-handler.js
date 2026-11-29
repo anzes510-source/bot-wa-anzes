@@ -78,8 +78,9 @@ async function saveMutedMembers() {
   // Pesan yang sedang diproses: balasan dikirim sebagai reply ke pesan perintah
   let currentMsg = null
 
-  const send = async (jid, content) => {
-    const quoted = currentMsg && currentMsg.key.remoteJid === jid ? { quoted: currentMsg } : undefined
+  const send = async (jid, content, replyTo = null) => {
+    const target = replyTo || (currentMsg && currentMsg.key.remoteJid === jid ? currentMsg : null)
+    const quoted = target ? { quoted: target } : undefined
     const result = await sock.sendMessage(jid, content, quoted)
     if (result?.key?.id) {
       sentIds.add(result.key.id)
@@ -866,7 +867,8 @@ if (!botAdmin || !botAdmin.admin) {
           if (!st.auto) await send(jid, { text: 'Kamu belum punya Auto Fishing. Beli dulu di !shop (!buy auto).' })
           else if (isAutoRunning(gearKey)) await send(jid, { text: 'Auto Fishing kamu sudah berjalan. Hentikan dengan !fishstop.' })
           else {
-            startAuto(gearKey, (t) => send(jid, { text: t }))
+            const origin = currentMsg // pesan !fishauto asli, semua notifikasi sesi ini dibalas ke sini
+            startAuto(gearKey, (t) => send(jid, { text: t }, origin))
             await send(jid, { text: '🎣 Auto Fishing dimulai. Memancing otomatis tiap 5 detik. Hentikan dengan !fishstop.' })
           }
         } else if (streakCmd === '!fishstop') {
