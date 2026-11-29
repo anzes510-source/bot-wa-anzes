@@ -108,6 +108,20 @@ export async function fish(key) {
   return { ok: true, item, emoji: rarity.emoji }
 }
 
+// Data koleksi untuk kartu gambar !inventory: uang dan jenis ikan (dikelompokkan per nama, rarity tertinggi dulu)
+export async function fishCollection(key) {
+  await load()
+  const catches = data[key]?.catches || []
+  const groups = {}
+  for (const c of catches) {
+    const g = (groups[c.name] ??= { name: c.name, rarity: c.rarity, count: 0, kg: 0 })
+    g.count += 1
+    g.kg += c.kg
+  }
+  const list = Object.values(groups).sort((a, b) => RARITY_INDEX[b.rarity] - RARITY_INDEX[a.rarity] || a.name.localeCompare(b.name))
+  return { money: data[key]?.money || 0, groups: list }
+}
+
 // Ringkasan koleksi untuk ditambahkan ke !inventory
 export async function fishInventoryText(key) {
   await load()

@@ -4,13 +4,15 @@
     "items": {
       "antilock": 0,
       "sempakmaling": 0,
-      "pelukikan": 0
+      "pelukikan": 1,
+      "luckycharm": 1
     },
     "milestone": 0,
     "expiry": {
       "antilock": 1796144146897,
       "sempakmaling": 1796496503101,
-      "pelukikan": 1796064911383
+      "pelukikan": 1796410511383,
+      "luckycharm": 1797156537789
     }
   },
   "120363414336123006@g.us|6283175367189@s.whatsapp.net": {
@@ -18,13 +20,15 @@
     "items": {
       "antilock": 0,
       "sempakmaling": 1,
-      "pelukikan": 0
+      "pelukikan": 0,
+      "luckycharm": 1
     },
     "milestone": 0,
     "expiry": {
       "antilock": 1796144146897,
       "sempakmaling": 1796496503101,
-      "pelukikan": 1796064911383
+      "pelukikan": 1796064911383,
+      "luckycharm": 1797156537790
     }
   },
   "120363414336123006@g.us|5497742733399@lid": {
@@ -80,20 +84,26 @@
   "120363414336123006@g.us|50505275424989@lid": {
     "tickets": 0,
     "items": {
-      "sempakmaling": 0
+      "sempakmaling": 2,
+      "pelukikan": 2,
+      "luckycharm": 2
     },
     "expiry": {
-      "sempakmaling": 1796523419509
+      "sempakmaling": 1799547419509,
+      "pelukikan": 1796287565921,
+      "luckycharm": 1798361361528
     },
     "milestone": 0
   },
   "120363414336123006@g.us|74053910032425@lid": {
     "tickets": 0,
     "items": {
-      "sempakmaling": 4
+      "sempakmaling": 4,
+      "luckycharm": 1
     },
     "expiry": {
-      "sempakmaling": 1798338843517
+      "sempakmaling": 1798338843517,
+      "luckycharm": 1797151754619
     },
     "milestone": 0
   },
@@ -115,6 +125,32 @@
     "expiry": {
       "luckycharm": 1797139595643
     },
+    "milestone": 0
+  },
+  "120363414336123006@g.us|6281539378552@s.whatsapp.net": {
+    "tickets": 0,
+    "items": {
+      "luckycharm": 1
+    },
+    "expiry": {
+      "luckycharm": 1797151754619
+    },
+    "milestone": 0
+  },
+  "120363414336123006@g.us|628136264914@s.whatsapp.net": {
+    "tickets": 0,
+    "items": {
+      "luckycharm": 2
+    },
+    "expiry": {
+      "luckycharm": 1798361361528
+    },
+    "milestone": 0
+  },
+  "120363414336123006@g.us|23193008009429@lid": {
+    "tickets": 0,
+    "items": {},
+    "expiry": {},
     "milestone": 0
   }
 }

@@ -22,3 +22,7 @@
 - Known: handler legacy 'kick' tanpa tanda ! di message-handler.js masih ada (kena gate admin).
 - Log "Connection closed. Reconnecting..." sempat muncul setelah "Connected as" saat restart. Penyebab belum diketahui.
 - Hati-hati saat edit_file di message-handler.js: cek bagian import setelah edit.
+- INVENTORY GAMBAR: !inventory kirim SATU PNG. Renderer src/inventory-card.js (renderInventoryCard({name, inv, fish}), SVG lalu sharp). Data: getInventory (gacha.js) + fishCollection (fishing.js). Render gagal -> pesan teks singkat.
+- Dependency baru: sharp ^0.35.5 (sudah ada di node_modules, sekarang di package.json). Font server hanya DejaVu, tanpa emoji, jadi ikon digambar SVG.
+- Backup sebelum ubah: src/message-handler copy.js, src/fishing copy.js, package copy.json.
+- Crafting/material RPG: belum ada datanya di project, belum masuk kartu.

@@ -11,7 +11,8 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { fish, fishInfoText, fishInventoryText, fishLeaderboardText, fishdexText, sellFish, stealFish } from './fishing.js'
+import { fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, sellFish, stealFish } from './fishing.js'
+import { renderInventoryCard } from './inventory-card.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
@@ -824,10 +825,17 @@ if (!botAdmin || !botAdmin.admin) {
       }
 
       if (streakCmd === '!inventory') {
-        const inv = await getInventory(`${jid}|${sender || jid}`)
-        const list = Object.entries(inv.items)
-          .map(([id, v]) => `• ${ITEMS[id].name} x${v.count} (${ITEMS[id].rarity}) — sisa trial ${Math.ceil(v.left / 86400000)} hari`)
-        await send(jid, { text: `🎒 *INVENTORY*\nTiket gacha: ${inv.tickets}\n\n${list.length ? list.join('\n') : 'Belum ada item.'}\n\n${await fishInventoryText(`${jid}|${sender || jid}`)}` })
+        const invKey = `${jid}|${sender || jid}`
+        try {
+          // Satu gambar berisi seluruh inventory member. Kalau render gagal, bot kirim pesan singkat, tidak berhenti.
+          const inv = await getInventory(invKey)
+          const fishCol = await fishCollection(invKey)
+          const png = await renderInventoryCard({ name: msg.pushName || bare(sender || jid), inv, fish: fishCol })
+          await send(jid, { image: png })
+        } catch (err) {
+          console.log('[INVENTORY] render gagal:', err.message)
+          await send(jid, { text: 'Maaf, gambar inventory gagal dibuat. Coba lagi sebentar lagi.' })
+        }
         continue
       }
 
