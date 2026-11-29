@@ -16,6 +16,7 @@ const STYLE = {
   Legendary: { title: '✨ LEGENDARY CATCH!', line: '✨✨✨✨✨✨✨✨', note: 'Tangkapan legendaris, jarang sekali!' },
   Mythic: { title: '🌟 MYTHIC CATCH!', line: '🌌🌌🌌🌌🌌🌌🌌🌌', note: 'Hanya sedikit pemancing yang pernah mendapatkannya.' },
   Secret: { title: '👑 SECRET CATCH!', line: '👑👑👑👑👑👑👑👑', note: 'Ikan rahasia! Peluangnya sangat kecil.' },
+  Celestial: { title: '🌠 CELESTIAL CATCH!', line: '🌠🌠🌠🌠🌠🌠🌠🌠', note: 'Ikan langit, peluangnya paling kecil dari semua rarity.' },
 }
 const RARE_PLUS = Object.keys(STYLE)
 

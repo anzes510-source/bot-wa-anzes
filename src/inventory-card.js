@@ -21,6 +21,7 @@ const RARITY = {
   Legendary: { color: '#e8a300', text: '#b87d00', bg: '#fff6dc', stroke: '#e8a300' },
   Mythic: { color: '#e64980', text: '#e64980', bg: '#fdeaf2', stroke: '#e64980' },
   Secret: { color: 'url(#secret)', text: '#7048e8', bg: '#ecf9f6', stroke: 'url(#secret)', secret: true },
+  Celestial: { color: '#0b7285', text: '#0b7285', bg: '#e3fafc', stroke: '#0b7285' },
 }
 const TICKET = { color: '#0096c7', text: '#0077b6', bg: '#e0f7fc', stroke: '#0096c7' }
 

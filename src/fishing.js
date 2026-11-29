@@ -8,7 +8,7 @@ const file = new URL('./fishing.json', import.meta.url)
 const COOLDOWN_MS = 3000
 const SCALE = 10000 // peluang dalam satuan 1/10000
 
-// Gagal 20% (2000). Sisanya 80% dibagi rarity: Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 2,4%, Mythic 0,72%, Secret 0,08%.
+// Gagal 20% (2000). Sisanya 80% dibagi rarity: Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 2,4%, Mythic 0,72%, Secret 0,08%, Celestial 0,01%.
 const FAIL_CHANCE = 2000
 export const RARITIES = [
   { name: 'Common', emoji: '🐟', chance: 4000 },
@@ -18,6 +18,7 @@ export const RARITIES = [
   { name: 'Legendary', emoji: '🐉', chance: 240 },
   { name: 'Mythic', emoji: '🌌', chance: 72 },
   { name: 'Secret', emoji: '👑', chance: 8 },
+  { name: 'Celestial', emoji: '🌠', chance: 1 },
 ]
 
 // [nama, rarity, berat min kg, berat max kg, harga per kg (Rp)]
@@ -31,6 +32,7 @@ const FISH_LIST = [
   ['Patin', 'Common', 0.8, 6, 650],
   ['Belut', 'Common', 0.2, 1, 900],
   ['Wader', 'Common', 0.05, 0.3, 400],
+  ['Fugu Gadi', 'Common', 0.2, 1.5, 300],
   ['Koi', 'Uncommon', 0.5, 8, 2500],
   ['Tuna', 'Uncommon', 3, 40, 2000],
   ['Kakap Merah', 'Uncommon', 1, 12, 2200],
@@ -52,6 +54,7 @@ const FISH_LIST = [
   ['Celestial Whale', 'Mythic', 200, 800, 35000],
   ['Void Serpent', 'Secret', 150, 900, 100000],
   ['Eclipse Koi', 'Secret', 50, 200, 90000],
+  ['Ikan Candra RGB', 'Celestial', 20, 150, 500000],
 ]
 export const FISH = FISH_LIST.map(([name, rarity, min, max, perKg]) => ({ name, rarity, min, max, perKg }))
 const RARITY_INDEX = Object.fromEntries(RARITIES.map((r, i) => [r.name, i]))
