@@ -7,5 +7,220 @@
       "premium": 30,
       "jimat": 50
     }
+  },
+  "120363414336123006@g.us|50505275424989@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX1XGWCG0",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 810,
+        "at": 1795962109119
+      },
+      {
+        "id": "MX1XGZHG1",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 4.9,
+        "price": 8820,
+        "at": 1795962113188
+      },
+      {
+        "id": "MX1XH1XA2",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.9,
+        "price": 7020,
+        "at": 1795962116350
+      },
+      {
+        "id": "MX1XHB0C3",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.7,
+        "price": 1190,
+        "at": 1795962128124
+      },
+      {
+        "id": "MX1XHDU64",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.5,
+        "price": 5250,
+        "at": 1795962131789
+      },
+      {
+        "id": "MX1XHIG65",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 650,
+        "at": 1795962137766
+      },
+      {
+        "id": "MX1XHMEP6",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.2,
+        "price": 9360,
+        "at": 1795962142897
+      },
+      {
+        "id": "MX1XHP4U7",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 720,
+        "at": 1795962146430
+      },
+      {
+        "id": "MX1XHRUB8",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 150,
+        "at": 1795962149939
+      },
+      {
+        "id": "MX1XHV9D9",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.4,
+        "price": 980,
+        "at": 1795962154369
+      },
+      {
+        "id": "MX1XHXY4A",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.8,
+        "price": 5040,
+        "at": 1795962157852
+      },
+      {
+        "id": "MX1XI36CB",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 585,
+        "at": 1795962164628
+      },
+      {
+        "id": "MX1XI95VC",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 450,
+        "at": 1795962172387
+      },
+      {
+        "id": "MX1XIDJPD",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 720,
+        "at": 1795962178069
+      },
+      {
+        "id": "MX1XIGZAE",
+        "name": "Azure Marlin",
+        "rarity": "Legendary",
+        "kg": 122.1,
+        "price": 4273500,
+        "at": 1795962182518
+      },
+      {
+        "id": "MX1XIV6HF",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.9,
+        "price": 1140,
+        "at": 1795962200921
+      },
+      {
+        "id": "MX1XJ39IG",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 5.9,
+        "price": 10620,
+        "at": 1795962211397
+      },
+      {
+        "id": "MX1XJ6VYH",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 275,
+        "at": 1795962216094
+      },
+      {
+        "id": "MX1XJ9WVI",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 80,
+        "at": 1795962220015
+      },
+      {
+        "id": "MX1XJCHTJ",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 750,
+        "at": 1795962223361
+      },
+      {
+        "id": "MX1XJF2AK",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 180,
+        "at": 1795962226690
+      },
+      {
+        "id": "MX1XJIY3L",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 24.2,
+        "price": 48400,
+        "at": 1795962231723
+      },
+      {
+        "id": "MX1XJTOP0",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 80,
+        "at": 1795962245621
+      },
+      {
+        "id": "MX1XJXCN1",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 1.1,
+        "price": 330,
+        "at": 1795962250391
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
+  },
+  "120363414336123006@g.us|74053910032425@lid": {
+    "money": 0,
+    "catches": [],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   }
 }
