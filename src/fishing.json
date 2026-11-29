@@ -121,7 +121,7 @@
     ]
   },
   "120363414336123006@g.us|140441487991023@lid": {
-    "money": 131704200,
+    "money": 81704200,
     "catches": [
       {
         "id": "MX0O1VQ22",
@@ -854,7 +854,7 @@
     ],
     "gear": {
       "premium": false,
-      "auto": false,
+      "auto": true,
       "bait": 0,
       "jimat": 0,
       "jimatUntil": 0
@@ -2263,7 +2263,7 @@
     ]
   },
   "120363414336123006@g.us|50505275424989@lid": {
-    "money": 307000000,
+    "money": 257000000,
     "catches": [
       {
         "id": "MX17IBZS2R",
@@ -3896,11 +3896,50 @@
         "kg": 29.2,
         "price": 3796000,
         "at": 1795950923891
+      },
+      {
+        "id": "MX1RDZNY0",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 220,
+        "at": 1795951895757
+      },
+      {
+        "id": "MX1RE3IS1",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 165.5,
+        "price": 1986000,
+        "at": 1795951900756
+      },
+      {
+        "id": "MX1RE7DP2",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.9,
+        "price": 1140,
+        "at": 1795951905757
+      },
+      {
+        "id": "MX1REBB93",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 22,
+        "price": 99000,
+        "at": 1795951910853
       }
-    ]
+    ],
+    "gear": {
+      "premium": false,
+      "auto": true,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   },
   "120363414336123006@g.us|74053910032425@lid": {
-    "money": 0,
+    "money": 47550000,
     "catches": [
       {
         "id": "MX185F4PF",
@@ -4013,14 +4052,6 @@
         "kg": 29.1,
         "price": 1746000,
         "at": 1795919649823
-      },
-      {
-        "id": "MX186XVFT",
-        "name": "Azure Marlin",
-        "rarity": "Legendary",
-        "kg": 67.4,
-        "price": 23590000,
-        "at": 1795919654139
       },
       {
         "id": "MX1871ZYU",
@@ -4895,14 +4926,6 @@
         "at": 1795920584129
       },
       {
-        "id": "MX18QYJ93V",
-        "name": "Golden Dragon Fish",
-        "rarity": "Legendary",
-        "kg": 84.9,
-        "price": 33960000,
-        "at": 1795920588117
-      },
-      {
         "id": "MX18R37X3W",
         "name": "Nila",
         "rarity": "Common",
@@ -5166,7 +5189,14 @@
         "price": 10500,
         "at": 1795920771713
       }
-    ]
+    ],
+    "gear": {
+      "premium": true,
+      "auto": false,
+      "bait": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   },
   "120363042296661419@g.us|23193008009429@lid": {
     "money": 0,

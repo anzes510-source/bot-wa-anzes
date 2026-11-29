@@ -149,9 +149,10 @@ export async function fishCollection(key) {
   const catches = data[key]?.catches || []
   const groups = {}
   for (const c of catches) {
-    const g = (groups[c.name] ??= { name: c.name, rarity: c.rarity, count: 0, kg: 0 })
+    const g = (groups[c.name] ??= { name: c.name, rarity: c.rarity, count: 0, kg: 0, ids: [] })
     g.count += 1
     g.kg += c.kg
+    g.ids.push(c.id)
   }
   const list = Object.values(groups).sort((a, b) => RARITY_INDEX[b.rarity] - RARITY_INDEX[a.rarity] || a.name.localeCompare(b.name))
   return { money: data[key]?.money || 0, groups: list }

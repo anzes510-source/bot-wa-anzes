@@ -78,12 +78,15 @@ function prepare(c) {
   const nameLines = wrap(c.name, 18)
   const descLines = wrap(c.desc, 26)
   const extraLines = c.extra ? wrap(c.extra, 26) : []
+  const idLines = c.ids ? wrap(c.ids, 30) : []
   const pillTop = 26 + nameLines.length * 27
   const descBase = pillTop + 50
   const descLast = descBase + (descLines.length - 1) * 21
   const extraBase = descLast + 26
-  const last = extraLines.length ? extraBase + (extraLines.length - 1) * 20 : descLast
-  return { ...c, nameLines, descLines, extraLines, pillTop, descBase, extraBase, h: Math.max(last + 24, 130) }
+  const prevLast = extraLines.length ? extraBase + (extraLines.length - 1) * 20 : descLast
+  const idBase = prevLast + 24
+  const last = idLines.length ? idBase + (idLines.length - 1) * 18 : prevLast
+  return { ...c, nameLines, descLines, extraLines, idLines, pillTop, descBase, extraBase, idBase, h: Math.max(last + 24, 130) }
 }
 
 function cardSvg(c, x, y) {
@@ -104,6 +107,9 @@ function cardSvg(c, x, y) {
   c.extraLines.forEach((line, i) => {
     out += `<text x="${tx}" y="${y + c.extraBase + i * 20}" font-family="${FONT}" font-size="14" font-weight="700" fill="${s.text}">${esc(line)}</text>`
   })
+  c.idLines.forEach((line, i) => {
+    out += `<text x="${tx}" y="${y + c.idBase + i * 18}" font-family="${FONT}" font-size="13" fill="#5b6b7b">${esc(line)}</text>`
+  })
   return out
 }
 
@@ -121,6 +127,13 @@ function sectionSvg(title, cards, y) {
   return { svg: out, height: cy - y + 10 }
 }
 
+// ID tangkapan terbaru (paling banyak 3) untuk dipakai di !jualikan <ID>. Sisanya disebut jumlahnya saja.
+function idText(ids) {
+  const shown = ids.slice(-3).reverse()
+  const more = ids.length - shown.length
+  return `ID: ${shown.join(', ')}${more > 0 ? ` +${more} lagi` : ''}`
+}
+
 // data: { name, inv: hasil getInventory, fish: hasil fishCollection } -> Buffer PNG
 export async function renderInventoryCard({ name, inv, fish }) {
   const sections = []
@@ -133,6 +146,7 @@ export async function renderInventoryCard({ name, inv, fish }) {
     count: g.count,
     desc: 'Ikan hasil memancing. Bisa dijual dengan !jualikan.',
     extra: `Total berat ${g.kg.toFixed(1)} KG`,
+    ids: idText(g.ids),
   }))
   if (fishCards.length) sections.push(['FISH COLLECTION', fishCards])
 
