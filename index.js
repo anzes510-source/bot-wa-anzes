@@ -28,8 +28,10 @@ let sockOpen = false
 let announcedUp = false
 let shuttingDown = false
 
+const NOTIF_ON = false // false = notif "Bot nyala" dan "Bot mati" dimatikan
+
 async function notifyGroups(text) {
-  if (!currentSock || !sockOpen) return
+  if (!NOTIF_ON || !currentSock || !sockOpen) return
   const results = await Promise.allSettled(
     NOTIF_GROUPS.map((jid) =>
       Promise.race([

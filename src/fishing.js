@@ -348,6 +348,21 @@ export async function buyItem(key, id, qty = 1) {
   return { ok: true, name: def.name, qty: n, total, money: entry.money, stockLeft: data.__shop.stock[id] }
 }
 
+// Owner !give: memberi item shop ke member tanpa bayar dan tanpa mengurangi stok toko
+export async function giveShopItem(key, id, qty = 1) {
+  const def = SHOP[id]
+  if (!def) return { error: 'none' }
+  const flag = id === 'auto' || id === 'premium' ? id : null // item permanen
+  const n = flag ? 1 : Math.max(1, Math.min(99, Math.floor(qty) || 1))
+  await load()
+  const gear = entryOf(key).gear
+  if (flag) gear[flag] = true
+  else if (id === 'umpan') gear.bait += n
+  else gear.jimat += n
+  await save()
+  return { ok: true, name: def.name, qty: n, permanent: !!flag }
+}
+
 // Pakai Jimat Keberuntungan: aktif 30 menit, tidak bisa menumpuk dengan Jimat yang masih aktif
 export async function useJimat(key) {
   await load()

@@ -1,26 +1,26 @@
 # Bot WA (WhatsSound)
 - Entry: index.js di root /home/container (MAIN_FILE = index.js). Node.js 20, ESM. Reconnect otomatis saat "Connection closed". Online = log "Connected as ...".
 - Semua file di root, jangan dipindah ke subfolder. Session WhatsApp di auth/, jangan dihapus kecuali pairing ulang.
-- Notif bot: index.js kirim "Bot nyala" / "Bot mati" ke semua grup di src/allowed-groups.json (3 grup). Backup: index copy (2).js. Commit b9924ea.
-- Handler utama: src/message-handler.js. Urutan: akses grup/izin, !groupfitur, gate kategori, mute, banaudio, !izin, lock/kick, tutup/buka, mini game, ig/yt, menu (menuFor), !ping, blok streakCmd (absen, streak, give, fish, gacha, inventory, pancing, shop, shopinfo, buy, use, fishauto, fishstop), klasemen, media. Setelah edit, cek import baris 1-22.
-- send(jid, content, replyTo): replyTo = pesan yang di-quote. Notifikasi auto dibalas ke pesan !fishauto asli.
-- FITUR PER GRUP: src/groupfeatures.js, group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY (!fishstop sengaja tidak dibatasi). Menu: src/menu.js (menuFor), update tiap command berubah.
+- Notif bot: index.js kirim "Bot nyala" / "Bot mati" ke semua grup di src/allowed-groups.json (3 grup). Backup: index copy (2).js.
+- Handler utama: src/message-handler.js. Urutan: akses grup/izin, !groupfitur, gate kategori, mute, banaudio, !izin, lock/kick, tutup/buka, mini game, ig/yt, menu, !ping, !hapussemuapesan, blok streakCmd (absen, streak, give, fish, gacha, inventory, pancing, shop, shopinfo, buy, use, fishauto, fishstop), klasemen, media. Setelah edit, cek import baris 1-22.
+- send(jid, content, replyTo): replyTo = pesan yang di-quote.
+- FITUR PER GRUP: src/groupfeatures.js, group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY (!fishstop sengaja tidak dibatasi). Menu: src/menu.js (menuFor).
 - TUTUP BOT: src/botpause.js, bot-paused.json. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
-- src/games.js dan src/streak.js JANGAN diubah tanpa tanya. Gacha: src/gacha.js, gacha.json.
-- MANCING: src/fishing.js, data fishing.json. Uang = money. Gear per user {premium, auto, bait, jimat, jimatUntil}. Semua tulis data lewat fishing.js. JANGAN tulis/hapus fishing.json saat bot jalan atau saat tes. Salinan data terbaik: src/fishing copy.json (17 pemain). Backup data yang sempat reset: src/fishing-reset-backup.json.
+- src/games.js dan src/streak.js JANGAN diubah tanpa tanya. Gacha: src/gacha.js, gacha.json (ITEMS, grantItem untuk !give item gacha).
+- !give (owner): item gacha lewat grantItem; item shop (auto, umpan, premium, jimat) lewat giveShopItem di src/fishing.js, tanpa bayar dan tanpa mengurangi stok.
+- MANCING: src/fishing.js, data fishing.json. Uang = money. Gear per user {premium, auto, bait, jimat, jimatUntil}. Semua tulis data lewat fishing.js. JANGAN tulis/hapus fishing.json saat bot jalan atau saat tes. Salinan data terbaik: src/fishing copy.json (17 pemain). Backup data reset: src/fishing-reset-backup.json.
 - Cooldown manual 3 detik. fish() dipakai manual dan auto. breakAutoRod(key) cabut gear.auto.
-- SHOP: src/shop.js. Auto Fishing Rp50jt permanen, Umpan Gacor Rp100rb/umpan, Pancing Premium Rp10jt permanen, Jimat Rp1jt (30 menit). Stok STOCK_START (auto 15, umpan 100, premium 30, jimat 50), restock 24 jam (RESTOCK_MS), stok di fishing.json key __shop (refreshStock). Gambar !shop tampilkan stok dan restock.
-- AUTO FISHING: src/autofish.js. AUTO_INTERVAL_MS 12000, AUTO_BREAK_CHANCE 0.002. Timer hanya di memori, berhenti saat restart atau !tutupbot. Notif per rarity (catchText). !fishstop kirim rekap tanpa menambah ikan.
-- RARITY: Celestial di atas Secret, peluang 1/10000, diambil dari Common. Ikan Candra RGB (Celestial, Rp5000000/kg), Uget Boyolali (Celestial, Rp5000000/kg). Secret Rp2000000/kg (Void Serpent, Eclipse Koi Rp1500000, Hiu Hantu Cokro Rp2000000). Ikan Karbu Rp60000, Leviathan Rp80000, Celestial Whale Rp75000. Fugu Gadi Common Rp300/kg. Total 38 jenis ikan.
-- Harga jual ikan dibagi 10 (FISH_LIST per kg). Ikan lama di catches menyimpan harga lama. !jualikan semua atau <rarity> lewat sellFish.
+- SHOP: src/shop.js. Auto Fishing Rp50jt permanen, Umpan Gacor Rp100rb/umpan, Pancing Premium Rp10jt permanen, Jimat Rp1jt (30 menit). Stok STOCK_START (auto 15, umpan 100, premium 30, jimat 50), restock 24 jam, stok di fishing.json key __shop.
+- AUTO FISHING: src/autofish.js. AUTO_INTERVAL_MS 12000, AUTO_BREAK_CHANCE 0.002. Timer hanya di memori, berhenti saat restart atau !tutupbot. !fishstop kirim rekap tanpa menambah ikan.
+- RARITY: Celestial di atas Secret, peluang 1/10000, diambil dari Common. Total 38 jenis ikan. Harga jual dibagi 10 (FISH_LIST per kg). Ikan lama di catches menyimpan harga lama. !jualikan lewat sellFish.
 - FISHDEX: !fishdex gambar (renderFishdex). fishdexText cadangan kalau render gagal.
-- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear, renderFishdex). Dependency sharp. Font DejaVu saja, emoji tampil kotak. Render gagal -> teks singkat.
+- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear, renderFishdex). Dependency sharp. Font DejaVu saja, emoji tampil kotak.
 - Media src/media.js. Social src/social.js (bin/yt-dlp). TikTok src/tiktok.js. Forex src/forex.js. Skor src/scores.js. Klasemen src/standings.js. Berita src/news.js. Blackjack src/blackjack.js. Blokir audio: !banaudio, banned-audio.json (stiker suara WA tidak terdeteksi, Baileys issue #2932).
 - Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
+- AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan tercatat, semua dihapus kecuali !fishauto dari member. Pesan bot dicatat lewat pembungkus sock.sendMessage. Daftar di src/autoclean.json (penulisan antre lewat autoclean.json.tmp). Bot harus admin grup untuk hapus pesan member.
+- AUTOCLEAN: balasan !fishauto (termasuk notif tangkapan) tidak dicatat, jadi tidak dihapus. Pesan !fishauto member juga tidak dihapus.
+- !hapussemuapesan (owner, hanya di grup bermain): clearGroup() di autoclean.js. Ikut menu OWNER di menu.js.
 - Known: !ping membalas "kontol" (belum dibahas). Handler legacy 'kick' tanpa ! masih ada. "Connection closed" kadang muncul setelah "Connected as" saat restart (penyebab belum diketahui). Leaderboard ikan tampilkan ID LID mentah untuk member tak dikenal.
 - Backup copy (boleh dihapus): src/*copy*.js, package copy.json, index copy*.js.
-- Belum dites di WhatsApp: !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup. Crafting/material RPG belum ada datanya.
-- Permintaan aktif: hapus pesan bot di grup bermain setiap 500 pesan (kecuali !fishauto dan gambar tetap dihapus). Hanya di grup itu. Nama grup belum diketahui.
-- AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan tercatat, semua dihapus kecuali !fishauto dari member. Pesan bot dicatat lewat pembungkus sock.sendMessage. Daftar tercatat di src/autoclean.json. Bot harus admin grup untuk hapus pesan member.
-- AUTOCLEAN: balasan untuk perintah !fishauto (termasuk notifikasi tangkapan yang dibalas ke !fishauto) tidak dicatat, jadi tidak dihapus. Pesan !fishauto member juga tidak dihapus. Dicek lewat quoted text di pembungkus sock.sendMessage.
-- !hapussemuapesan (owner, hanya di grup bermain): clearGroup() di autoclean.js, perintah di message-handler.js dekat !tutupbot. Ikut menu OWNER di menu.js.
+- Belum dites di WhatsApp: !give item shop, !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup, autoclean 500 pesan dan !hapussemuapesan.
+- Notif "Bot mati" belum dites (sockOpen).

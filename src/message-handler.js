@@ -11,7 +11,7 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { buyItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
+import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardText, fishdexText, gearStatus, sellFish, stealFish, useJimat } from './fishing.js'
 import { renderInventoryCard, renderGear, renderShop, renderFishdex } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
@@ -730,15 +730,24 @@ if (!botAdmin || !botAdmin.admin) {
           continue
         }
         const parts = text.trim().toLowerCase().split(/\s+/)
-        const itemId = parts[2]
-        const amount = Math.min(Math.max(parseInt(parts[3] || '1', 10) || 1, 1), 99)
-        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
-        if (!target || !ITEMS[itemId]) {
-          await send(jid, { text: `Pakai: !give @member <item> [jumlah]\nItem: ${Object.keys(ITEMS).join(', ')}` })
+        const mentioned = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        const self = !mentioned && !!(ITEMS[parts[1]] || SHOP[parts[1]]) // !give <item> [jumlah] = ke diri sendiri
+        const itemId = self ? parts[1] : parts[2]
+        const amount = Math.min(Math.max(parseInt((self ? parts[2] : parts[3]) || '1', 10) || 1, 1), 99)
+        const target = self ? (sender || jid) : mentioned
+        const itemList = [...Object.keys(SHOP), ...Object.keys(ITEMS)].join(', ')
+        if (!target || (!ITEMS[itemId] && !SHOP[itemId])) {
+          await send(jid, { text: `Pakai: !give @member <item> [jumlah]\nAtau ke diri sendiri: !give <item> [jumlah]\nItem: ${itemList}` })
           continue
         }
         const metadata = await sock.groupMetadata(jid).catch(() => null)
         const member = metadata?.participants.find(p => p.id === target || p.phoneNumber === target)
+        if (SHOP[itemId]) {
+          const keys = [target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`).filter(Boolean)
+          for (const k of [...new Set(keys)]) await giveShopItem(k, itemId, amount)
+          await send(jid, { text: `🎁 ${SHOP[itemId].name} x${itemId === 'auto' || itemId === 'premium' ? 1 : amount} diberikan ke member${itemId === 'auto' || itemId === 'premium' ? ' (permanen)' : ''}.` })
+          continue
+        }
         await grantItem([target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`), itemId, amount)
         await send(jid, { text: `🎁 ${ITEMS[itemId].name} x${amount} diberikan ke member (trial ${ITEMS[itemId].days} hari per unit).` })
         continue
