@@ -1,11 +1,14 @@
 // Sistem mancing: rarity ikan, berat acak, harga jual, cooldown per user, koleksi permanen di src/fishing.json.
 // Uang ikan disimpan per user di file ini (belum ada sistem saldo lain di project).
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, rename, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { bare } from './config.js'
 import { BOOST, JIMAT_MS, RESTOCK_MS, SHOP, STOCK_START } from './shop.js'
 import { auraKinds } from './aura.js'
+import { fmtRate, fmtUsd, OLD_RATE_IDR, round2 } from './money.js'
 
-const file = new URL('./fishing.json', import.meta.url)
+// FISHING_DATA_FILE hanya dipakai untuk tes (data salinan). Di bot biasa memakai src/fishing.json.
+const file = process.env.FISHING_DATA_FILE || fileURLToPath(new URL('./fishing.json', import.meta.url))
 const COOLDOWN_MS = 3000
 const SCALE = 10000 // peluang dalam satuan 1/10000
 
@@ -22,8 +25,8 @@ export const RARITIES = [
   { name: 'Celestial', emoji: '🌠', chance: 1 },
 ]
 
-// [nama, rarity, berat min kg, berat max kg, harga per kg (Rp)]
-// Harga per kg sudah diturunkan 10x (dibanding versi awal) supaya sebanding dengan harga item shop.
+// [nama, rarity, berat min kg, berat max kg, kolom lama harga (Rp), tidak dipakai lagi]
+// Harga per kg ikut rarity (PER_KG), dalam Dollar.
 const FISH_LIST = [
   ['Lele', 'Common', 0.3, 2.5, 600],
   ['Nila', 'Common', 0.3, 2, 700],
@@ -64,23 +67,66 @@ const FISH_LIST = [
   ['Ikan Candra RGB', 'Celestial', 20, 150, 5000000],
   ['Uget Boyolali', 'Celestial', 20, 150, 5000000],
 ]
-export const FISH = FISH_LIST.map(([name, rarity, min, max, perKg]) => ({ name, rarity, min, max, perKg }))
+// Harga jual per KG (Dollar). Semua ikan dalam satu rarity harganya sama.
+export const PER_KG = { Common: 0.02, Uncommon: 0.08, Rare: 0.25, Epic: 0.75, Legendary: 2, Mythic: 5, Secret: 15, Celestial: 35 }
+export const FISH = FISH_LIST.map(([name, rarity, min, max]) => ({ name, rarity, min, max, perKg: PER_KG[rarity] }))
+// Nilai jual satu tangkapan (angka asli, belum dibulatkan)
+export const fishValue = (c) => c.kg * (PER_KG[c.rarity] ?? 0)
 const RARITY_INDEX = Object.fromEntries(RARITIES.map((r, i) => [r.name, i]))
 const rarityOf = (name) => RARITIES.find((r) => r.name === name)
-const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
+
+// Uang dalam Dollar. Migrasi Rupiah -> Dollar dijalankan sekali. Penandanya ada di key __meta.economy di fishing.json, jadi tidak terulang setelah restart.
+export const USD_MARK = 'usd-v1'
+// Saldo lama (Rupiah) dibagi kurs 10.000 lalu dibulatkan ke bawah. Mengubah objek di tempat. Kembalian true kalau migrasi dilakukan.
+export function migrateToUsd(obj) {
+  if (obj.__meta?.economy === USD_MARK) return false
+  for (const [key, e] of Object.entries(obj)) {
+    if (key.startsWith('__') || !e || typeof e !== 'object') continue
+    if (typeof e.money === 'number') e.money = Math.floor(e.money / OLD_RATE_IDR)
+  }
+  obj.__meta = { ...(obj.__meta || {}), economy: USD_MARK, rate: OLD_RATE_IDR, migratedAt: new Date().toISOString() }
+  return true
+}
 
 let data = null
+let loading = null
 async function load() {
   if (data) return data
+  loading ??= readAndMigrate().catch((err) => {
+    loading = null
+    throw err
+  })
+  return loading
+}
+async function readAndMigrate() {
+  let raw = null
   try {
-    data = JSON.parse(await readFile(file, 'utf8'))
-  } catch {
-    data = {}
+    raw = await readFile(file, 'utf8')
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err
   }
+  // File rusak tidak ditimpa (lempar error), supaya data tidak hilang
+  const obj = raw ? JSON.parse(raw) : {}
+  if (obj.__meta?.economy !== USD_MARK) {
+    if (raw) await writeFile(`${file}.sebelum-usd-${Date.now()}.bak`, raw, { flag: 'wx' }) // backup sebelum migrasi
+    migrateToUsd(obj)
+    data = obj
+    await save()
+    console.log('[EKONOMI] Migrasi saldo Rupiah -> Dollar selesai (kurs Rp10.000 = $1).')
+  }
+  data = obj
   return data
 }
-async function save() {
-  await writeFile(file, JSON.stringify(data, null, 2))
+// Penulisan antre satu per satu dan atomik (tulis ke .tmp lalu ganti), supaya file tidak rusak saat dua perintah menyimpan bersamaan
+let saveChain = Promise.resolve()
+function save() {
+  const run = saveChain.then(async () => {
+    const tmp = `${file}.tmp`
+    await writeFile(tmp, JSON.stringify(data, null, 2))
+    await rename(tmp, file)
+  })
+  saveChain = run.catch(() => {})
+  return run
 }
 // Perlengkapan per user (Pancing Premium, Auto Fishing, Umpan Gacor, Jimat). Disimpan di entry yang sama dengan uang dan ikan.
 const newGear = () => ({ premium: false, auto: false, bait: 0, jimat: 0, jimatUntil: 0 })
@@ -160,7 +206,7 @@ export async function fish(key, name) {
   const pool = FISH.filter((f) => f.rarity === rarity.name)
   const f = pool[Math.floor(Math.random() * pool.length)]
   const kg = Math.round((f.min + Math.random() * (f.max - f.min)) * 10) / 10
-  const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: Math.round(kg * f.perKg), at: now }
+  const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: kg * f.perKg, at: now }
 
   entry.catches.push(item)
   if (name) entry.name = name
@@ -197,7 +243,7 @@ export async function fishCollection(key) {
 export async function fishInventoryText(key) {
   await load()
   const entry = entryOf(key)
-  if (!entry.catches.length) return `🐟 *KOLEKSI IKAN*\nUang ikan: ${rupiah(entry.money)}\nBelum ada ikan. Ketik !fish.`
+  if (!entry.catches.length) return `🐟 *KOLEKSI IKAN*\nUang ikan: ${fmtUsd(entry.money)}\nBelum ada ikan. Ketik !fish.`
 
   const groups = {}
   for (const c of entry.catches) {
@@ -212,7 +258,7 @@ export async function fishInventoryText(key) {
 
   return [
     '🐟 *KOLEKSI IKAN*',
-    `Uang ikan: ${rupiah(entry.money)}`,
+    `Uang ikan: ${fmtUsd(entry.money)}`,
     '',
     ...sorted.map((g) => `${rarityOf(g.rarity).emoji} ${g.name} (${g.rarity.toUpperCase()}) x${g.count} — total ${g.kg.toFixed(1)} KG`),
     '',
@@ -247,11 +293,19 @@ export async function sellFish(key, arg) {
   }
   if (!sold.length) return { error: 'none' }
 
+  // Total dihitung dari berat x harga per KG (angka asli), dibulatkan hanya di hasil akhir
   const ids = new Set(sold.map((c) => c.id))
+  const total = round2(sold.reduce((s, c) => s + fishValue(c), 0))
+  const snap = { catches: entry.catches, money: entry.money }
   entry.catches = entry.catches.filter((c) => !ids.has(c.id))
-  const total = sold.reduce((s, c) => s + c.price, 0)
-  entry.money += total
-  await save()
+  entry.money = round2(entry.money + total)
+  try {
+    await save()
+  } catch {
+    entry.catches = snap.catches
+    entry.money = snap.money
+    return { error: 'save' }
+  }
   return { count: sold.length, total, money: entry.money, name: label }
 }
 
@@ -264,7 +318,7 @@ export function fishInfoText(arg) {
     `${r.emoji} *${f.name.toUpperCase()}*`,
     `Rarity: ${f.rarity.toUpperCase()}`,
     `Berat: ${f.min} – ${f.max} KG`,
-    `Harga: ${rupiah(f.perKg)} per KG`,
+    `Harga: ${fmtRate(f.perKg)} per KG`,
   ].join('\n')
 }
 
@@ -343,29 +397,52 @@ export async function stealFish(thiefKey, victimKeys) {
   return { ok: true, item }
 }
 
-// Shop: beli item dengan Uang ikan. Cek saldo dan kurangi saldo dalam satu blok sinkron (setelah await load), jadi tidak bisa terpotong dua kali.
-export async function buyItem(key, id, qty = 1) {
+// Shop: beli item dengan Uang ikan (Dollar). Cek stok dan saldo, lalu potong saldo, kurangi stok, dan tambah inventori
+// dalam satu blok sinkron (setelah await load), jadi tidak bisa terpotong dua kali.
+// txId = id pesan WhatsApp: pesan yang sama yang terkirim ulang tidak diproses dua kali. Kalau simpan gagal, semua perubahan dikembalikan.
+const recentTx = new Map()
+const TX_TTL_MS = 10 * 60 * 1000
+export async function buyItem(key, id, qty = 1, txId = null) {
   const def = SHOP[id]
   if (!def) return { error: 'none' }
-  const flag = id === 'auto' || id === 'premium' ? id : null // item permanen
-  const n = flag ? 1 : Math.max(1, Math.min(100, Math.floor(qty) || 1))
+  const now = Date.now()
+  for (const [k, t] of recentTx) if (now - t > TX_TTL_MS) recentTx.delete(k)
+  if (txId) {
+    if (recentTx.has(txId)) return { error: 'duplicate' }
+    recentTx.set(txId, now)
+  }
+  const fail = (result) => {
+    if (txId) recentTx.delete(txId)
+    return result
+  }
+  const flag = def.permanent ? id : null // item permanen: selalu 1, tidak bisa dibeli ulang
+  const n = flag ? 1 : qty
+  if (!Number.isSafeInteger(n) || n < 1) return fail({ error: 'qty' })
   await load()
   if (refreshStock()) await save()
   const entry = entryOf(key)
   const gear = entry.gear
-  if (flag && gear[flag]) return { error: 'owned' }
+  if (flag && gear[flag]) return fail({ error: 'owned' })
   const left = data.__shop.stock[id]
-  if (left < n) return { error: 'stock', left, need: n, restockAt: data.__shop.restockAt }
-  const total = def.price * n
-  if (entry.money < total) return { error: 'money', need: total, money: entry.money }
+  if (left < n) return fail({ error: 'stock', left, need: n, restockAt: data.__shop.restockAt })
+  const total = round2(def.price * n)
+  if (entry.money < total) return fail({ error: 'money', need: total, money: entry.money, short: round2(total - entry.money) })
 
-  entry.money -= total
-  data.__shop.stock[id] -= n
+  const snap = { money: entry.money, stock: left, gear: { ...gear } }
+  entry.money = round2(entry.money - total)
+  data.__shop.stock[id] = left - n
   if (flag) gear[flag] = true
   else if (id === 'umpan') gear.bait += n
   else gear.jimat += n
-  await save()
-  return { ok: true, name: def.name, qty: n, total, money: entry.money, stockLeft: data.__shop.stock[id] }
+  try {
+    await save()
+  } catch {
+    entry.money = snap.money
+    data.__shop.stock[id] = snap.stock
+    Object.assign(gear, snap.gear)
+    return fail({ error: 'save' })
+  }
+  return { ok: true, name: def.name, qty: n, price: def.price, total, money: entry.money, stockLeft: data.__shop.stock[id] }
 }
 
 // Owner !give: memberi item shop ke member tanpa bayar dan tanpa mengurangi stok toko
@@ -414,3 +491,6 @@ export async function gearStatus(key) {
     boost: boostOf(gear, now),
   }
 }
+
+// Saat modul dimuat: migrasi saldo dijalankan sekali di awal (bukan menunggu perintah pertama)
+export const economyReady = load().catch((err) => console.log('[EKONOMI] gagal memuat fishing.json:', err.message))

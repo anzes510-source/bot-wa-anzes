@@ -1,9 +1,11 @@
 // Katalog shop mancing (4 item) dan konstanta bonus. Hanya data, tidak menyimpan apa pun.
-// Uang yang dipakai adalah Uang ikan (money di src/fishing.json). Kepemilikan disimpan di fishing.js.
+// Uang yang dipakai adalah Uang ikan dalam Dollar ($) (money di src/fishing.json). Kepemilikan disimpan di fishing.js.
+import { fmtUsd } from './money.js'
+
 export const SHOP = {
   auto: {
     name: 'Auto Fishing',
-    price: 50000000,
+    price: 15000,
     unit: '',
     permanent: true,
     icon: 'bolt',
@@ -13,7 +15,7 @@ export const SHOP = {
   },
   umpan: {
     name: 'Umpan Gacor',
-    price: 100000,
+    price: 5,
     unit: '/ umpan',
     permanent: false,
     icon: 'bait',
@@ -23,17 +25,17 @@ export const SHOP = {
   },
   premium: {
     name: 'Pancing Premium',
-    price: 10000000,
+    price: 5000,
     unit: '',
     permanent: true,
     icon: 'rod',
     rarity: 'Epic',
-    aliases: ['premium', 'pancingpremium'],
+    aliases: ['premium', 'pancing', 'pancingpremium'],
     desc: 'Bonus peluang ikan rarity tinggi, permanen. Tidak mengubah cooldown mancing.',
   },
   jimat: {
     name: 'Jimat Keberuntungan',
-    price: 1000000,
+    price: 1000,
     unit: '/ jimat',
     permanent: false,
     icon: 'charm',
@@ -68,7 +70,7 @@ export function shopInfoText(id) {
   const d = SHOP[id]
   return [
     `🛒 *${d.name.toUpperCase()}*`,
-    `Harga: Rp${d.price.toLocaleString('id-ID')}${d.unit ? ' ' + d.unit : ''}`,
+    `Harga: ${fmtUsd(d.price)}${d.unit ? ' ' + d.unit : ''}`,
     `Jenis: ${d.permanent ? 'Permanen (sekali beli)' : 'Habis pakai'}`,
     `Fungsi: ${d.desc}`,
     `Beli: !buy ${d.aliases[0]}`,

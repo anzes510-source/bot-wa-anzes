@@ -3,6 +3,7 @@
 // Hasil tetap lewat fish() di fishing.js, jadi inventory, rarity, berat, harga, dan bonus perlengkapan sama dengan !fish manual.
 import { fish, breakAutoRod } from './fishing.js'
 import { isBotPaused } from './botpause.js'
+import { fmtUsd } from './money.js'
 
 export const AUTO_INTERVAL_MS = 12000
 // Peluang pancing patah per lemparan Auto Fishing (0,2%). Hanya Auto Fishing, manual tidak terpengaruh.
@@ -20,15 +21,13 @@ const STYLE = {
 }
 const RARE_PLUS = Object.keys(STYLE)
 
-const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
-
 // Teks notifikasi satu tangkapan. Data nama, rarity, berat, dan harga diambil dari item asli.
 export function catchText(item) {
   const info = [
     `🐟 Mendapatkan: ${item.name}`,
     `⭐ Rarity: ${item.rarity}`,
     `⚖️ Berat: ${item.kg.toFixed(1)} kg`,
-    `💰 Harga jual: ${rupiah(item.price)}`,
+    `💰 Harga jual: ${fmtUsd(item.price)}`,
   ]
   const style = STYLE[item.rarity]
   if (!style) return ['🎣 AUTO FISHING', '', ...info].join('\n')

@@ -5,6 +5,7 @@ import { ITEMS } from './gacha.js'
 import { BOOST, SHOP, SHOP_ORDER, STOCK_START, restockLabel } from './shop.js'
 import { FISH, RARITIES } from './fishing.js'
 import { AURA_DEFS, auraBadgesSvg, auraKinds, auraLine, auraRingSvg } from './aura.js'
+import { fmtRate, fmtUsd } from './money.js'
 
 const W = 1180
 const M = 30 // margin kiri-kanan dan atas
@@ -206,7 +207,7 @@ export async function renderInventoryCard({ name, inv, fish }) {
   const lastNameY = hTop + 98 + (nameLines.length - 1) * 30
   const chipTop = lastNameY + 22
   const headerH = chipTop + 30 + 26 - hTop
-  const chips = [`Total item: ${total}`, `Tiket gacha: ${inv.tickets}`, `Uang ikan: Rp${Math.round(fish.money).toLocaleString('id-ID')}`]
+  const chips = [`Total item: ${total}`, `Tiket gacha: ${inv.tickets}`, `Uang ikan: ${fmtUsd(fish.money)}`]
   let chipX = M + 40
   let chipSvg = ''
   for (const label of chips) {
@@ -308,13 +309,12 @@ ${body}
 
 // Kartu !shop dari katalog SHOP (shop.js). owned: { auto, premium }, stock: { umpan, jimat } (milik member), shop: stok toko per item. Kembalian: { id: kartu }
 export function shopCards({ owned, stock, shop }) {
-  const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
   const status = (on) => (on ? '✔ Sudah dimiliki (permanen)' : 'Belum dimiliki')
   const extra = {
-    auto: [`Harga: ${rp(SHOP.auto.price)}`, status(owned.auto), `Stok toko: ${shop.auto} / ${STOCK_START.auto}`],
-    umpan: [`Harga: ${rp(SHOP.umpan.price)} ${SHOP.umpan.unit}`, `Stok toko: ${shop.umpan} / ${STOCK_START.umpan}`, `Stok kamu: ${stock.umpan}`],
-    premium: [`Harga: ${rp(SHOP.premium.price)}`, status(owned.premium), `Stok toko: ${shop.premium} / ${STOCK_START.premium}`],
-    jimat: [`Harga: ${rp(SHOP.jimat.price)} ${SHOP.jimat.unit}`, `Stok toko: ${shop.jimat} / ${STOCK_START.jimat}`, `Stok kamu: ${stock.jimat}`],
+    auto: [`Harga: ${fmtUsd(SHOP.auto.price)}`, status(owned.auto), `Stok toko: ${shop.auto} / ${STOCK_START.auto}`],
+    umpan: [`Harga: ${fmtUsd(SHOP.umpan.price)} ${SHOP.umpan.unit}`, `Stok toko: ${shop.umpan} / ${STOCK_START.umpan}`, `Stok kamu: ${stock.umpan}`],
+    premium: [`Harga: ${fmtUsd(SHOP.premium.price)}`, status(owned.premium), `Stok toko: ${shop.premium} / ${STOCK_START.premium}`],
+    jimat: [`Harga: ${fmtUsd(SHOP.jimat.price)} ${SHOP.jimat.unit}`, `Stok toko: ${shop.jimat} / ${STOCK_START.jimat}`, `Stok kamu: ${stock.jimat}`],
   }
   const look = {
     auto: { style: RARITY[SHOP.auto.rarity], icon: 'bolt', label: SHOP.auto.rarity.toUpperCase() },
@@ -329,7 +329,6 @@ export function shopCards({ owned, stock, shop }) {
   return out
 }
 
-const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
 const pct = (x) => Math.round(x * 100)
 const mins = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} menit`
 
@@ -339,7 +338,7 @@ export function renderShop({ name, st }) {
   return renderSheet({
     title: 'FISHING SHOP',
     name,
-    chips: [`Uang ikan: ${rupiah(st.money)}`, `Item dijual: ${SHOP_ORDER.length}`, `Restock: ${restockLabel(st.restockAt)}`],
+    chips: [`Uang ikan: ${fmtUsd(st.money)}`, `Item dijual: ${SHOP_ORDER.length}`, `Restock: ${restockLabel(st.restockAt)}`],
     sections: [['ITEM DIJUAL', SHOP_ORDER.map((id) => cards[id])]],
     footer: 'Beli: !buy <nama item> | Info: !shopinfo <nama item>',
   })
@@ -388,7 +387,7 @@ export function renderGear({ name, st, running }) {
   return renderSheet({
     title: 'MY FISHING GEAR',
     name,
-    chips: [`Bonus rate: +${bonus}%`, st.jimatLeft > 0 ? `Jimat: ${mins(st.jimatLeft)}` : 'Jimat: tidak aktif', `Umpan: ${st.bait}`, `Uang ikan: ${rupiah(st.money)}`],
+    chips: [`Bonus rate: +${bonus}%`, st.jimatLeft > 0 ? `Jimat: ${mins(st.jimatLeft)}` : 'Jimat: tidak aktif', `Umpan: ${st.bait}`, `Uang ikan: ${fmtUsd(st.money)}`],
     sections: cards,
     footer: 'Pakai jimat: !use jimat | Beli perlengkapan: !shop',
   })
@@ -405,7 +404,7 @@ export async function renderFishdex({ name }) {
       label: r.name.toUpperCase(),
       count: null,
       desc: `Berat ${f.min} – ${f.max} KG`,
-      extra: `Harga ${rupiah(f.perKg)} per KG`,
+      extra: `Harga ${fmtRate(f.perKg)} per KG`,
     })),
   ])
   return renderSheet({

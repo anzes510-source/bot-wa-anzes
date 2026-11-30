@@ -11,9 +11,10 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, gearStatus, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
+import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, fishValue, gearStatus, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
 import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
+import { fmtRate, fmtUsd, parseQty } from './money.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
@@ -811,7 +812,7 @@ if (!botAdmin || !botAdmin.admin) {
             await send(jid, { text: '🎣 Ikan tidak menyambar kail kali ini. Coba lagi!' })
           } else {
             const f = r.item
-            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: Rp${f.price.toLocaleString('id-ID')}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}` })
+            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: ${fmtUsd(fishValue(f))}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}` })
             if (Math.random() < 0.02) {
               await grantItem([fishKey], 'pelukikan', 1)
               await send(jid, { text: '🫂 Bonus! Kamu juga dapat *Peluk Ikan*. Item ini menjaga ikanmu dari !colongikan (trial 2 hari).' })
@@ -851,10 +852,12 @@ if (!botAdmin || !botAdmin.admin) {
             await send(jid, { text: 'Pakai: !jualikan <nama ikan>, !jualikan <ID tangkapan>, !jualikan semua, atau !jualikan <rarity> (contoh: !jualikan common)' })
           } else {
             const r = await sellFish(fishKey, arg)
-            if (r.error) {
+            if (r.error === 'save') {
+              await send(jid, { text: 'Penjualan gagal disimpan. Ikan dan uang kamu tidak berubah, coba lagi.' })
+            } else if (r.error) {
               await send(jid, { text: 'Ikan itu tidak ada di inventory kamu. Cek dengan !inventory.' })
             } else {
-              await send(jid, { text: `💰 Terjual ${r.count} ekor ${r.name}.\nDapat: Rp${r.total.toLocaleString('id-ID')}\nUang ikan kamu: Rp${r.money.toLocaleString('id-ID')}` })
+              await send(jid, { text: `💰 Terjual ${r.count} ekor ${r.name}.\nDapat: ${fmtUsd(r.total)}\nUang ikan kamu: ${fmtUsd(r.money)}` })
             }
           }
         }
@@ -867,7 +870,6 @@ if (!botAdmin || !botAdmin.admin) {
         const args = text.trim().split(/\s+/).slice(1)
         const arg = args.join(' ')
         const who = msg.pushName || bare(sender || jid)
-        const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID')
 
         if (streakCmd === '!pancing' || streakCmd === '!shop') {
           try {
@@ -885,17 +887,30 @@ if (!botAdmin || !botAdmin.admin) {
           const id = findShopItem(arg)
           await send(jid, { text: id ? shopInfoText(id) : `Pakai: !shopinfo <nama item>\nPilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}` })
         } else if (streakCmd === '!buy') {
+          // Jumlah barang (angka biasa) dipisah dari nama item. Angka terakhir dianggap jumlah kalau ada nama item di depannya.
           let qty = 1
-          if (args.length > 1 && /^\d+$/.test(args.at(-1))) qty = Number(args.pop())
+          let qtyGiven = false
+          if (args.length > 1 && /^[-+]?[\d.,]+$/.test(args.at(-1))) {
+            qtyGiven = true
+            qty = parseQty(args.pop())
+          }
           const id = findShopItem(args.join(' '))
           if (!id) {
             await send(jid, { text: `Item tidak ditemukan. Pilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}\nContoh: !buy umpan 5` })
+          } else if (qty === null) {
+            await send(jid, { text: 'Jumlah tidak valid. Tulis angka bulat positif, contoh: !buy umpan 5' })
+          } else if (SHOP[id].permanent && qtyGiven) {
+            await send(jid, { text: `${SHOP[id].name} adalah item permanen, cukup ketik !buy ${SHOP[id].aliases[0]} (satu kali).` })
           } else {
-            const r = await buyItem(gearKey, id, qty)
-            if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
-            else if (r.error === 'stock') await send(jid, { text: `Stok ${SHOP[id].name} tidak cukup.\nStok tersisa: ${r.left}\nRestock berikutnya: ${restockLabel(r.restockAt)}` })
-            else if (r.error === 'money') await send(jid, { text: `Uang ikan kamu kurang.\nHarga: ${rp(r.need)}\nUang ikan kamu: ${rp(r.money)}\nJual ikan dengan !jualikan.` })
-            else await send(jid, { text: `✅ Berhasil membeli ${r.name}${r.qty > 1 ? ` x${r.qty}` : ''}.\nTotal: ${rp(r.total)}\nSisa uang ikan: ${rp(r.money)}` })
+            const r = await buyItem(gearKey, id, qty, msg.key.id)
+            if (r.error === 'duplicate') {
+              // Pesan yang sama sudah diproses sebelumnya, tidak ada yang dikirim ulang
+            } else if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
+            else if (r.error === 'stock') await send(jid, { text: `Stok ${SHOP[id].name} tidak cukup.\nDiminta: ${qty}\nStok tersisa: ${r.left}\nRestock berikutnya: ${restockLabel(r.restockAt)}` })
+            else if (r.error === 'money') await send(jid, { text: `❌ Saldo tidak cukup.\nHarga total: ${fmtUsd(r.need)}\nSaldo kamu: ${fmtUsd(r.money)}\nKekurangan: ${fmtUsd(r.short)}\nJual ikan dengan !jualikan.` })
+            else if (r.error === 'save') await send(jid, { text: 'Pembelian gagal disimpan. Saldo dan stok tidak berubah, coba lagi.' })
+            else if (r.error) await send(jid, { text: 'Pembelian tidak bisa diproses. Cek jumlah dan nama item.' })
+            else await send(jid, { text: `🛒 PEMBELIAN BERHASIL!\n\nItem: ${r.name}\nJumlah: ${r.qty}\nHarga: ${fmtRate(r.price)}/pcs\nTotal: ${fmtUsd(r.total)}\nSaldo tersisa: ${fmtUsd(r.money)}` })
           }
         } else if (streakCmd === '!use') {
           if (findShopItem(arg) !== 'jimat') {
