@@ -33,7 +33,7 @@ const OWNER = [
   '',
   '• !aktifgrup / !nonaktifgrup — aktifkan grup',
   '• !izin / !cabut / !daftarizin — izin chat pribadi',
-  '• !give @member <item> [jumlah] — kirim item (gacha atau shop: auto, umpan, premium, jimat)',
+  '• !give @member <item> [jumlah] — kirim item (gacha atau shop: auto, umpan, super, premium, legend, jimat)',
   '• !tutupbot / !bukabot — bot diam atau aktif lagi',
   '• !hapussemuapesan — hapus semua pesan di grup bermain bot',
   '',

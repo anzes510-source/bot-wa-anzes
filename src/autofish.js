@@ -59,12 +59,17 @@ export function startAuto(key, notify) {
 async function tick(key, st) {
   let r
   try {
-    r = await fish(key)
+    r = await fish(key, undefined, { limited: true })
   } catch (err) {
     console.log('[AUTOFISH] error:', err.message)
     return
   }
   if (!r || r.cooldown) return
+  if (r.limit) {
+    // Sama seperti stopAuto di bawah: tidak di-await dari dalam tick
+    stopAuto(key, `🎣 Batas mancing harian (${r.max} lemparan) sudah habis. Coba lagi besok, reset jam 00.00 WIB.`).catch(() => {})
+    return
+  }
   if (r.ok && r.item) {
     st.catches += 1
     if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1

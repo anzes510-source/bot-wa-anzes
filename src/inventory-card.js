@@ -315,15 +315,19 @@ export function shopCards({ owned, stock, shop }) {
     umpan: [`Harga: ${fmtUsd(SHOP.umpan.price)} ${SHOP.umpan.unit}`, `Stok toko: ${shop.umpan} / ${STOCK_START.umpan}`, `Stok kamu: ${stock.umpan}`],
     premium: [`Harga: ${fmtUsd(SHOP.premium.price)}`, status(owned.premium), `Stok toko: ${shop.premium} / ${STOCK_START.premium}`],
     jimat: [`Harga: ${fmtUsd(SHOP.jimat.price)} ${SHOP.jimat.unit}`, `Stok toko: ${shop.jimat} / ${STOCK_START.jimat}`, `Stok kamu: ${stock.jimat}`],
+    super: [`Harga: ${fmtUsd(SHOP.super.price)} ${SHOP.super.unit}`, `Stok toko: ${shop.super} / ${STOCK_START.super}`, `Stok kamu: ${stock.super}`],
+    legend: [`Harga: ${fmtUsd(SHOP.legend.price)}`, status(owned.legend), `Stok toko: ${shop.legend} / ${STOCK_START.legend}`],
   }
   const look = {
     auto: { style: RARITY[SHOP.auto.rarity], icon: 'bolt', label: SHOP.auto.rarity.toUpperCase() },
     umpan: { style: RARITY[SHOP.umpan.rarity], icon: 'bait', label: SHOP.umpan.rarity.toUpperCase() },
     premium: { style: RARITY[SHOP.premium.rarity], icon: 'rod', label: SHOP.premium.rarity.toUpperCase() },
     jimat: { style: RARITY[SHOP.jimat.rarity], icon: 'charm', label: SHOP.jimat.rarity.toUpperCase() },
+    super: { style: RARITY[SHOP.super.rarity], icon: 'bait', label: SHOP.super.rarity.toUpperCase() },
+    legend: { style: RARITY[SHOP.legend.rarity], icon: 'rod', label: SHOP.legend.rarity.toUpperCase() },
   }
   const out = {}
-  for (const id of ['auto', 'umpan', 'premium', 'jimat']) {
+  for (const id of SHOP_ORDER) {
     out[id] = prepare({ ...look[id], name: SHOP[id].name, desc: SHOP[id].desc, count: null, extra: extra[id].join('\n') })
   }
   return out
@@ -334,7 +338,7 @@ const mins = (ms) => `${Math.max(1, Math.ceil(ms / 60000))} menit`
 
 // Gambar !shop: 4 item toko dengan harga dan status kepemilikan member. st = hasil gearStatus()
 export function renderShop({ name, st }) {
-  const cards = shopCards({ owned: { auto: st.auto, premium: st.premium }, stock: { umpan: st.bait, jimat: st.jimat }, shop: st.stock })
+  const cards = shopCards({ owned: { auto: st.auto, premium: st.premium, legend: st.legend }, stock: { umpan: st.bait, jimat: st.jimat, super: st.super }, shop: st.stock })
   return renderSheet({
     title: 'FISHING SHOP',
     name,
@@ -360,8 +364,21 @@ export function renderGear({ name, st, running }) {
       extra: 'Status: DIGUNAKAN',
     }))
   }
+  if (st.legend) {
+    rods.push(prepare({
+      style: RARITY.Legendary, icon: 'rod', name: 'Pancing Legendaris', label: 'LEGENDARY', count: null,
+      desc: `Bonus rate +${pct(BOOST.legend)}%. Permanen, tidak mengubah cooldown.`,
+      extra: 'Status: DIGUNAKAN',
+    }))
+  }
   cards.push(['PANCING', rods])
 
+  if (st.super > 0) {
+    cards.push(['UMPAN SUPER', [prepare({
+      style: RARITY.Epic, icon: 'bait', name: 'Umpan Super', label: 'EPIC', count: st.super,
+      desc: `Bonus rate +${pct(BOOST.super)}%. Dipakai dulu sebelum Umpan Gacor, 1 umpan habis tiap memancing.`,
+    })]])
+  }
   if (st.bait > 0) {
     cards.push(['UMPAN', [prepare({
       style: RARITY.Uncommon, icon: 'bait', name: 'Umpan Gacor', label: 'UNCOMMON', count: st.bait,
@@ -373,6 +390,13 @@ export function renderGear({ name, st, running }) {
       style: RARITY.Rare, icon: 'charm', name: 'Jimat Keberuntungan', label: 'RARE', count: st.jimat,
       desc: `Bonus ${pct(BOOST.jimat - 1)}% peluang ikan Rare ke atas. Aktifkan dengan !use jimat.`,
       extra: st.jimatLeft > 0 ? `Aktif, sisa ${mins(st.jimatLeft)}` : 'Tidak aktif',
+    })]])
+  }
+  if (!st.auto && st.autoBroken) {
+    cards.push(['AUTO FISHING', [prepare({
+      style: RARITY.Legendary, icon: 'bolt', name: 'Auto Fishing', label: 'PATAH', count: null,
+      desc: 'Pancing auto kamu patah. Beli lagi di !shop (!buy auto) untuk memancing otomatis.',
+      extra: 'Status: PATAH',
     })]])
   }
   if (st.auto) {

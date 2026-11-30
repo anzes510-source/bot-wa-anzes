@@ -1,6 +1,6 @@
 {
   "120363414336123006@g.us|5497742733399@lid": {
-    "money": 2569,
+    "money": 8463,
     "catches": [
       {
         "id": "MX0R7BX31",
@@ -865,14 +865,6 @@
         "kg": 2.9,
         "price": 2320,
         "at": 1795968158066
-      },
-      {
-        "id": "MX21329K5N",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 165,
-        "price": 9900000,
-        "at": 1795968182071
       },
       {
         "id": "MX213BIW5P",
@@ -2379,14 +2371,6 @@
         "at": 1795973704873
       },
       {
-        "id": "MX24DOY3AN",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 367,
-        "price": 22020000,
-        "at": 1795973716875
-      },
-      {
         "id": "MX24DY7HAQ",
         "name": "Mujair",
         "rarity": "Common",
@@ -2585,14 +2569,6 @@
         "kg": 0.4,
         "price": 360,
         "at": 1796003741372
-      },
-      {
-        "id": "MX2M9H99LB",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 225.5,
-        "price": 13530000,
-        "at": 1796003753372
       },
       {
         "id": "MX2M9QILLE",
@@ -4691,14 +4667,6 @@
         "at": 1796037253920
       },
       {
-        "id": "MX367RPEAF",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 110.1,
-        "price": 6606000,
-        "at": 1796037265922
-      },
-      {
         "id": "MX3680YRAI",
         "name": "Golden Carp",
         "rarity": "Rare",
@@ -4899,14 +4867,6 @@
         "at": 1796037613961
       },
       {
-        "id": "MX36FHIJD1",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 311.2,
-        "price": 18672000,
-        "at": 1796037625963
-      },
-      {
         "id": "MX36G019D6",
         "name": "Bandeng Jumbo",
         "rarity": "Uncommon",
@@ -5009,6 +4969,30 @@
         "kg": 223.3,
         "price": 8932000,
         "at": 1796037817970
+      },
+      {
+        "id": "MX3K636X0",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.6,
+        "price": 0.28800000000000003,
+        "at": 1796060702066
+      },
+      {
+        "id": "MX3K6CES1",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 7.9,
+        "price": 1.975,
+        "at": 1796060714068
+      },
+      {
+        "id": "MX3K6LO82",
+        "name": "Celestial Whale",
+        "rarity": "Mythic",
+        "kg": 292.5,
+        "price": 1462.5,
+        "at": 1796060726071
       }
     ],
     "gear": {
@@ -5018,7 +5002,12 @@
       "jimat": 7,
       "jimatUntil": 1796010850313
     },
-    "name": "anzesprmdhn"
+    "name": "anzesprmdhn",
+    "daily": {
+      "day": "2026-12-01",
+      "casts": 3,
+      "buys": {}
+    }
   },
   "120363042296661419@g.us|5497742733399@lid": {
     "money": 0,
@@ -56862,7 +56851,7 @@
     "name": "MUHAMMAD KEVIN K P"
   },
   "120363414336123006@g.us|74053910032425@lid": {
-    "money": 6885,
+    "money": 18923.5,
     "catches": [
       {
         "id": "MX185F4PF",
@@ -58241,14 +58230,6 @@
         "at": 1795952185402
       },
       {
-        "id": "MX1RKB0J1X",
-        "name": "Leviathan",
-        "rarity": "Mythic",
-        "kg": 252.3,
-        "price": 10092000,
-        "at": 1795952190403
-      },
-      {
         "id": "MX1RKEVG1Z",
         "name": "Swordfish",
         "rarity": "Rare",
@@ -58791,14 +58772,6 @@
         "kg": 2.9,
         "price": 5220,
         "at": 1795955406823
-      },
-      {
-        "id": "MX1THCOGLV",
-        "name": "Leviathan",
-        "rarity": "Mythic",
-        "kg": 461,
-        "price": 18440000,
-        "at": 1795955411824
       },
       {
         "id": "MX1THO97M0",
@@ -60489,14 +60462,6 @@
         "at": 1795972138657
       },
       {
-        "id": "MX23G4G337",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 166.3,
-        "price": 9978000,
-        "at": 1795972150659
-      },
-      {
         "id": "MX23GMYW39",
         "name": "Wader",
         "rarity": "Common",
@@ -61647,14 +61612,6 @@
         "kg": 15.8,
         "price": 71100,
         "at": 1796009073376
-      },
-      {
-        "id": "MX2PFRGJ4Z",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 338.9,
-        "price": 20334000,
-        "at": 1796009085379
       },
       {
         "id": "MX2PG0PY52",
@@ -64937,14 +64894,6 @@
         "at": 1796040873483
       },
       {
-        "id": "MX38DCKS8B",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 167.8,
-        "price": 10068000,
-        "at": 1796040885483
-      },
-      {
         "id": "MX38DLU68C",
         "name": "Tuna",
         "rarity": "Uncommon",
@@ -65263,14 +65212,6 @@
         "kg": 1.5,
         "price": 3750,
         "at": 1796041497580
-      },
-      {
-        "id": "MX38QZE7A8",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 169.9,
-        "price": 10194000,
-        "at": 1796041521582
       },
       {
         "id": "MX38R8NKA9",
@@ -66897,14 +66838,6 @@
         "at": 1796044463316
       },
       {
-        "id": "MX3AIAILFW",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 114.3,
-        "price": 6858000,
-        "at": 1796044475325
-      },
-      {
         "id": "MX3AIJSAFX",
         "name": "Baronang",
         "rarity": "Uncommon",
@@ -67097,14 +67030,6 @@
         "at": 1796044787498
       },
       {
-        "id": "MX3AP8NRGL",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 376.1,
-        "price": 22566000,
-        "at": 1796044799511
-      },
-      {
         "id": "MX3APR6NGM",
         "name": "Patin",
         "rarity": "Common",
@@ -67143,14 +67068,6 @@
         "kg": 2.6,
         "price": 23400,
         "at": 1796044871552
-      },
-      {
-        "id": "MX3AR1IBGR",
-        "name": "Ikan Karbu",
-        "rarity": "Mythic",
-        "kg": 174.1,
-        "price": 10446000,
-        "at": 1796044883554
       },
       {
         "id": "MX3ARARSGS",
@@ -67383,14 +67300,6 @@
         "kg": 0.9,
         "price": 1800,
         "at": 1796045327787
-      },
-      {
-        "id": "MX3B0TJVHL",
-        "name": "Leviathan",
-        "rarity": "Mythic",
-        "kg": 187,
-        "price": 14960000,
-        "at": 1796045339803
       },
       {
         "id": "MX3B12TKHM",
@@ -67866,7 +67775,9 @@
       "auto": 15,
       "umpan": 0,
       "premium": 30,
-      "jimat": 50
+      "jimat": 50,
+      "super": 30,
+      "legend": 10
     }
   },
   "120363414336123006@g.us|6289692126700@s.whatsapp.net": {

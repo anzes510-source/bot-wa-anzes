@@ -10,6 +10,15 @@ import { fmtRate, fmtUsd, OLD_RATE_IDR, round2 } from './money.js'
 // FISHING_DATA_FILE hanya dipakai untuk tes (data salinan). Di bot biasa memakai src/fishing.json.
 const file = process.env.FISHING_DATA_FILE || fileURLToPath(new URL('./fishing.json', import.meta.url))
 const COOLDOWN_MS = 3000
+const DAILY_CAST_LIMIT = 300 // maks lemparan !fish manual per member per hari (WIB). Auto Fishing tidak dihitung di sini
+const DAILY_BUY_LIMIT = { umpan: 20, super: 10, jimat: 5 } // maks pembelian item habis-pakai per member per hari (WIB)
+const todayWib = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+// Hitungan harian per member, otomatis di-reset saat hari WIB berganti
+function dailyOf(entry) {
+  const today = todayWib()
+  if (entry.daily?.day !== today) entry.daily = { day: today, casts: 0, buys: {} }
+  return entry.daily
+}
 const SCALE = 10000 // peluang dalam satuan 1/10000
 
 // Gagal 20% (2000). Sisanya 80% dibagi rarity: Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 2,4%, Mythic 0,72%, Secret 0,08%, Celestial 0,01%.
@@ -129,7 +138,7 @@ function save() {
   return run
 }
 // Perlengkapan per user (Pancing Premium, Auto Fishing, Umpan Gacor, Jimat). Disimpan di entry yang sama dengan uang dan ikan.
-const newGear = () => ({ premium: false, auto: false, bait: 0, jimat: 0, jimatUntil: 0 })
+const newGear = () => ({ premium: false, auto: false, autoBroken: false, legend: false, bait: 0, super: 0, jimat: 0, jimatUntil: 0 })
 const entryOf = (key) => {
   data[key] ??= { money: 0, catches: [] }
   data[key].gear ??= newGear()
@@ -142,7 +151,10 @@ function refreshStock(now = Date.now()) {
   const created = !data.__shop
   data.__shop ??= { restockAt: now + RESTOCK_MS, stock: { ...STOCK_START } }
   const s = data.__shop
-  if (now < s.restockAt) return created
+  // Item baru di shop: isi stok awalnya kalau belum ada di data lama
+  let patched = false
+  for (const k of Object.keys(STOCK_START)) if (s.stock[k] === undefined) { s.stock[k] = STOCK_START[k]; patched = true }
+  if (now < s.restockAt) return created || patched
   const steps = Math.floor((now - s.restockAt) / RESTOCK_MS) + 1
   s.restockAt += steps * RESTOCK_MS
   s.stock = { ...STOCK_START }
@@ -156,7 +168,9 @@ const newId = () => (Date.now().toString(36) + (seq++).toString(36)).toUpperCase
 // Bonus dari perlengkapan aktif: pengali untuk rarity Uncommon ke atas, plus Jimat untuk Rare ke atas
 export function boostOf(gear, now = Date.now()) {
   let mult = 1
-  if (gear.bait > 0) mult += BOOST.umpan
+  if (gear.super > 0) mult += BOOST.super
+  else if (gear.bait > 0) mult += BOOST.umpan
+  if (gear.legend) mult += BOOST.legend
   if (gear.premium) mult += BOOST.premium
   return { mult: Math.min(mult, BOOST.maxMult), jimat: gear.jimatUntil > now }
 }
@@ -187,21 +201,26 @@ function pickRarity(boost) {
 
 // Satu kali mancing = paling banyak satu tangkapan. Cooldown diset sebelum acak, jadi spam tidak bisa dobel reward.
 // Umpan Gacor dipakai 1 tiap lemparan (berhasil atau gagal). Kalau umpan habis, rate kembali normal.
-export async function fish(key, name) {
+export async function fish(key, name, { limited = false } = {}) {
   const now = Date.now()
   if (now - (cooldowns.get(key) || 0) < COOLDOWN_MS) return { cooldown: true }
   cooldowns.set(key, now)
 
   await load()
   const entry = entryOf(key)
+  const daily = dailyOf(entry)
+  if (limited && daily.casts >= DAILY_CAST_LIMIT) return { limit: true, max: DAILY_CAST_LIMIT }
+  daily.casts += 1
   const boost = boostOf(entry.gear, now)
-  const baitUsed = entry.gear.bait > 0
+  const superUsed = entry.gear.super > 0
+  if (superUsed) entry.gear.super -= 1
+  const baitUsed = !superUsed && entry.gear.bait > 0
   if (baitUsed) entry.gear.bait -= 1
 
   const rarity = pickRarity(boost)
   if (!rarity) {
-    if (baitUsed) await save()
-    return { ok: false, baitUsed, bait: entry.gear.bait }
+    await save()
+    return { ok: false, baitUsed, bait: entry.gear.bait, superUsed, super: entry.gear.super }
   }
   const pool = FISH.filter((f) => f.rarity === rarity.name)
   const f = pool[Math.floor(Math.random() * pool.length)]
@@ -211,7 +230,7 @@ export async function fish(key, name) {
   entry.catches.push(item)
   if (name) entry.name = name
   await save()
-  return { ok: true, item, emoji: rarity.emoji, boost, baitUsed, bait: entry.gear.bait }
+  return { ok: true, item, emoji: rarity.emoji, boost, baitUsed, bait: entry.gear.bait, superUsed, super: entry.gear.super }
 }
 
 // Pancing Auto Fishing patah: kepemilikan Auto Fishing dicabut, user harus beli lagi di shop. Ikan yang sudah ada tidak dihapus.
@@ -220,6 +239,7 @@ export async function breakAutoRod(key) {
   const entry = entryOf(key)
   if (!entry.gear.auto) return false
   entry.gear.auto = false
+  entry.gear.autoBroken = true // tetap tercatat sampai member beli Auto Fishing lagi
   await save()
   return true
 }
@@ -423,6 +443,11 @@ export async function buyItem(key, id, qty = 1, txId = null) {
   const entry = entryOf(key)
   const gear = entry.gear
   if (flag && gear[flag]) return fail({ error: 'owned' })
+  if (id === 'legend' && !gear.premium) return fail({ error: 'need', need: 'Pancing Premium' })
+  if (DAILY_BUY_LIMIT[id]) {
+    const used = dailyOf(entry).buys[id] || 0
+    if (used + n > DAILY_BUY_LIMIT[id]) return fail({ error: 'dailylimit', max: DAILY_BUY_LIMIT[id], used })
+  }
   const left = data.__shop.stock[id]
   if (left < n) return fail({ error: 'stock', left, need: n, restockAt: data.__shop.restockAt })
   const total = round2(def.price * n)
@@ -431,8 +456,12 @@ export async function buyItem(key, id, qty = 1, txId = null) {
   const snap = { money: entry.money, stock: left, gear: { ...gear } }
   entry.money = round2(entry.money - total)
   data.__shop.stock[id] = left - n
-  if (flag) gear[flag] = true
+  const d = dailyOf(entry)
+  const prevBuys = d.buys[id] || 0
+  d.buys[id] = prevBuys + n
+  if (flag) { gear[flag] = true; if (flag === 'auto') gear.autoBroken = false }
   else if (id === 'umpan') gear.bait += n
+  else if (id === 'super') gear.super = (gear.super || 0) + n
   else gear.jimat += n
   try {
     await save()
@@ -440,6 +469,7 @@ export async function buyItem(key, id, qty = 1, txId = null) {
     entry.money = snap.money
     data.__shop.stock[id] = snap.stock
     Object.assign(gear, snap.gear)
+    d.buys[id] = prevBuys
     return fail({ error: 'save' })
   }
   return { ok: true, name: def.name, qty: n, price: def.price, total, money: entry.money, stockLeft: data.__shop.stock[id] }
@@ -449,12 +479,13 @@ export async function buyItem(key, id, qty = 1, txId = null) {
 export async function giveShopItem(key, id, qty = 1) {
   const def = SHOP[id]
   if (!def) return { error: 'none' }
-  const flag = id === 'auto' || id === 'premium' ? id : null // item permanen
+  const flag = def.permanent ? id : null // item permanen
   const n = flag ? 1 : Math.max(1, Math.min(99, Math.floor(qty) || 1))
   await load()
   const gear = entryOf(key).gear
-  if (flag) gear[flag] = true
+  if (flag) { gear[flag] = true; if (flag === 'auto') gear.autoBroken = false }
   else if (id === 'umpan') gear.bait += n
+  else if (id === 'super') gear.super = (gear.super || 0) + n
   else gear.jimat += n
   await save()
   return { ok: true, name: def.name, qty: n, permanent: !!flag }
@@ -484,8 +515,11 @@ export async function gearStatus(key) {
     restockAt: data.__shop.restockAt,
     money: entryOf(key).money,
     auto: gear.auto,
+    autoBroken: !!gear.autoBroken,
     premium: gear.premium,
+    legend: gear.legend,
     bait: gear.bait,
+    super: gear.super || 0,
     jimat: gear.jimat,
     jimatLeft: Math.max(0, gear.jimatUntil - now),
     boost: boostOf(gear, now),

@@ -753,7 +753,7 @@ if (!botAdmin || !botAdmin.admin) {
         if (SHOP[itemId]) {
           const keys = [target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`).filter(Boolean)
           for (const k of [...new Set(keys)]) await giveShopItem(k, itemId, amount)
-          await send(jid, { text: `🎁 ${SHOP[itemId].name} x${itemId === 'auto' || itemId === 'premium' ? 1 : amount} diberikan ke member${itemId === 'auto' || itemId === 'premium' ? ' (permanen)' : ''}.` })
+          await send(jid, { text: `🎁 ${SHOP[itemId].name} x${SHOP[itemId].permanent ? 1 : amount} diberikan ke member${SHOP[itemId].permanent ? ' (permanen)' : ''}.` })
           continue
         }
         await grantItem([target, member?.id, member?.phoneNumber].map((id) => id && `${jid}|${id}`), itemId, amount)
@@ -805,14 +805,16 @@ if (!botAdmin || !botAdmin.admin) {
         await setPlayerName(fishKey, msg.pushName)
 
         if (streakCmd === '!fish') {
-          const r = await fish(fishKey, msg.pushName)
-          if (r.cooldown) {
+          const r = await fish(fishKey, msg.pushName, { limited: true })
+          if (r.limit) {
+            await send(jid, { text: `🎣 Batas mancing harian kamu (${r.max} lemparan) sudah habis. Coba lagi besok, reset jam 00.00 WIB.` })
+          } else if (r.cooldown) {
             await send(jid, { text: '🎣 Sabar, tunggu 3 detik sebelum mancing lagi!' })
           } else if (!r.ok) {
             await send(jid, { text: '🎣 Ikan tidak menyambar kail kali ini. Coba lagi!' })
           } else {
             const f = r.item
-            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: ${fmtUsd(fishValue(f))}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}` })
+            await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: ${fmtUsd(fishValue(f))}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}${r.superUsed ? `\n✨ Umpan Super tersisa: ${r.super}` : ''}` })
             if (Math.random() < 0.02) {
               await grantItem([fishKey], 'pelukikan', 1)
               await send(jid, { text: '🫂 Bonus! Kamu juga dapat *Peluk Ikan*. Item ini menjaga ikanmu dari !colongikan (trial 2 hari).' })
@@ -907,6 +909,8 @@ if (!botAdmin || !botAdmin.admin) {
               // Pesan yang sama sudah diproses sebelumnya, tidak ada yang dikirim ulang
             } else if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
             else if (r.error === 'stock') await send(jid, { text: `Stok ${SHOP[id].name} tidak cukup.\nDiminta: ${qty}\nStok tersisa: ${r.left}\nRestock berikutnya: ${restockLabel(r.restockAt)}` })
+            else if (r.error === 'need') await send(jid, { text: `Kamu harus punya ${r.need} dulu sebelum membeli ${SHOP[id].name}.` })
+            else if (r.error === 'dailylimit') await send(jid, { text: `Batas pembelian ${SHOP[id].name} hari ini ${r.max} pcs. Sudah dibeli ${r.used}. Reset jam 00.00 WIB.` })
             else if (r.error === 'money') await send(jid, { text: `❌ Saldo tidak cukup.\nHarga total: ${fmtUsd(r.need)}\nSaldo kamu: ${fmtUsd(r.money)}\nKekurangan: ${fmtUsd(r.short)}\nJual ikan dengan !jualikan.` })
             else if (r.error === 'save') await send(jid, { text: 'Pembelian gagal disimpan. Saldo dan stok tidak berubah, coba lagi.' })
             else if (r.error) await send(jid, { text: 'Pembelian tidak bisa diproses. Cek jumlah dan nama item.' })
@@ -923,7 +927,8 @@ if (!botAdmin || !botAdmin.admin) {
           }
         } else if (streakCmd === '!fishauto') {
           const st = await gearStatus(gearKey)
-          if (!st.auto) await send(jid, { text: 'Kamu belum punya Auto Fishing. Beli dulu di !shop (!buy auto).' })
+          if (!st.auto && st.autoBroken) await send(jid, { text: '💥 Pancing Auto Fishing kamu patah, jadi tidak bisa dipakai.\nBeli lagi di !shop (!buy auto) dulu.' })
+          else if (!st.auto) await send(jid, { text: 'Kamu belum punya Auto Fishing. Beli dulu di !shop (!buy auto).' })
           else if (isAutoRunning(gearKey)) await send(jid, { text: 'Auto Fishing kamu sudah berjalan. Hentikan dengan !fishstop.' })
           else {
             const origin = currentMsg // pesan !fishauto asli, semua notifikasi sesi ini dibalas ke sini

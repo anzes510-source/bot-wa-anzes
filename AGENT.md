@@ -2,27 +2,28 @@
 - Entry: index.js (MAIN_FILE), Node.js 20, ESM. Reconnect otomatis saat "Connection closed". Online = log "Connected as ...".
 - Semua file di root, jangan dipindah ke subfolder. Session WhatsApp di auth/, jangan dihapus kecuali pairing ulang.
 - Notif bot: index.js kirim "Bot nyala"/"Bot mati" ke grup di src/allowed-groups.json. NOTIF_ON = false.
-- Handler utama: src/message-handler.js. Setelah edit cek import baris 1-23.
-- send(jid, content, replyTo): replyTo = pesan yang di-quote.
+- Handler utama: src/message-handler.js. Setelah edit cek import baris 1-23. send(jid, content, replyTo): replyTo = pesan yang di-quote.
 - FITUR PER GRUP: src/groupfeatures.js, group-features.json. Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY. Menu: src/menu.js.
 - TUTUP BOT: src/botpause.js, bot-paused.json. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
 - src/games.js dan src/streak.js JANGAN diubah tanpa tanya. Gacha: src/gacha.js, gacha.json.
 - !give (owner): item gacha lewat grantItem; item shop lewat giveShopItem di src/fishing.js.
-- EKONOMI DOLLAR ($): saldo ikan di fishing.json (money). Kurs Rp10.000 = $1. Format di src/money.js (fmtUsd, fmtRate, parseQty). Migrasi otomatis sekali saat startup, penanda __meta.economy = usd-v1.
-- Backup sebelum migrasi USD: backup-sebelum-usd-2/. Folder backup-sebelum-usd/ adalah snapshot lama.
-- MANCING: src/fishing.js, data fishing.json. Gear per user {premium, auto, bait, jimat, jimatUntil}. JANGAN tulis/hapus fishing.json saat bot jalan atau tes. Tes selalu pakai salinan (FISHING_DATA_FILE). Salinan data terbaik: src/fishing copy.json.
-- Cooldown manual 3 detik. fish() dipakai manual dan auto. breakAutoRod(key) cabut gear.auto.
-- SHOP: src/shop.js. Auto Fishing $15.000 permanen, Umpan Gacor $5, Pancing Premium $5.000 permanen, Jimat $1.000 (30 menit). Restock 24 jam, stok di fishing.json key __shop.
-- Alasan harga: rata-rata nilai per lemparan ~$33,8 (PER_KG tidak diubah). Jimat lama $100 terlalu murah. Auto $25K lama lebih mahal dari nilai ikan selama rod hidup rata-rata 500 lemparan.
-- AUTO FISHING: src/autofish.js. Interval 12 detik, AUTO_BREAK_CHANCE 0.002. Timer di memori, berhenti saat restart atau !tutupbot.
-- RARITY: Celestial di atas Secret, peluang 1/10000 (diambil dari Common). 38 jenis ikan. Ikan lama di catches menyimpan harga lama.
-- AURA: src/aura.js. Secret Aura dan Celestial Aura, dihitung live dari inventory. Tampil di renderInventoryCard dan fishLeaderboardRows.
+- EKONOMI DOLLAR ($): saldo ikan di fishing.json (money). Kurs Rp10.000 = $1. Format di src/money.js (fmtUsd, fmtRate, parseQty). Migrasi sekali saat startup, penanda __meta.economy = usd-v1.
+- MANCING: src/fishing.js, data fishing.json. JANGAN tulis/hapus fishing.json saat bot jalan atau tes. Tes selalu pakai salinan lewat env FISHING_DATA_FILE.
+- Gear per user: {premium, legend, auto, autoBroken, bait, super, jimat, jimatUntil}. Data lama tanpa field baru tetap aman.
+- Cooldown manual 3 detik. fish(key, name, {limited}) dipakai manual dan auto.
+- SHOP: src/shop.js. Urutan: auto $15.000 permanen, umpan (Umpan Gacor) $5, super (Umpan Super) $25, premium (Pancing Premium) $5.000 permanen, legend (Pancing Legendaris) $30.000 permanen wajib premium dulu, jimat $1.000 (30 menit). Restock 24 jam, stok di fishing.json key __shop. refreshStock() mengisi item baru otomatis.
+- BOOST: umpan +0,2, super +0,3 (menggantikan umpan), premium +0,1, legend +0,15, jimat x1,1 untuk Rare ke atas, batas BOOST.maxMult 1,5.
+- PANCING PATAH (auto): breakAutoRod set gear.auto = false dan gear.autoBroken = true. Flag hilang saat beli atau give Auto Fishing lagi. !pancing menampilkan kartu PATAH, !fishauto membalas pancing patah.
+- AUTO FISHING: src/autofish.js. Interval 12 detik, AUTO_BREAK_CHANCE 0.002. Timer di memori, berhenti saat restart atau !tutupbot. Kena batas harian 300 lemparan (dibagi dengan !fish manual). Saat batas habis sesi berhenti dan rekap dikirim.
+- BATAS HARIAN (WIB): !fish dan auto maks 300 lemparan per member per hari (DAILY_CAST_LIMIT). Pembelian per member per hari (DAILY_BUY_LIMIT): umpan 20, super 10, jimat 5. Data hitungan di entry.daily {day, casts, buys}.
+- RARITY: Celestial di atas Secret, peluang 1/10000. 38 jenis ikan. Ikan lama di catches menyimpan harga lama.
+- AURA: src/aura.js. Secret Aura dan Celestial Aura, dihitung live dari inventory.
 - GAMBAR: src/inventory-card.js (renderInventoryCard, renderSheet, renderShop, renderGear, renderFishdex, renderLeaderboard). Dependency sharp. Font DejaVu saja, emoji tampil kotak.
-- LEADERBOARD: !fishleaderboard satu gambar. Data dari fishLeaderboardRows() di src/fishing.js. Top 3 penanda emas, perak, perunggu.
-- TIKTOK: src/tiktok.js. !ttv pada foto (slideshow) kirim maks 20 gambar. Belum dites dengan post foto asli.
+- LEADERBOARD: !fishleaderboard satu gambar, data dari fishLeaderboardRows() di src/fishing.js.
+- TIKTOK: src/tiktok.js. !ttv pada foto (slideshow) kirim maks 20 gambar.
 - Media src/media.js. Social src/social.js (bin/yt-dlp). Forex src/forex.js. Skor src/scores.js. Klasemen src/standings.js. Berita src/news.js. Blackjack src/blackjack.js. Blokir audio: !banaudio, banned-audio.json.
-- AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan dihapus kecuali !fishauto dari member. Bot harus admin grup. !hapussemuapesan (owner) memanggil clearGroup().
+- AUTOCLEAN: src/autoclean.js dipasang dari index.js. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 500 pesan dihapus kecuali !fishauto dari member. Bot harus admin grup. !hapussemuapesan (owner) memanggil clearGroup(). Retry maks 3 kali, jeda 800 ms.
 - Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
+- Backup sebelum perubahan: backup-sebelum-limit/, backup-sebelum-item-baru/, backup-sebelum-patah/. Backup copy boleh dihapus: src/*copy*.js, package copy.json, index copy*.js.
 - Known: !ping membalas "kontol". Handler legacy 'kick' tanpa ! masih ada. "Connection closed" kadang muncul setelah "Connected as" saat restart. Leaderboard menampilkan ID LID mentah untuk member tak dikenal. Migrasi saldo membulatkan per user, selisih total sekitar $4.
-- Backup copy boleh dihapus: src/*copy*.js, package copy.json, index copy*.js.
-- Belum dites di WhatsApp: !give item shop, !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, notif tangkapan, pancing patah, kategori grup, autoclean 500 pesan, !hapussemuapesan, notif "Bot mati", aura, foto TikTok.
+- Belum dites di WhatsApp: batas harian, Umpan Super, Pancing Legendaris, !give item shop, !shop, !pancing, !buy, !use jimat, !fishauto, !fishstop, pancing patah, notif tangkapan, kategori grup, autoclean 500 pesan, !hapussemuapesan, notif "Bot mati", aura, foto TikTok.
