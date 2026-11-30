@@ -55,23 +55,35 @@ async function track(sock, logger, key) {
   if (pending.length >= LIMIT && !busy) cleanup(sock, logger)
 }
 
+// Hapus daftar pesan satu per satu. Yang gagal dicoba ulang (maks 3 kali), supaya tidak ada pesan yang terlewat
+async function deleteAll(sock, list) {
+  let ok = 0
+  const retry = []
+  for (const key of list) {
+    const { tries = 0, ...dk } = key
+    try {
+      await sock.sendMessage(CLEAN_GROUP, { delete: dk })
+      ok++
+    } catch {
+      if (tries < 3) retry.push({ ...dk, tries: tries + 1 })
+    }
+    await new Promise((r) => setTimeout(r, DELAY_MS))
+  }
+  return { ok, fail: list.length - ok, retry }
+}
+
 async function cleanup(sock, logger) {
   busy = true
   const list = pending
   pending = []
   await save()
-  let ok = 0
-  let fail = 0
-  for (const key of list) {
-    try {
-      await sock.sendMessage(CLEAN_GROUP, { delete: key })
-      ok++
-    } catch {
-      fail++
-    }
-    await new Promise((r) => setTimeout(r, DELAY_MS))
+  const { ok, fail, retry } = await deleteAll(sock, list)
+  if (retry.length) {
+    await load()
+    pending.push(...retry)
+    await save()
   }
-  console.log(`[AUTOCLEAN] ${LIMIT} pesan tercapai, hapus ${ok} pesan, gagal ${fail}`)
+  console.log(`[AUTOCLEAN] ${LIMIT} pesan tercapai, hapus ${ok} pesan, gagal ${fail}, dicoba ulang ${retry.length}`)
   busy = false
 }
 
@@ -83,19 +95,13 @@ export async function clearGroup(sock) {
   const list = pending
   pending = []
   await save()
-  let ok = 0
-  let fail = 0
-  for (const key of list) {
-    try {
-      await sock.sendMessage(CLEAN_GROUP, { delete: key })
-      ok++
-    } catch {
-      fail++
-    }
-    await new Promise((r) => setTimeout(r, DELAY_MS))
+  const { ok, fail, retry } = await deleteAll(sock, list)
+  if (retry.length) {
+    pending.push(...retry)
+    await save()
   }
   busy = false
-  console.log(`[AUTOCLEAN] hapus semua: ${ok} pesan, gagal ${fail}`)
+  console.log(`[AUTOCLEAN] hapus semua: ${ok} pesan, gagal ${fail}, dicoba ulang ${retry.length}`)
   return { ok, fail }
 }
 
