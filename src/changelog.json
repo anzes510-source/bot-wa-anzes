@@ -1,0 +1,10 @@
+[
+  {
+    "title": "Fishing Level sudah ditambahkan",
+    "items": [
+      "Level dihitung dari total ikan yang kamu tangkap.",
+      "Cek progres ke level berikutnya dengan !level.",
+      "Level juga tampil di !inventory."
+    ]
+  }
+]

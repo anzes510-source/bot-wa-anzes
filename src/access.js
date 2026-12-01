@@ -49,6 +49,11 @@ export function isGroupActive(jid) {
   return groups.has(String(jid))
 }
 
+// Daftar semua grup yang sudah diaktifkan (untuk broadcast !update)
+export function listActiveGroups() {
+  return [...groups]
+}
+
 export async function activateGroup(jid) {
   await loadAccess()
   groups.add(String(jid))

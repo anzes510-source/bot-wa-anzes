@@ -11,10 +11,11 @@ import { fetchScores } from './scores.js'
 import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
-import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, fishValue, gearStatus, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
-import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard } from './inventory-card.js'
+import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, fishValue, gearStatus, levelInfoFor, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
+import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard, renderLevel } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
 import { fmtRate, fmtUsd, parseQty } from './money.js'
+import { ANNOUNCE_RARITY, catchImage } from './catch-card.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
 import { fetchStandings, STANDING_LEAGUES } from './standings.js'
 import { menuFor } from './menu.js'
@@ -22,7 +23,8 @@ import { blackjackReply } from './blackjack.js'
 import { isBotPaused, loadBotPause, setBotPaused } from './botpause.js'
 import { CATEGORIES, categoryOf, featuresText, isCategoryOn, loadGroupFeatures, setAllCategories, setCategory } from './groupfeatures.js'
 import { CLEAN_GROUP, clearGroup } from './autoclean.js'
-import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listGranted, loadAccess, revokeUser } from './access.js'
+import { latestUpdateText } from './update-notes.js'
+import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listActiveGroups, listGranted, loadAccess, revokeUser } from './access.js'
 
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
   const sentIds = new Set()
@@ -164,6 +166,24 @@ async function saveMutedMembers() {
         }
         const result = await clearGroup(sock)
         if (result.busy) await send(jid, { text: 'Penghapusan sedang berjalan, coba lagi sebentar.' })
+        continue
+      }
+      // !update: owner kirim info update bot (isi di update-notes.js) ke semua grup aktif
+      if (text.trim().toLowerCase() === '!update') {
+        if (!isOwner(msg.key)) continue
+        const body = latestUpdateText()
+        const targets = listActiveGroups()
+        let sent = 0
+        for (const gid of targets) {
+          try {
+            await send(gid, { text: body })
+            sent++
+          } catch (err) {
+            logger?.warn?.({ err }, `[UPDATE] gagal kirim ke ${gid}`)
+          }
+          await new Promise((r) => setTimeout(r, 1000))
+        }
+        await send(jid, { text: `Update terkirim ke ${sent} dari ${targets.length} grup.` })
         continue
       }
       if (botCmd === '!tutupbot' || botCmd === '!bukabot') {
@@ -807,7 +827,7 @@ if (!botAdmin || !botAdmin.admin) {
         if (streakCmd === '!fish') {
           const r = await fish(fishKey, msg.pushName, { limited: true })
           if (r.limit) {
-            await send(jid, { text: `🎣 Batas mancing harian kamu (${r.max} lemparan) sudah habis. Coba lagi besok, reset jam 00.00 WIB.` })
+            await send(jid, { text: `🎣 Batas mancing harian kamu (${r.max} lemparan) sudah habis. Batas reset tiap 4 jam, coba lagi nanti.` })
           } else if (r.cooldown) {
             await send(jid, { text: '🎣 Sabar, tunggu 3 detik sebelum mancing lagi!' })
           } else if (!r.ok) {
@@ -815,6 +835,10 @@ if (!botAdmin || !botAdmin.admin) {
           } else {
             const f = r.item
             await send(jid, { text: `🎣 *FISHING RESULT*\n\nSelamat! Kamu mendapatkan:\n\n${r.emoji} ${f.name.toUpperCase()}\nRarity: ${f.rarity.toUpperCase()}\nBerat: ${f.kg} KG\nHarga: ${fmtUsd(fishValue(f))}\nID: ${f.id}\n\nIkan berhasil ditambahkan ke inventory!${r.baitUsed ? `\n🪱 Umpan Gacor tersisa: ${r.bait}` : ''}${r.superUsed ? `\n✨ Umpan Super tersisa: ${r.super}` : ''}` })
+            if (ANNOUNCE_RARITY.includes(f.rarity)) {
+              const ca = await catchImage({ name: msg.pushName || bare(sender || jid), item: f }).catch((err) => { console.log('[CATCH] render gagal:', err.message); return null })
+              if (ca) await send(jid, ca)
+            }
             if (Math.random() < 0.02) {
               await grantItem([fishKey], 'pelukikan', 1)
               await send(jid, { text: '🫂 Bonus! Kamu juga dapat *Peluk Ikan*. Item ini menjaga ikanmu dari !colongikan (trial 2 hari).' })
@@ -932,7 +956,10 @@ if (!botAdmin || !botAdmin.admin) {
           else if (isAutoRunning(gearKey)) await send(jid, { text: 'Auto Fishing kamu sudah berjalan. Hentikan dengan !fishstop.' })
           else {
             const origin = currentMsg // pesan !fishauto asli, semua notifikasi sesi ini dibalas ke sini
-            startAuto(gearKey, (t) => send(jid, { text: t }, origin))
+            startAuto(gearKey, (t) => send(jid, { text: t }, origin), async (item) => {
+              const ca = await catchImage({ name: msg.pushName || bare(sender || jid), item })
+              if (ca) await send(jid, ca, origin)
+            })
             await send(jid, { text: '🎣 Auto Fishing dimulai. Memancing otomatis tiap 12 detik. Hentikan dengan !fishstop.' })
           }
         } else if (streakCmd === '!fishstop') {
@@ -949,6 +976,18 @@ if (!botAdmin || !botAdmin.admin) {
           await send(jid, { text: 'Kamu belum punya tiket gacha. Dapat 1 tiket tiap streak 7 hari (!absen).' })
         } else {
           await send(jid, { text: `🎰 *GACHA!*\nKamu dapat: ${item.name} (${item.rarity})\n${item.desc}\n\nSisa tiket: ${item.tickets}` })
+        }
+        continue
+      }
+
+      if (streakCmd === '!level') {
+        try {
+          const info = await levelInfoFor(`${jid}|${sender || jid}`)
+          const png = await renderLevel({ name: msg.pushName || bare(sender || jid), info })
+          await send(jid, { image: png })
+        } catch (err) {
+          console.log('[LEVEL] render gagal:', err.message)
+          await send(jid, { text: 'Maaf, gambar level gagal dibuat. Coba lagi sebentar lagi.' })
         }
         continue
       }
@@ -1086,6 +1125,8 @@ if (!botAdmin || !botAdmin.admin) {
       const isGifDocument = visualDocument?.mimetype?.toLowerCase() === 'image/gif'
       const isVisual = Boolean(video || ((wantsEmbeddedSound || wantsSeparateAudio) && (visualDocument || visualGifImage)))
       if (!isVisual) continue
+      // Video tanpa caption command (!stiker, !sound, !ASticker) diabaikan, tidak jadi stiker otomatis
+      if (video && !callout.startsWith('!stiker') && !wantsEmbeddedSound && !wantsSeparateAudio) continue
 
       try {
         if (video && (video.seconds || 0) > 20) {

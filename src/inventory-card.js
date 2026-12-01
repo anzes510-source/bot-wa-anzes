@@ -3,7 +3,7 @@
 import sharp from 'sharp'
 import { ITEMS } from './gacha.js'
 import { BOOST, SHOP, SHOP_ORDER, STOCK_START, restockLabel } from './shop.js'
-import { FISH, RARITIES } from './fishing.js'
+import { FISH, RARITIES, LEVEL_BONUS, LEVEL_MAX } from './fishing.js'
 import { AURA_DEFS, auraBadgesSvg, auraKinds, auraLine, auraRingSvg } from './aura.js'
 import { fmtRate, fmtUsd } from './money.js'
 
@@ -207,7 +207,7 @@ export async function renderInventoryCard({ name, inv, fish }) {
   const lastNameY = hTop + 98 + (nameLines.length - 1) * 30
   const chipTop = lastNameY + 22
   const headerH = chipTop + 30 + 26 - hTop
-  const chips = [`Total item: ${total}`, `Tiket gacha: ${inv.tickets}`, `Uang ikan: ${fmtUsd(fish.money)}`]
+  const chips = [`Total item: ${total}`, `Tiket gacha: ${inv.tickets}`, `Uang ikan: ${fmtUsd(fish.money)}`, `Level ${fish.level ?? 1}`]
   let chipX = M + 40
   let chipSvg = ''
   for (const label of chips) {
@@ -414,6 +414,38 @@ export function renderGear({ name, st, running }) {
     chips: [`Bonus rate: +${bonus}%`, st.jimatLeft > 0 ? `Jimat: ${mins(st.jimatLeft)}` : 'Jimat: tidak aktif', `Umpan: ${st.bait}`, `Uang ikan: ${fmtUsd(st.money)}`],
     sections: cards,
     footer: 'Pakai jimat: !use jimat | Beli perlengkapan: !shop',
+  })
+}
+
+// Gambar !level: level dan progres menuju level berikutnya. info dari levelInfoFor() di fishing.js
+// Item level per 10 level: Lv 1-10 Kail, 11-20 Joran, 21-30 Reel, 31-40 Jaring, 41-50 Tongkat Emas
+// Persen dengan satu desimal, supaya bonus kecil (0,4%) tidak terbulat jadi 0
+const pct1 = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',')
+const LEVEL_TIERS = [['Kail', 'Common', 'rod'], ['Joran', 'Uncommon', 'rod'], ['Reel', 'Rare', 'bolt'], ['Jaring', 'Epic', 'fish'], ['Tongkat Emas', 'Legendary', 'charm']]
+
+export async function renderLevel({ name, info }) {
+  const bonus = pct1(info.level * LEVEL_BONUS)
+  const card = prepare({
+    style: RARITY.Epic, icon: 'fish', name: `Level ${info.level}`, label: 'LEVEL', count: null,
+    desc: `Total ikan ditangkap: ${info.total}`,
+    extra: info.max ? 'Level maksimal' : `Menuju level ${info.level + 1}: ${info.next - info.total} ikan lagi`,
+  })
+  const items = LEVEL_TIERS.map(([nm, rar, icon], t) => {
+    const from = t * 10 + 1
+    const to = from + 9
+    const got = Math.max(0, Math.min(info.level, to) - from + 1)
+    return prepare({
+      style: RARITY[rar], icon, name: `${nm} Lv ${from}-${to}`, label: rar.toUpperCase(), count: got,
+      desc: `Bonus rate +${pct1(got * LEVEL_BONUS)}% dari tingkat ini (+${pct1(LEVEL_BONUS)}% per item).`,
+      extra: got >= 10 ? 'Semua item sudah diklaim' : `Diklaim ${got}/10, berikutnya Lv ${from + got}`,
+    })
+  })
+  return renderSheet({
+    title: 'FISHING LEVEL',
+    name,
+    chips: [`Level: ${info.level}/${LEVEL_MAX}`, `Total ikan: ${info.total}`, `Bonus rate: +${bonus}%`],
+    sections: [['LEVEL KAMU', [card]], ['ITEM LEVEL', items]],
+    footer: 'Naik level dengan menangkap lebih banyak ikan.',
   })
 }
 

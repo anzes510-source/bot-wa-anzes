@@ -36,6 +36,7 @@ const OWNER = [
   '• !give @member <item> [jumlah] — kirim item (gacha atau shop: auto, umpan, super, premium, legend, jimat)',
   '• !tutupbot / !bukabot — bot diam atau aktif lagi',
   '• !hapussemuapesan — hapus semua pesan di grup bermain bot',
+  '• !update — kirim info update bot ke semua grup aktif',
   '',
   '*Fitur per grup (di grup)*',
   '• !groupfitur — lihat status fitur grup',
@@ -97,6 +98,7 @@ const RPG = [
   '• !fishdex — katalog ikan',
   '• !fishinfo <nama ikan> — detail ikan',
   '• !fishleaderboard — ranking pemancing',
+  '• !level — level dan progres mancing',
 ].join('\n')
 
 const CRAFTING = [

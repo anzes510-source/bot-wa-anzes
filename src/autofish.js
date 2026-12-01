@@ -3,6 +3,7 @@
 // Hasil tetap lewat fish() di fishing.js, jadi inventory, rarity, berat, harga, dan bonus perlengkapan sama dengan !fish manual.
 import { fish, breakAutoRod } from './fishing.js'
 import { isBotPaused } from './botpause.js'
+import { ANNOUNCE_RARITY } from './catch-card.js'
 import { fmtUsd } from './money.js'
 
 export const AUTO_INTERVAL_MS = 12000
@@ -39,9 +40,9 @@ export function catchText(item) {
 export const isAutoRunning = (key) => running.has(key)
 
 // notify(text) dipanggil untuk tiap tangkapan dan saat berhenti (rekap). Mengembalikan false kalau sudah berjalan.
-export function startAuto(key, notify) {
+export function startAuto(key, notify, announce) {
   if (running.has(key)) return false
-  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify }
+  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify, announce }
   st.timer = setInterval(() => {
     if (st.busy || st.stopped) return
     if (isBotPaused()) {
@@ -74,6 +75,7 @@ async function tick(key, st) {
     st.catches += 1
     if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1
     if (st.notify) await st.notify(catchText(r.item)).catch((err) => console.log('[AUTOFISH] kirim notifikasi gagal:', err.message))
+    if (st.announce && ANNOUNCE_RARITY.includes(r.item.rarity)) await st.announce(r.item).catch((err) => console.log('[AUTOFISH] pengumuman gagal:', err.message))
   }
   // Pancing bisa patah di setiap lemparan (berhasil atau gagal)
   if (Math.random() < AUTO_BREAK_CHANCE) {

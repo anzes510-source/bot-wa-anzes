@@ -3,7 +3,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 // Hapus pesan otomatis di satu grup: setiap LIMIT pesan, semua pesan yang tercatat dihapus,
 // kecuali perintah !fishauto dari member. Pesan bot (termasuk gambar) ikut dihapus.
 export const CLEAN_GROUP = '120363414336123006@g.us'
-const LIMIT = 500
+const LIMIT = 100
 const DELAY_MS = 800
 const KEEP = /^!fishauto\b/i
 const file = new URL('./autoclean.json', import.meta.url)

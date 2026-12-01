@@ -10,12 +10,15 @@ import { fmtRate, fmtUsd, OLD_RATE_IDR, round2 } from './money.js'
 // FISHING_DATA_FILE hanya dipakai untuk tes (data salinan). Di bot biasa memakai src/fishing.json.
 const file = process.env.FISHING_DATA_FILE || fileURLToPath(new URL('./fishing.json', import.meta.url))
 const COOLDOWN_MS = 3000
-const DAILY_CAST_LIMIT = 300 // maks lemparan !fish manual per member per hari (WIB). Auto Fishing tidak dihitung di sini
+const DAILY_CAST_LIMIT = 300 // maks lemparan !fish manual per member per periode reset (4 jam, WIB). Auto Fishing tidak dihitung di sini
+const RESET_HOURS = 4 // batas harian di-reset tiap 4 jam
 const DAILY_BUY_LIMIT = { umpan: 20, super: 10, jimat: 5 } // maks pembelian item habis-pakai per member per hari (WIB)
 const todayWib = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
-// Hitungan harian per member, otomatis di-reset saat hari WIB berganti
+// Nomor periode reset (blok 4 jam, WIB = UTC+7 tanpa DST)
+const periodWib = () => Math.floor((Date.now() + 7 * 3600000) / (RESET_HOURS * 3600000))
+// Hitungan batas per member, otomatis di-reset tiap 4 jam (WIB)
 function dailyOf(entry) {
-  const today = todayWib()
+  const today = `p${periodWib()}`
   if (entry.daily?.day !== today) entry.daily = { day: today, casts: 0, buys: {} }
   return entry.daily
 }
@@ -166,13 +169,16 @@ let seq = 0
 const newId = () => (Date.now().toString(36) + (seq++).toString(36)).toUpperCase()
 
 // Bonus dari perlengkapan aktif: pengali untuk rarity Uncommon ke atas, plus Jimat untuk Rare ke atas
-export function boostOf(gear, now = Date.now()) {
+// Item level dipakai otomatis: level L = L item, tiap item menambah rate. Di luar batas maxMult, jadi tidak tertutup cap.
+export const LEVEL_MAX = 50
+export const LEVEL_BONUS = 0.004
+export function boostOf(gear, now = Date.now(), level = 1) {
   let mult = 1
   if (gear.super > 0) mult += BOOST.super
   else if (gear.bait > 0) mult += BOOST.umpan
   if (gear.legend) mult += BOOST.legend
   if (gear.premium) mult += BOOST.premium
-  return { mult: Math.min(mult, BOOST.maxMult), jimat: gear.jimatUntil > now }
+  return { mult: Math.min(mult, BOOST.maxMult) + level * LEVEL_BONUS, jimat: gear.jimatUntil > now }
 }
 
 // Tabel peluang rarity (satuan 1/10000). Gagal tetap 20%. Common menyerap selisihnya, jadi total tetap sama.
@@ -211,7 +217,7 @@ export async function fish(key, name, { limited = false } = {}) {
   const daily = dailyOf(entry)
   if (limited && daily.casts >= DAILY_CAST_LIMIT) return { limit: true, max: DAILY_CAST_LIMIT }
   daily.casts += 1
-  const boost = boostOf(entry.gear, now)
+  const boost = boostOf(entry.gear, now, levelInfo(caughtOf(entry)).level)
   const superUsed = entry.gear.super > 0
   if (superUsed) entry.gear.super -= 1
   const baitUsed = !superUsed && entry.gear.bait > 0
@@ -227,6 +233,7 @@ export async function fish(key, name, { limited = false } = {}) {
   const kg = Math.round((f.min + Math.random() * (f.max - f.min)) * 10) / 10
   const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: kg * f.perKg, at: now }
 
+  entry.caught = (entry.caught ?? entry.catches.length) + 1
   entry.catches.push(item)
   if (name) entry.name = name
   await save()
@@ -244,6 +251,31 @@ export async function breakAutoRod(key) {
   return true
 }
 
+// Level memancing: total ikan yang pernah ditangkap (entry.caught, tidak berkurang saat ikan dijual). Level L butuh 5*L*(L-1) ikan.
+const caughtOf = (e) => e.caught ?? (e.catches || []).length
+export function levelInfo(total) {
+  let level = 1
+  while (level < LEVEL_MAX && 5 * (level + 1) * level <= total) level++
+  const cur = 5 * level * (level - 1)
+  if (level >= LEVEL_MAX) return { level, total, cur, next: cur, progress: 1, max: true }
+  const next = 5 * (level + 1) * level
+  return { level, total, cur, next, progress: (total - cur) / (next - cur), max: false }
+}
+
+export async function levelText(key) {
+  await load()
+  const info = levelInfo(caughtOf(data[key] || { catches: [] }))
+  const filled = Math.round(info.progress * 10)
+  const bar = '█'.repeat(filled) + '░'.repeat(10 - filled)
+  return ['🎖 *FISHING LEVEL*', `Level: ${info.level}`, `Total ikan ditangkap: ${info.total}`, '', `${bar} ${Math.floor(info.progress * 100)}%`, `Menuju level ${info.level + 1}: ${info.next - info.total} ikan lagi`].join('\n')
+}
+
+// Data level untuk kartu gambar !level (tidak mengubah data mancing)
+export async function levelInfoFor(key) {
+  await load()
+  return levelInfo(caughtOf(data[key] || { catches: [] }))
+}
+
 // Data koleksi untuk kartu gambar !inventory: uang dan jenis ikan (dikelompokkan per nama, rarity tertinggi dulu)
 export async function fishCollection(key) {
   await load()
@@ -256,7 +288,7 @@ export async function fishCollection(key) {
     g.ids.push(c.id)
   }
   const list = Object.values(groups).sort((a, b) => RARITY_INDEX[b.rarity] - RARITY_INDEX[a.rarity] || a.name.localeCompare(b.name))
-  return { money: data[key]?.money || 0, groups: list }
+  return { money: data[key]?.money || 0, groups: list, level: levelInfo(caughtOf(data[key] || { catches: [] })).level }
 }
 
 // Ringkasan koleksi untuk ditambahkan ke !inventory
@@ -522,7 +554,7 @@ export async function gearStatus(key) {
     super: gear.super || 0,
     jimat: gear.jimat,
     jimatLeft: Math.max(0, gear.jimatUntil - now),
-    boost: boostOf(gear, now),
+    boost: boostOf(gear, now, levelInfo(caughtOf(entryOf(key))).level),
   }
 }
 
