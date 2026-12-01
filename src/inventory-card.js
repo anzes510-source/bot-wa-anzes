@@ -348,6 +348,18 @@ export function renderShop({ name, st }) {
   })
 }
 
+// Gambar !shopinfo <item>: satu kartu detail item dengan harga, status, dan stok. st = hasil gearStatus()
+export function renderShopInfo({ name, id, st }) {
+  const cards = shopCards({ owned: { auto: st.auto, premium: st.premium, legend: st.legend }, stock: { umpan: st.bait, jimat: st.jimat, super: st.super }, shop: st.stock })
+  return renderSheet({
+    title: 'ITEM SHOP',
+    name,
+    chips: [`Uang ikan: ${fmtUsd(st.money)}`, `Harga: ${fmtUsd(SHOP[id].price)}`, `Restock: ${restockLabel(st.restockAt)}`],
+    sections: [['DETAIL ITEM', [cards[id]]]],
+    footer: `Beli: !buy ${SHOP[id].aliases[0]} | Daftar: !shop`,
+  })
+}
+
 // Gambar !pancing: perlengkapan, umpan, jimat, dan auto fishing milik member. running = auto sedang berjalan
 export function renderGear({ name, st, running }) {
   const cards = []

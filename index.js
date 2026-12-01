@@ -2,6 +2,7 @@ import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestWaWebVersion,
+  Browsers,
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import { readFileSync } from 'fs'
@@ -12,6 +13,7 @@ import { installMessageHandler } from './src/message-handler.js'
 import { installAutoClean } from './src/autoclean.js'
 import { installSpawn } from './src/spawn.js'
 import { installRawDebug } from './src/raw-debug.js'
+import { startGameApi } from './src/game-api.js'
 
 const logger = pino({ level: 'silent' })
 const originalInfo = console.info.bind(console)
@@ -21,6 +23,7 @@ console.info = (...args) => {
 }
 
 installRawDebug()
+startGameApi({ logger: null })
 
 // Notifikasi ke semua grup aktif (allowed-groups.json) saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
 const NOTIF_GROUPS = JSON.parse(readFileSync(new URL('./src/allowed-groups.json', import.meta.url), 'utf8'))
@@ -62,6 +65,7 @@ async function start() {
   const sock = makeWASocket({
     version,
     auth: state,
+    browser: Browsers.ubuntu('Chrome'),
     logger,
     getMessage: async (key) => msgStore.get(key.id),
   })
@@ -79,6 +83,20 @@ async function start() {
   installAutoClean(sock, { logger })
   installSpawn(sock, { logger })
   sock.ev.on('creds.update', saveCreds)
+
+  // Login tanpa QR: kode pairing 8 digit dicetak di console (WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon)
+  if (!state.creds.registered) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(MY_NUMBER)
+        console.log(`[PAIRING] Kode pairing: ${code}`)
+        console.log('[PAIRING] WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon, masukkan kode ini.')
+      } catch (e) {
+        console.log('[PAIRING] Gagal minta kode:', e?.message)
+      }
+    }, 3000)
+  }
+
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr) {

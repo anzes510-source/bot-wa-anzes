@@ -12,8 +12,9 @@ import { absen, streak } from './streak.js'
 import { fetchForex } from './forex.js'
 import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from './gacha.js'
 import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, fishValue, gearStatus, levelInfoFor, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
-import { renderInventoryCard, renderGear, renderShop, renderFishdex, renderLeaderboard, renderLevel } from './inventory-card.js'
+import { renderInventoryCard, renderGear, renderShop, renderShopInfo, renderFishdex, renderLeaderboard, renderLevel } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
+import { issueLoginCode, GAME_URL } from './game-api.js'
 import { fmtRate, fmtUsd, parseQty } from './money.js'
 import { ANNOUNCE_RARITY, catchImage } from './catch-card.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
@@ -819,7 +820,7 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
+      if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan', '!gamelogin'].includes(streakCmd)) {
         const fishKey = `${jid}|${sender || jid}`
         const arg = text.trim().slice(streakCmd.length).trim()
         await setPlayerName(fishKey, msg.pushName)
@@ -848,6 +849,10 @@ if (!botAdmin || !botAdmin.admin) {
               await send(jid, { text: '🩲 Bonus! Kamu juga dapat *Sempak Akbar Maling*. Pakai !colongikan @member untuk mencuri ikan orang.' })
             }
           }
+        } else if (streakCmd === '!gamelogin') {
+          const code = issueLoginCode(fishKey)
+          await send(jid, { text: '🎮 Kode login game sudah dikirim ke chat pribadi kamu.' })
+          await send(sender || jid, { text: `🎮 *GAME MANCING*\n\nKode login: *${code}*\nBerlaku 5 menit, sekali pakai.\nBuka: ${GAME_URL}\n\nKode ini untuk progres mancing di grup tempat kamu ketik !gamelogin.` })
         } else if (streakCmd === '!fishdex') {
           try {
             const png = await renderFishdex({ name: msg.pushName || bare(sender || jid) })
@@ -913,7 +918,18 @@ if (!botAdmin || !botAdmin.admin) {
           }
         } else if (streakCmd === '!shopinfo') {
           const id = findShopItem(arg)
-          await send(jid, { text: id ? shopInfoText(id) : `Pakai: !shopinfo <nama item>\nPilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}` })
+          if (!id) {
+            await send(jid, { text: `Pakai: !shopinfo <nama item>\nPilihan: ${SHOP_ORDER.map((i) => SHOP[i].aliases[0]).join(', ')}` })
+          } else {
+            try {
+              const st = await gearStatus(gearKey)
+              await send(jid, { image: await renderShopInfo({ name: who, id, st }) })
+            } catch (err) {
+              // Kalau render gagal, bot tetap kirim info dalam teks
+              console.log('[SHOPINFO] render gagal:', err.message)
+              await send(jid, { text: shopInfoText(id) })
+            }
+          }
         } else if (streakCmd === '!buy') {
           // Jumlah barang (angka biasa) dipisah dari nama item. Angka terakhir dianggap jumlah kalau ada nama item di depannya.
           let qty = 1

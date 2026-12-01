@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mancing Pixel</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: monospace; background: #15202b; color: #e8f1f8; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: 1px; }
+  header { padding: 12px 16px; background: #1d2d3d; border-bottom: 2px solid #0b1219; }
+  main { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; max-width: 980px; margin: 0 auto; }
+  .panel { background: #1d2d3d; border: 2px solid #0b1219; padding: 12px; }
+  #scene { width: 100%; max-width: 560px; image-rendering: pixelated; border: 2px solid #0b1219; display: block; }
+  .side { flex: 1; min-width: 260px; }
+  button { font-family: monospace; font-size: 14px; background: #3a7bd5; color: #fff; border: 0; padding: 8px 12px; cursor: pointer; box-shadow: 0 3px 0 #1d4d8a; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button:disabled { background: #4a5a6a; box-shadow: none; cursor: default; }
+  input { font-family: monospace; font-size: 14px; background: #0b1219; color: #e8f1f8; border: 1px solid #3a4a5a; padding: 7px; width: 110px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #2c3e50; }
+  .muted { color: #8aa0b5; font-size: 12px; }
+  #msg { min-height: 48px; margin-top: 10px; font-size: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header><h1>MANCING PIXEL</h1></header>
+<main>
+  <section id="login" class="panel side">
+    <p>Masukkan kode login dari bot.</p>
+    <p class="muted">Ketik !gamelogin di grup tempat kamu mancing. Kode dikirim ke chat pribadi.</p>
+    <p><input id="code" maxlength="6" inputmode="numeric" placeholder="000000"> <button id="loginBtn">Masuk</button></p>
+    <p id="loginMsg" class="muted"></p>
+  </section>
+
+  <section id="game" class="hidden" style="flex:1 1 100%; display:none; flex-wrap:wrap; gap:16px">
+    <div style="flex:1 1 520px; max-width:560px">
+      <canvas id="scene" width="160" height="100"></canvas>
+      <div style="margin-top:10px; display:flex; gap:8px; align-items:center">
+        <button id="castBtn">LEMPAR</button>
+        <span id="cool" class="muted"></span>
+      </div>
+      <div id="msg"></div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="row"><span>Uang ikan</span><b id="money">-</b></div>
+        <div class="row"><span>Level</span><b id="level">-</b></div>
+        <div class="row"><span>Umpan / Super</span><span id="bait">-</span></div>
+        <div class="row"><span>Event Suki Suki</span><span id="event">-</span></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <b>Inventory ikan</b>
+        <div id="inv" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id)
+let busy = false
+let cooldownUntil = 0
+
+const api = async (path, body, post) => {
+  const isPost = post || body !== undefined
+  const r = await fetch(path, {
+    method: isPost ? 'POST' : 'GET',
+    headers: isPost ? { 'Content-Type': 'application/json' } : {},
+    body: isPost ? JSON.stringify(body || {}) : undefined,
+    credentials: 'same-origin',
+  })
+  const data = await r.json().catch(() => ({}))
+  return { status: r.status, data }
+}
+const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })
+
+function showMsg(text, color) {
+  $('msg').innerHTML = ''
+  const d = document.createElement('div')
+  d.style.color = color || '#e8f1f8'
+  d.textContent = text
+  $('msg').appendChild(d)
+}
+
+async function loadState() {
+  const { status, data } = await api('/api/state')
+  if (status === 401) { $('login').classList.remove('hidden'); $('game').style.display = 'none'; return false }
+  $('login').classList.add('hidden')
+  $('game').style.display = 'flex'
+  $('money').textContent = usd(data.money)
+  $('level').textContent = 'Lv ' + data.level
+  $('bait').textContent = `${data.gear.bait} / ${data.gear.super}`
+  $('event').textContent = data.event.active ? 'AKTIF' : 'belum'
+  const inv = $('inv')
+  inv.innerHTML = ''
+  if (!data.groups.length) inv.innerHTML = '<div class="muted">Belum ada ikan. Lempar dulu!</div>'
+  for (const g of data.groups) {
+    const row = document.createElement('div')
+    row.className = 'row'
+    row.innerHTML = `<span>${g.name} <span class="muted">x${g.count}</span></span>`
+    const qty = document.createElement('input')
+    qty.type = 'number'; qty.min = 1; qty.max = g.count; qty.value = 1
+    qty.style.width = '60px'
+    const sell = document.createElement('button')
+    sell.textContent = 'Jual'
+    sell.onclick = async () => {
+      sell.disabled = true
+      const r = await api('/api/sell', { name: g.name, qty: Number(qty.value) })
+      if (r.status === 200) showMsg(`Terjual ${r.data.count} ekor ${r.data.name}. Dapat ${usd(r.data.total)}.`, '#8fe39b')
+      else showMsg('Gagal jual. Jumlah ikan kamu kurang atau coba lagi.', '#ff8a8a')
+      await loadState()
+    }
+    row.append(qty, sell)
+    inv.appendChild(row)
+  }
+  return true
+}
+
+$('loginBtn').onclick = async () => {
+  const r = await api('/api/login', { code: $('code').value.trim() })
+  if (r.status === 200) { $('loginMsg').textContent = ''; await loadState() }
+  else $('loginMsg').textContent = r.status === 429 ? 'Terlalu banyak percobaan. Tunggu 10 menit.' : 'Kode salah atau sudah kadaluarsa.'
+}
+
+$('castBtn').onclick = async () => {
+  if (busy || Date.now() < cooldownUntil) return
+  busy = true
+  $('castBtn').disabled = true
+  drawCast()
+  const r = await api('/api/cast', undefined, true)
+  busy = false
+  cooldownUntil = Date.now() + 3000
+  if (r.status === 429 && r.data.error === 'limit') showMsg(`Batas harian ${r.data.max} lemparan sudah habis. Reset tiap 4 jam.`, '#ffd166')
+  else if (r.status === 429) showMsg('Sabar, tunggu 3 detik.', '#ffd166')
+  else if (r.status !== 200) showMsg('Gagal melempar. Coba lagi.', '#ff8a8a')
+  else if (!r.data.ok) showMsg('Ikan tidak menyambar kali ini.', '#8aa0b5')
+  else {
+    const it = r.data.item
+    showMsg(`${it.emoji || ''} ${it.name} (${it.rarity}) ${it.kg} kg, nilai ${usd(it.price)}`, '#8fe39b')
+  }
+  $('castBtn').disabled = false
+  await loadState()
+}
+
+// Animasi pixel sederhana: air bergelombang dan pelampung
+const cv = $('scene'), ctx = cv.getContext('2d')
+let bobT = 0
+function drawCast() { bobT = 0 }
+function frame() {
+  ctx.fillStyle = '#7ec8e3'; ctx.fillRect(0, 0, 160, 46)
+  ctx.fillStyle = '#3c8dbc'; ctx.fillRect(0, 46, 160, 54)
+  for (let x = 0; x < 160; x += 8) {
+    const y = 46 + Math.round(Math.sin((x + bobT * 2) / 8) * 2)
+    ctx.fillStyle = '#5aa9d6'; ctx.fillRect(x, y, 6, 1)
+  }
+  ctx.fillStyle = '#6b4a2b'; ctx.fillRect(20, 30, 26, 6); ctx.fillRect(22, 36, 4, 10)
+  ctx.fillStyle = '#f2c79b'; ctx.fillRect(24, 22, 6, 8)
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(23, 20, 8, 3)
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(46, 24, 1, 22)
+  const by = 46 + Math.round(Math.sin(bobT / 6) * 1.5)
+  ctx.fillStyle = '#e74c3c'; ctx.fillRect(44, by, 4, 3)
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(44, by + 3, 4, 1)
+  bobT += 1
+  requestAnimationFrame(frame)
+}
+frame()
+loadState()
+</script>
+</body>
+</html>

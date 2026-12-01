@@ -7,6 +7,8 @@ import { ANNOUNCE_RARITY } from './catch-card.js'
 import { fmtUsd } from './money.js'
 
 export const AUTO_INTERVAL_MS = 12000
+// Interval Auto Fishing khusus game web (WA tetap 12 detik)
+export const GAME_AUTO_INTERVAL_MS = 3000
 // Peluang pancing patah per lemparan Auto Fishing (0,2%). Hanya Auto Fishing, manual tidak terpengaruh.
 export const AUTO_BREAK_CHANCE = 0.002
 const running = new Map() // key -> { timer, busy, pending, stopped, catches, rare, startedAt, notify }
@@ -40,9 +42,10 @@ export function catchText(item) {
 export const isAutoRunning = (key) => running.has(key)
 
 // notify(text) dipanggil untuk tiap tangkapan dan saat berhenti (rekap). Mengembalikan false kalau sudah berjalan.
-export function startAuto(key, notify, announce) {
+// intervalMs opsional: default 12 detik (WA). Game web memakai GAME_AUTO_INTERVAL_MS (3 detik).
+export function startAuto(key, notify, announce, onItem, intervalMs = AUTO_INTERVAL_MS) {
   if (running.has(key)) return false
-  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify, announce }
+  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify, announce, onItem }
   st.timer = setInterval(() => {
     if (st.busy || st.stopped) return
     if (isBotPaused()) {
@@ -51,7 +54,7 @@ export function startAuto(key, notify, announce) {
     }
     st.busy = true
     st.pending = tick(key, st).finally(() => { st.busy = false })
-  }, AUTO_INTERVAL_MS)
+  }, intervalMs)
   running.set(key, st)
   return true
 }
@@ -73,6 +76,7 @@ async function tick(key, st) {
   }
   if (r.ok && r.item) {
     st.catches += 1
+    if (st.onItem) st.onItem(r.item)
     if (RARE_PLUS.includes(r.item.rarity)) st.rare += 1
     if (st.notify) await st.notify(catchText(r.item)).catch((err) => console.log('[AUTOFISH] kirim notifikasi gagal:', err.message))
     if (st.announce && ANNOUNCE_RARITY.includes(r.item.rarity)) await st.announce(r.item).catch((err) => console.log('[AUTOFISH] pengumuman gagal:', err.message))
