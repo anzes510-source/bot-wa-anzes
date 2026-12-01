@@ -15,7 +15,7 @@ const RESET_HOURS = 4 // batas harian di-reset tiap 4 jam
 const DAILY_BUY_LIMIT = { umpan: 20, super: 10, jimat: 5 } // maks pembelian item habis-pakai per member per hari (WIB)
 const todayWib = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
 // Nomor periode reset (blok 4 jam, WIB = UTC+7 tanpa DST)
-const periodWib = () => Math.floor((Date.now() + 7 * 3600000) / (RESET_HOURS * 3600000))
+const periodWib = (now = Date.now()) => Math.floor((now + 7 * 3600000) / (RESET_HOURS * 3600000))
 // Hitungan batas per member, otomatis di-reset tiap 4 jam (WIB)
 function dailyOf(entry) {
   const today = `p${periodWib()}`
@@ -78,6 +78,7 @@ const FISH_LIST = [
   ['Hiu Hantu Cokro', 'Secret', 50, 300, 2000000],
   ['Ikan Candra RGB', 'Celestial', 20, 150, 5000000],
   ['Uget Boyolali', 'Celestial', 20, 150, 5000000],
+  ['Suki Suki', 'Celestial', 50, 300, 5000000],
 ]
 // Harga jual per KG (Dollar). Semua ikan dalam satu rarity harganya sama.
 export const PER_KG = { Common: 0.02, Uncommon: 0.08, Rare: 0.25, Epic: 0.75, Legendary: 2, Mythic: 5, Secret: 15, Celestial: 35 }
@@ -223,12 +224,21 @@ export async function fish(key, name, { limited = false } = {}) {
   const baitUsed = !superUsed && entry.gear.bait > 0
   if (baitUsed) entry.gear.bait -= 1
 
-  const rarity = pickRarity(boost)
+  let rarity = pickRarity(boost)
   if (!rarity) {
     await save()
     return { ok: false, baitUsed, bait: entry.gear.bait, superUsed, super: entry.gear.super }
   }
-  const pool = FISH.filter((f) => f.rarity === rarity.name)
+  // Suki Suki: selama spawn aktif, tiap tangkapan berhasil punya peluang eventChance dapat Suki Suki
+  const sp = spawnInfo(now)
+  const claimed = sp.active && data.__event?.period !== sp.period && Math.random() < eventChance(boost.mult)
+  if (claimed) {
+    rarity = rarityOf('Celestial')
+    data.__event = { period: sp.period, by: key, at: now }
+  }
+  const pool = claimed
+    ? FISH.filter((f) => f.name === EVENT_FISH)
+    : FISH.filter((f) => f.rarity === rarity.name && f.name !== EVENT_FISH)
   const f = pool[Math.floor(Math.random() * pool.length)]
   const kg = Math.round((f.min + Math.random() * (f.max - f.min)) * 10) / 10
   const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: kg * f.perKg, at: now }
@@ -249,6 +259,20 @@ export async function breakAutoRod(key) {
   entry.gear.autoBroken = true // tetap tercatat sampai member beli Auto Fishing lagi
   await save()
   return true
+}
+
+// Ikan event Suki Suki (Celestial): muncul di awal tiap periode SPAWN_HOURS (WIB) selama SPAWN_MS. Tidak ikut pool acak.
+export const EVENT_FISH = 'Suki Suki'
+export const SPAWN_MS = 30 * 60000
+export const SPAWN_HOURS = 3
+// Peluang Suki Suki per tangkapan berhasil saat spawn: dasar 0,1%, naik 0,2 per 1 mult di atas 1 (mult 1,45 ≈ 9,1%).
+// Maksimal 1 Suki Suki per periode spawn di seluruh grup (data.__event).
+export const EVENT_BASE = 0.001
+export const eventChance = (mult) => Math.min(0.5, EVENT_BASE + Math.max(0, mult - 1) * 0.2)
+export function spawnInfo(now = Date.now()) {
+  const period = Math.floor((now + 7 * 3600000) / (SPAWN_HOURS * 3600000))
+  const start = period * SPAWN_HOURS * 3600000 - 7 * 3600000
+  return { period, start, endsAt: start + SPAWN_MS, active: now - start < SPAWN_MS }
 }
 
 // Level memancing: total ikan yang pernah ditangkap (entry.caught, tidak berkurang saat ikan dijual). Level L butuh 5*L*(L-1) ikan.
@@ -322,12 +346,19 @@ export async function fishInventoryText(key) {
   ].join('\n')
 }
 
-// Jual ikan: pakai ID tangkapan (satu ikan) atau nama ikan (semua ikan jenis itu)
+// Jual ikan: pakai ID tangkapan (satu ikan), nama ikan (semua ikan jenis itu) atau nama ikan + jumlah (contoh: Great White Shark 3, ikan tertua dulu)
 export async function sellFish(key, arg) {
   await load()
   const entry = entryOf(key)
-  const q = arg.trim().toLowerCase()
+  let q = arg.trim().toLowerCase()
   if (!q) return { error: 'empty' }
+  let want = 0
+  const m = q.match(/^(.+?)\s+(\d+)$/)
+  if (m) {
+    q = m[1].trim()
+    want = Number(m[2])
+    if (want < 1) return { error: 'none' }
+  }
   // Semua ikan, atau semua ikan satu rarity (contoh: semua, common, epic)
   const rarity = RARITIES.find((r) => r.name.toLowerCase() === q)
   let sold
@@ -344,6 +375,10 @@ export async function sellFish(key, arg) {
     label = sold.length ? sold[0].name : ''
   }
   if (!sold.length) return { error: 'none' }
+  if (want) {
+    if (sold.length < want) return { error: 'short', have: sold.length, name: label }
+    sold = sold.slice(0, want)
+  }
 
   // Total dihitung dari berat x harga per KG (angka asli), dibulatkan hanya di hasil akhir
   const ids = new Set(sold.map((c) => c.id))

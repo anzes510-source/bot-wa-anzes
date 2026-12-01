@@ -875,11 +875,13 @@ if (!botAdmin || !botAdmin.admin) {
           }
         } else {
           if (!arg) {
-            await send(jid, { text: 'Pakai: !jualikan <nama ikan>, !jualikan <ID tangkapan>, !jualikan semua, atau !jualikan <rarity> (contoh: !jualikan common)' })
+            await send(jid, { text: 'Pakai: !jualikan <nama ikan> [jumlah], !jualikan <ID tangkapan>, !jualikan semua, atau !jualikan <rarity> (contoh: !jualikan Great White Shark 3)' })
           } else {
             const r = await sellFish(fishKey, arg)
             if (r.error === 'save') {
               await send(jid, { text: 'Penjualan gagal disimpan. Ikan dan uang kamu tidak berubah, coba lagi.' })
+            } else if (r.error === 'short') {
+              await send(jid, { text: `Ikan ${r.name} kamu cuma ${r.have} ekor. Cek dengan !inventory.` })
             } else if (r.error) {
               await send(jid, { text: 'Ikan itu tidak ada di inventory kamu. Cek dengan !inventory.' })
             } else {
@@ -934,7 +936,7 @@ if (!botAdmin || !botAdmin.admin) {
             } else if (r.error === 'owned') await send(jid, { text: `${SHOP[id].name} sudah kamu miliki (permanen).` })
             else if (r.error === 'stock') await send(jid, { text: `Stok ${SHOP[id].name} tidak cukup.\nDiminta: ${qty}\nStok tersisa: ${r.left}\nRestock berikutnya: ${restockLabel(r.restockAt)}` })
             else if (r.error === 'need') await send(jid, { text: `Kamu harus punya ${r.need} dulu sebelum membeli ${SHOP[id].name}.` })
-            else if (r.error === 'dailylimit') await send(jid, { text: `Batas pembelian ${SHOP[id].name} hari ini ${r.max} pcs. Sudah dibeli ${r.used}. Reset jam 00.00 WIB.` })
+            else if (r.error === 'dailylimit') await send(jid, { text: `Batas pembelian ${SHOP[id].name} ${r.max} pcs per periode. Sudah dibeli ${r.used}. Batas reset tiap 4 jam (WIB).` })
             else if (r.error === 'money') await send(jid, { text: `❌ Saldo tidak cukup.\nHarga total: ${fmtUsd(r.need)}\nSaldo kamu: ${fmtUsd(r.money)}\nKekurangan: ${fmtUsd(r.short)}\nJual ikan dengan !jualikan.` })
             else if (r.error === 'save') await send(jid, { text: 'Pembelian gagal disimpan. Saldo dan stok tidak berubah, coba lagi.' })
             else if (r.error) await send(jid, { text: 'Pembelian tidak bisa diproses. Cek jumlah dan nama item.' })

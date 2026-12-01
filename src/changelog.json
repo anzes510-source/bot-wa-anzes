@@ -1,5 +1,25 @@
 [
   {
+    "title": "Suki Suki muncul tiap 3 jam",
+    "items": [
+      "Ikan Celestial Suki Suki muncul tiap 3 jam (WIB) selama 30 menit.",
+      "Bot kasih info ke grup saat Suki Suki muncul.",
+      "Tangkapan berhasil selama Suki Suki muncul bisa dapat Suki Suki. Ikan paling langka, peluangnya sangat kecil, naik kalau bonus rate kamu tinggi.",
+      "Cuma 1 Suki Suki per periode untuk seluruh grup.",
+      "Ketik !fish saat Suki Suki muncul."
+    ]
+  },
+  {
+    "title": "Item Level dan bonus rate",
+    "items": [
+      "Level mancing sampai 50, dari total ikan yang kamu tangkap.",
+      "Tiap level dapat 1 item otomatis: Kail, Joran, Reel, Jaring, Tongkat Emas.",
+      "Tiap item menambah bonus rate +0,4%, jadi di level 50 total +20%.",
+      "Cek di !level, item dan bonus kamu tampil di sana.",
+      "Batas beli dan batas mancing reset tiap 4 jam (WIB), bukan jam 00.00."
+    ]
+  },
+  {
     "title": "Fishing Level sudah ditambahkan",
     "items": [
       "Level dihitung dari total ikan yang kamu tangkap.",

@@ -68,7 +68,7 @@ async function tick(key, st) {
   if (!r || r.cooldown) return
   if (r.limit) {
     // Sama seperti stopAuto di bawah: tidak di-await dari dalam tick
-    stopAuto(key, `🎣 Batas mancing harian (${r.max} lemparan) sudah habis. Coba lagi besok, reset jam 00.00 WIB.`).catch(() => {})
+    stopAuto(key, `🎣 Batas mancing harian (${r.max} lemparan) sudah habis. Batas reset tiap 4 jam (WIB), coba lagi nanti.`).catch(() => {})
     return
   }
   if (r.ok && r.item) {

@@ -1,33 +1,35 @@
 # Bot WA (WhatsSound)
 - Entry: index.js (MAIN_FILE), Node.js 20, ESM. Reconnect otomatis saat "Connection closed". Online = log "Connected as ...".
 - Semua file di root, jangan dipindah ke subfolder. Session WhatsApp di auth/, jangan dihapus kecuali pairing ulang (405/429/rate-overlimit bukan alasan hapus).
-- Notif bot: index.js kirim "Bot nyala"/"Bot mati" ke grup di src/allowed-groups.json. NOTIF_ON = false.
-- Handler utama: src/message-handler.js. Setelah edit cek import baris 1-30. send(jid, content, replyTo).
-- FITUR PER GRUP: src/groupfeatures.js (CMD_CATEGORY). Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY. Menu: src/menu.js.
-- TUTUP BOT: src/botpause.js. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
+- Handler utama: src/message-handler.js. send(jid, content, replyTo). Setelah edit cek import baris 1-30.
+- Command per grup: src/groupfeatures.js (CMD_CATEGORY). Kategori: admin, info, rpg, crafting, unduh, forex, games. Command baru wajib masuk CMD_CATEGORY. Menu: src/menu.js.
+- Tutup bot: src/botpause.js. Owner = ALLOWED di src/config.js atau fromMe (isOwner di src/access.js).
 - src/games.js dan src/streak.js JANGAN diubah tanpa tanya. Gacha: src/gacha.js.
-- EKONOMI DOLLAR ($): saldo money di fishing.json. Kurs Rp10.000 = $1. Format di src/money.js. Migrasi sekali, __meta.economy = usd-v1.
+- Ekonomi Dollar ($): saldo money di fishing.json, kurs Rp10.000 = $1, format di src/money.js.
 - MANCING: src/fishing.js, data fishing.json. JANGAN tulis/hapus fishing.json saat bot jalan atau tes. Tes pakai salinan lewat env FISHING_DATA_FILE.
-- Gear per user: {premium, legend, auto, autoBroken, bait, super, jimat, jimatUntil}. Data lama tetap aman.
-- Cooldown manual 3 detik. fish(key, name, {limited}) dipakai manual dan auto. !give item shop lewat giveShopItem.
+- Gear per user: {premium, legend, auto, autoBroken, bait, super, jimat, jimatUntil}. Cooldown manual 3 detik. fish(key, name, {limited}) dipakai manual dan auto.
 - SHOP: src/shop.js. auto $15.000, umpan $5, super $25, premium $5.000, legend $30.000 (wajib premium), jimat $1.000 (30 menit). Restock 24 jam, stok di fishing.json key __shop.
 - BOOST: umpan +0,2, super +0,3 (menggantikan umpan), premium +0,1, legend +0,15, jimat x1,1 Rare ke atas, maxMult 1,5.
-- PANCING PATAH (auto): breakAutoRod set auto = false, autoBroken = true.
-- AUTO FISHING: src/autofish.js. Interval 12 detik, AUTO_BREAK_CHANCE 0.002. Timer di memori, berhenti saat restart atau !tutupbot.
-- BATAS HARIAN: reset tiap 4 jam (RESET_HOURS 4). Lemparan 300 (DAILY_CAST_LIMIT). Beli: umpan 20, super 10, jimat 5.
-- RARITY: Common..Celestial (1/10000). 38 jenis ikan.
-- LEVEL MANCING: fishing.js. entry.caught = total ikan ditangkap (tidak berkurang saat jual). Level L butuh 5*L*(L-1) ikan, levelInfo(). Command !level (rpg), chip Level di header !inventory. Backup: backup-sebelum-level/.
-- PENGUMUMAN TANGKAPAN: src/catch-card.js (ANNOUNCE_RARITY Epic..Celestial). Belum dites di grup.
-- AURA: src/aura.js, dihitung live dari inventory.
-- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear, renderFishdex, renderLeaderboard). Dependency sharp. Font DejaVu, emoji tampil kotak. Lebar kartu W = 1180.
+- Pancing patah (auto): breakAutoRod set auto = false, autoBroken = true.
+- AUTO FISHING: src/autofish.js, interval 12 detik, AUTO_BREAK_CHANCE 0.002. Timer di memori.
+- BATAS HARIAN: reset tiap 4 jam WIB (RESET_HOURS 4). Lemparan 300 (DAILY_CAST_LIMIT).
+- RARITY: Common..Celestial. Gagal 20% per lemparan. 38 jenis ikan biasa.
+- LEVEL: entry.caught = total ikan ditangkap. Item level otomatis: LEVEL_MAX 50, LEVEL_BONUS 0.004, Lv1-10 Kail, 11-20 Joran, 21-30 Reel, 31-40 Jaring, 41-50 Tongkat Emas. Di luar cap maxMult. Command !level (renderLevel), chip Level di !inventory. Backup: backup-sebelum-item-level/.
+- IKAN EVENT SUKI SUKI (menggantikan Poseidon): EVENT_FISH = 'Suki Suki' di src/fishing.js, masuk FISH_LIST Celestial (50-300 kg) tapi tidak ikut pool acak. SPAWN_MS 30 menit, SPAWN_HOURS 3 (tiap periode 3 jam WIB). Peluang per tangkapan berhasil saat spawn: EVENT_BASE 0,001 (0,1%), eventChance(mult) naik 0,2 per 1 mult di atas 1, maks 0,5. Maksimal 1 per periode di seluruh grup (data.__event). Pengumuman ke grup aktif lewat src/spawn.js (installSpawn di index.js, cek tiap 15 detik, log [SUKI SUKI]). Backup: backup-sebelum-suki-suki/. Item Poseidon lama di fishing.json dibiarkan.
+- PENGUMUMAN TANGKAPAN: src/catch-card.js (ANNOUNCE_RARITY Epic..Celestial).
+- GAMBAR: src/inventory-card.js (renderInventoryCard, renderShop, renderGear, renderFishdex, renderLeaderboard, renderLevel). Dependency sharp. Font DejaVu, emoji tampil kotak. Lebar kartu W = 1180.
 - LEADERBOARD: !fishleaderboard, fishLeaderboardRows() di src/fishing.js.
+- AURA: src/aura.js, dihitung live dari inventory.
 - TIKTOK: src/tiktok.js. Media src/media.js. Social src/social.js (bin/yt-dlp). Forex, skor, klasemen, berita, blackjack. Blokir audio: !banaudio.
 - STIKER: foto jadi stiker hanya dengan caption !stiker. Video jadi stiker hanya dengan caption !stiker, !sound, atau !ASticker. Video tanpa caption diabaikan (gate di message-handler.js).
-- AUTOCLEAN: src/autoclean.js. LIMIT 100 pesan. Grup CLEAN_GROUP (120363414336123006@g.us): tiap 100 pesan dihapus kecuali !fishauto. Bot harus admin. !hapussemuapesan (owner) memanggil clearGroup().
-- OWNER !update: kirim entri paling atas dari src/changelog.json (title + items) ke semua grup aktif (listActiveGroups di src/access.js, jeda 1 detik). Teks dibaca lewat latestUpdateText() di src/update-notes.js. Tiap update baru: tambah entri di ATAS changelog.json, tanpa ubah kode dan tanpa restart. Backup: backup-sebelum-changelog/.
+- AUTOCLEAN: src/autoclean.js, LIMIT 100 pesan. Grup CLEAN_GROUP (120363414336123006@g.us), kecuali !fishauto. Bot harus admin. !hapussemuapesan (owner).
+- GRUP AKTIF: src/allowed-groups.json, dikelola activateGroup, deactivateGroup, listActiveGroups di src/access.js (perlu loadAccess dulu).
+- OWNER !update: kirim entri paling atas src/changelog.json ke semua grup aktif (jeda 1 detik). Tiap update baru: tambah entri di ATAS changelog.json, tanpa ubah kode dan tanpa restart. Backup: backup-sebelum-changelog/.
+- Notif bot: NOTIF_ON = false di index.js.
 - Panel: Standard, subdomain leon.kiospanel.my.id ke port 12255. Bot tidak memakai port publik.
-- Backup sebelum perubahan: backup-sebelum-*/. Copy boleh dihapus: src/*copy*.js, package copy.json, index copy*.js.
+- Backup sebelum perubahan: backup-sebelum-*/.
 - KONEKSI: log "Connection closed (kode X: pesan)" di index.js. Kode 405 = versi WA Web lama. index.js pakai fetchLatestWaWebVersion.
 - Known: !ping membalas "kontol". Handler legacy 'kick' tanpa ! masih ada. Leaderboard menampilkan ID LID mentah untuk member tak dikenal. Migrasi saldo membulatkan per user, selisih ~$4.
-- Belum dites di WhatsApp: batas 4 jam, Umpan Super, Pancing Legendaris, !shop, !buy, !use jimat, !fishauto, !fishstop, pancing patah, pengumuman Epic, autoclean 100, !hapussemuapesan, aura, foto TikTok, !update, !level, stiker tanpa caption.
-- ITEM LEVEL (otomatis): LEVEL_MAX 50, LEVEL_BONUS 0.004 di fishing.js. Level L = L item (Kail Lv1-10, Joran 11-20, Reel 21-30, Jaring 31-40, Tongkat Emas 41-50), bonus rate +0,4% per item, di LUAR cap maxMult. Dihitung dari caught, tanpa data baru. boostOf(gear, now, level). Tampil di !level (renderLevel). Backup: backup-sebelum-item-level/.
+- Belum dites di WhatsApp: Suki Suki (spawn dan pengumuman), batas 4 jam, Umpan Super, Pancing Legendaris, !shop, !buy, !use jimat, !fishauto, !fishstop, pancing patah, pengumuman Epic, autoclean 100, !hapussemuapesan, aura, foto TikTok, !update, !level, stiker tanpa caption.
+- Perubahan Suki Suki belum aktif di bot yang jalan: perlu restart (menunggu persetujuan).
+- JUAL: !jualikan <nama> [jumlah] (sellFish di src/fishing.js, jumlah ambil ikan tertua dulu). Backup: backup-sebelum-jualikan-jumlah/.

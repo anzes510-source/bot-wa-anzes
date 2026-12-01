@@ -10,6 +10,7 @@ import { installSound } from './sound.js'
 import { ALLOWED, MY_NUMBER, bare, isAllowedJids } from './src/config.js'
 import { installMessageHandler } from './src/message-handler.js'
 import { installAutoClean } from './src/autoclean.js'
+import { installSpawn } from './src/spawn.js'
 import { installRawDebug } from './src/raw-debug.js'
 
 const logger = pino({ level: 'silent' })
@@ -76,6 +77,7 @@ async function start() {
   })
   installMessageHandler(sock, { logger, msgStore, ...sound })
   installAutoClean(sock, { logger })
+  installSpawn(sock, { logger })
   sock.ev.on('creds.update', saveCreds)
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {

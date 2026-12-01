@@ -80,7 +80,7 @@ const RPG = [
   '',
   '🎣 *3. Fishing System*',
   '• !fish — mancing ikan (3 detik)',
-  '• !jualikan <nama/ID/semua/rarity> — jual ikan',
+  '• !jualikan <nama/ID/semua/rarity> [jumlah] — jual ikan',
   '',
   '🛒 *4. Fishing Shop*',
   '• !pancing — lihat perlengkapan',
