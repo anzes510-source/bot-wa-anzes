@@ -1,7 +1,7 @@
 import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import { readFileSync } from 'fs'
@@ -55,7 +55,8 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
 
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth')
-  const { version } = await fetchLatestBaileysVersion()
+  // Versi WhatsApp Web terbaru. Kalau gagal ambil, Baileys pakai versi bawaannya.
+  const { version } = await fetchLatestWaWebVersion().catch(() => ({ version: undefined }))
   const msgStore = new Map()
   const sock = makeWASocket({
     version,
@@ -103,7 +104,7 @@ async function start() {
       sockOpen = false
       const code = lastDisconnect?.error?.output?.statusCode
       if (code !== DisconnectReason.loggedOut) {
-        console.log('Connection closed. Reconnecting...')
+        console.log(`Connection closed (kode ${code ?? '-'}: ${lastDisconnect?.error?.message ?? '-'}). Reconnecting...`)
         start()
       } else {
         console.log('Logged out. Remove the auth folder and scan a new QR code.')

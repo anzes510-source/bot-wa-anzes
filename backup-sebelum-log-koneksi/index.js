@@ -1,0 +1,115 @@
+import makeWASocket, {
+  useMultiFileAuthState,
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+} from '@whiskeysockets/baileys'
+import pino from 'pino'
+import { readFileSync } from 'fs'
+import qrcode from 'qrcode-terminal'
+import { installSound } from './sound.js'
+import { ALLOWED, MY_NUMBER, bare, isAllowedJids } from './src/config.js'
+import { installMessageHandler } from './src/message-handler.js'
+import { installAutoClean } from './src/autoclean.js'
+import { installRawDebug } from './src/raw-debug.js'
+
+const logger = pino({ level: 'silent' })
+const originalInfo = console.info.bind(console)
+console.info = (...args) => {
+  if (typeof args[0] === 'string' && /^(Closing|Opening) session/.test(args[0])) return
+  originalInfo(...args)
+}
+
+installRawDebug()
+
+// Notifikasi ke semua grup aktif (allowed-groups.json) saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
+const NOTIF_GROUPS = JSON.parse(readFileSync(new URL('./src/allowed-groups.json', import.meta.url), 'utf8'))
+let currentSock = null
+let sockOpen = false
+let announcedUp = false
+let shuttingDown = false
+
+const NOTIF_ON = false // false = notif "Bot nyala" dan "Bot mati" dimatikan
+
+async function notifyGroups(text) {
+  if (!NOTIF_ON || !currentSock || !sockOpen) return
+  const results = await Promise.allSettled(
+    NOTIF_GROUPS.map((jid) =>
+      Promise.race([
+        currentSock.sendMessage(jid, { text }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000)),
+      ])
+    )
+  )
+  const failed = results.filter((r) => r.status === 'rejected').length
+  console.log(`[NOTIF] ${text} terkirim ke ${NOTIF_GROUPS.length - failed}/${NOTIF_GROUPS.length} grup`)
+}
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, async () => {
+    if (shuttingDown) return
+    shuttingDown = true
+    await notifyGroups('Bot mati')
+    process.exit(0)
+  })
+}
+
+async function start() {
+  const { state, saveCreds } = await useMultiFileAuthState('./auth')
+  const { version } = await fetchLatestBaileysVersion()
+  const msgStore = new Map()
+  const sock = makeWASocket({
+    version,
+    auth: state,
+    logger,
+    getMessage: async (key) => msgStore.get(key.id),
+  })
+
+  currentSock = sock
+  sockOpen = false
+
+  const sound = installSound(sock, {
+    logger,
+    isAllowedJids,
+    msgStore,
+    defaultNumber: MY_NUMBER,
+  })
+  installMessageHandler(sock, { logger, msgStore, ...sound })
+  installAutoClean(sock, { logger })
+  sock.ev.on('creds.update', saveCreds)
+
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+    if (qr) {
+      console.log('Scan this QR code in WhatsApp > Linked Devices:')
+      qrcode.generate(qr, { small: true })
+    }
+
+    if (connection === 'open') {
+      sockOpen = true
+      console.log('Connected as', sock.user.id)
+      try {
+        const lid = await sock.signalRepository?.lidMapping?.getLIDForPN?.(`${MY_NUMBER}@s.whatsapp.net`)
+        if (lid) {
+          ALLOWED.add(bare(lid))
+          console.log('[ALLOWED] Your LID:', bare(lid))
+        }
+      } catch {}
+      if (!announcedUp) {
+        announcedUp = true
+        notifyGroups('Bot nyala')
+      }
+    }
+
+    if (connection === 'close') {
+      sockOpen = false
+      const code = lastDisconnect?.error?.output?.statusCode
+      if (code !== DisconnectReason.loggedOut) {
+        console.log('Connection closed. Reconnecting...')
+        start()
+      } else {
+        console.log('Logged out. Remove the auth folder and scan a new QR code.')
+      }
+    }
+  })
+}
+
+start()
