@@ -53530,14 +53530,14 @@
     "name": "Septian"
   },
   "__shop": {
-    "restockAt": 1796222925212,
+    "restockAt": 1796309325212,
     "stock": {
-      "auto": 8,
-      "umpan": 0,
-      "super": 0,
-      "premium": 29,
+      "auto": 15,
+      "umpan": 100,
+      "super": 30,
+      "premium": 30,
       "legend": 10,
-      "jimat": 27
+      "jimat": 50
     }
   },
   "120363414336123006@g.us|6289692126700@s.whatsapp.net": {
