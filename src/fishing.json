@@ -27644,6 +27644,38 @@
         "kg": 316.1,
         "price": 237.07500000000002,
         "at": 1796218865088
+      },
+      {
+        "id": "MX66CGFN1BT",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 115.1,
+        "price": 86.32499999999999,
+        "at": 1796218883123
+      },
+      {
+        "id": "MX66CL4K1BU",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 11.7,
+        "price": 0.9359999999999999,
+        "at": 1796218889204
+      },
+      {
+        "id": "MX66CPQ21BV",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1796218895162
+      },
+      {
+        "id": "MX66CUC61BW",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1796218901142
       }
     ],
     "name": "Candra",
@@ -27659,14 +27691,14 @@
     },
     "daily": {
       "day": "p124739",
-      "casts": 227,
+      "casts": 232,
       "buys": {
         "super": 5,
         "umpan": 20,
         "jimat": 2
       }
     },
-    "caught": 460
+    "caught": 464
   },
   "120363042296661419@g.us|140441487991023@lid": {
     "money": 0,
