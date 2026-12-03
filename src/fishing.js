@@ -1,6 +1,7 @@
 // Sistem mancing: rarity ikan, berat acak, harga jual, cooldown per user, koleksi permanen di src/fishing.json.
 // Uang ikan disimpan per user di file ini (belum ada sistem saldo lain di project).
 import { readFile, rename, writeFile } from 'node:fs/promises'
+import { EventEmitter } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { bare } from './config.js'
 import { BOOST, JIMAT_MS, RESTOCK_MS, SHOP, STOCK_START } from './shop.js'
@@ -132,11 +133,15 @@ async function readAndMigrate() {
 }
 // Penulisan antre satu per satu dan atomik (tulis ke .tmp lalu ganti), supaya file tidak rusak saat dua perintah menyimpan bersamaan
 let saveChain = Promise.resolve()
+// Setiap data berhasil disimpan, event 'change' dikirim. Dipakai papan peringkat real-time di game/ (game-api.js)
+export const dataEvents = new EventEmitter()
+dataEvents.setMaxListeners(0)
 function save() {
   const run = saveChain.then(async () => {
     const tmp = `${file}.tmp`
     await writeFile(tmp, JSON.stringify(data, null, 2))
     await rename(tmp, file)
+    dataEvents.emit('change')
   })
   saveChain = run.catch(() => {})
   return run
@@ -439,7 +444,7 @@ export async function fishLeaderboardRows(chatJid) {
     const species = new Set(entry.catches.map((c) => c.name))
     const best = entry.catches.reduce((b, c) => (RARITY_INDEX[c.rarity] > RARITY_INDEX[b.rarity] ? c : b))
     rows.push({
-      who: entry.name || bare(key.split('|')[1]),
+      who: entry.name || `Pemancing ${playerId(key).slice(0, 6)}`,
       species: species.size,
       total: entry.catches.length,
       kg: entry.catches.reduce((s, c) => s + c.kg, 0),
@@ -450,6 +455,42 @@ export async function fishLeaderboardRows(chatJid) {
   }
   rows.sort((a, b) => b.species - a.species || b.bestRank - a.bestRank || b.total - a.total)
   return rows
+}
+
+// ID pemain untuk tampilan (hash dari kunci, jadi nomor WA / LID tidak ikut tampil)
+export const playerId = (key) => {
+  let h = 2166136261
+  for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+// Papan peringkat global semua grup: level, lalu total ikan (XP), lalu kekayaan. Data langsung dari data pemain yang sama dengan command WA.
+export async function globalLeaderboard() {
+  await load()
+  const rows = []
+  for (const [key, e] of Object.entries(data)) {
+    if (key.startsWith('__') || !key.includes('|') || !e || typeof e !== 'object') continue
+    const catches = e.catches || []
+    const xp = caughtOf(e)
+    const money = round2(Number(e.money) || 0)
+    if (!xp && !money && !catches.length) continue
+    const info = levelInfo(xp)
+    const best = catches.length ? catches.reduce((b, c) => (RARITY_INDEX[c.rarity] > RARITY_INDEX[b.rarity] ? c : b)) : null
+    rows.push({
+      id: playerId(key),
+      name: String(e.name || 'Pemancing').slice(0, 30),
+      level: info.level,
+      xp,
+      next: info.next,
+      progress: Math.round(info.progress * 1000) / 1000,
+      money,
+      species: new Set(catches.map((c) => c.name)).size,
+      kg: Math.round(catches.reduce((s, c) => s + c.kg, 0) * 10) / 10,
+      best: best ? { name: best.name, rarity: best.rarity } : null,
+    })
+  }
+  rows.sort((a, b) => b.level - a.level || b.xp - a.xp || b.money - a.money)
+  return rows.map((r, i) => ({ rank: i + 1, ...r }))
 }
 
 export async function fishLeaderboardText(chatJid) {

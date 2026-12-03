@@ -27,6 +27,15 @@ import { CLEAN_GROUP, clearGroup } from './autoclean.js'
 import { latestUpdateText } from './update-notes.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listActiveGroups, listGranted, loadAccess, revokeUser } from './access.js'
 
+// Stiker WebP animasi harus diberi flag isAnimated, kalau tidak WhatsApp menampilkannya sebagai diam (Baileys tidak mendeteksi sendiri)
+function isAnimatedWebp(buf) {
+  return buf.length >= 21 &&
+    buf.toString('latin1', 0, 4) === 'RIFF' &&
+    buf.toString('latin1', 8, 12) === 'WEBP' &&
+    buf.toString('latin1', 12, 16) === 'VP8X' &&
+    (buf[20] & 0x02) !== 0
+}
+
 export function installMessageHandler(sock, { logger, msgStore, sendRaw, buildSoundSticker }) {
   const sentIds = new Set()
   const pendingVisuals = new Map()
@@ -112,10 +121,12 @@ async function saveMutedMembers() {
     const { webp, ogg, seconds } = await videoToParts(visualBuffer, audioBuffer, visualExt)
     console.log('[SOUND] WebP:', (webp.length / 1024).toFixed(0), 'KB | OGG:',
       (ogg.length / 1024).toFixed(0), 'KB | duration metadata:', seconds, 's')
-    const raw = await buildSoundSticker(webp, ogg, seconds)
-    const id = await sendRaw(jid, raw)
-    sentIds.add(id)
-    console.log('[SOUND] Sent | id:', id)
+    const result = await send(jid, { sticker: webp, isAnimated: true })
+    console.log('[SOUND] Sent | id:', result?.key?.id)
+    if (ogg?.length) {
+      const audio = await send(jid, { audio: ogg, mimetype: 'audio/ogg; codecs=opus', ptt: true, seconds })
+      console.log('[SOUND] Audio sent | id:', audio?.key?.id)
+    }
   }
 
   sock.ev.on('messages.upsert', async ({ messages }) => {
@@ -722,7 +733,7 @@ if (!botAdmin || !botAdmin.admin) {
       }
 
       if (text.trim() === '!ping') {
-        await send(jid, { text: 'kontol' })
+        await send(jid, { text: 'pong' })
         continue
       }
 
@@ -1174,8 +1185,9 @@ if (!botAdmin || !botAdmin.admin) {
         if (!video) continue
         await send(jid, { text: 'stiker k jadi' })
         const webp = await videoToSticker(await download(msg))
-        console.log('[STICKER] Size:', (webp.length / 1024).toFixed(0), 'KB')
-        await send(jid, { sticker: webp })
+        const animated = isAnimatedWebp(webp)
+        console.log('[STICKER] Size:', (webp.length / 1024).toFixed(0), 'KB | animated:', animated)
+        await send(jid, { sticker: webp, isAnimated: animated })
         await deleteSource(jid, msg.key)
       } catch (error) {
         console.error('[MEDIA] Failed:', error)

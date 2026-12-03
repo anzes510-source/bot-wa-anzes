@@ -6,12 +6,13 @@ import { readFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
 import { extname, normalize, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fish, gearStatus, fishCollection, levelInfoFor, sellFish, fishValue, spawnInfo, EVENT_FISH, buyItem, useJimat } from './fishing.js'
+import { fish, gearStatus, fishCollection, levelInfoFor, sellFish, fishValue, spawnInfo, EVENT_FISH, buyItem, useJimat, globalLeaderboard, playerId, dataEvents } from './fishing.js'
 import { SHOP, SHOP_ORDER, JIMAT_MS } from './shop.js'
 import { startAuto, stopAuto, isAutoRunning, GAME_AUTO_INTERVAL_MS } from './autofish.js'
 import { getInventory } from './gacha.js'
 import { renderInventoryCard, renderShop } from './inventory-card.js'
 
+try { process.loadEnvFile() } catch {} // baca .env (GAME_PASSWORD, GAME_KEY) kalau belum dimuat
 export const GAME_URL = process.env.GAME_URL || 'https://leon.kiospanel.my.id'
 const GAME_DIR = fileURLToPath(new URL('../game/', import.meta.url))
 const CODE_MS = 5 * 60000
@@ -19,7 +20,7 @@ const SESSION_MS = 24 * 3600000
 const codes = new Map() // kode -> { key, exp }
 const sessions = new Map() // token -> { key, exp }
 const failsByIp = new Map() // ip -> { n, reset }
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/manifest+json; charset=utf-8' }
 
 const autoQueue = new Map() // key -> [item] tangkapan Auto Fishing yang belum dikirim ke halaman game
 
@@ -77,6 +78,13 @@ async function serveStatic(req, res) {
   }
 }
 
+// Isi papan peringkat: 100 teratas plus baris pemain yang sedang login (kalau di luar 100 besar)
+async function leaderboardPayload(myId) {
+  const rows = await globalLeaderboard()
+  const me = rows.find((r) => r.id === myId) || null
+  return { at: Date.now(), total: rows.length, rows: rows.slice(0, 100), me }
+}
+
 async function handleApi(req, res, path) {
   if (path === '/api/login' && req.method === 'POST') {
     const ip = ipOf(req)
@@ -94,6 +102,14 @@ async function handleApi(req, res, path) {
     const token = randomBytes(32).toString('hex')
     sessions.set(token, { key: c.key, exp: Date.now() + SESSION_MS })
     res.setHeader('Set-Cookie', `gsid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`)
+    return sendJson(res, 200, { ok: true })
+  }
+
+  // logout: hapus sesi di server dan cookie di browser
+  if (path === '/api/logout' && req.method === 'POST') {
+    const m = (req.headers.cookie || '').match(/(?:^|;\s*)gsid=([a-f0-9]{64})/)
+    if (m) sessions.delete(m[1])
+    res.setHeader('Set-Cookie', 'gsid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     return sendJson(res, 200, { ok: true })
   }
 
@@ -138,6 +154,34 @@ async function handleApi(req, res, path) {
       event: { active: spawnInfo().active, fish: EVENT_FISH },
       groups: col.groups.map((x) => ({ name: x.name, rarity: x.rarity, count: x.count, kg: Math.round(x.kg * 10) / 10 })),
     })
+  }
+
+  if (path === '/api/leaderboard' && req.method === 'GET') {
+    return sendJson(res, 200, await leaderboardPayload(playerId(key)))
+  }
+
+  // Papan peringkat real-time: server kirim data baru tiap ada perubahan progres pemain (Server-Sent Events)
+  if (path === '/api/leaderboard/stream' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
+    const myId = playerId(key)
+    let last = ''
+    let timer = null
+    const push = async () => {
+      try {
+        const text = JSON.stringify(await leaderboardPayload(myId))
+        if (text === last || res.writableEnded) return
+        last = text
+        res.write(`event: board\ndata: ${text}\n\n`)
+      } catch (err) {
+        console.log('[GAME] papan peringkat gagal:', err.message)
+      }
+    }
+    const onChange = () => { clearTimeout(timer); timer = setTimeout(push, 400) }
+    dataEvents.on('change', onChange)
+    const ping = setInterval(() => res.write(': ping\n\n'), 25000)
+    req.on('close', () => { clearTimeout(timer); clearInterval(ping); dataEvents.off('change', onChange) })
+    await push()
+    return
   }
 
   if (path === '/api/cast' && req.method === 'POST') {

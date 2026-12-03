@@ -66,7 +66,11 @@ async function videoToSticker(videoBuffer) {
   const outputFile = path.join(os.tmpdir(), `out-${id}.webp`)
   await fs.writeFile(inputFile, videoBuffer)
   try {
-    return await makeWebp(inputFile, outputFile, 15, 50)
+    // Stiker animasi WhatsApp maks sekitar 500 KB, kalau lebih WA menolak diam-diam
+    let webp = await makeWebp(inputFile, outputFile, 15, 50)
+    if (webp.length > 500 * 1024) webp = await makeWebp(inputFile, outputFile, 10, 30)
+    if (webp.length > 500 * 1024) webp = await makeWebp(inputFile, outputFile, 10, 20, 6)
+    return webp
   } finally {
     await fs.rm(inputFile, { force: true })
     await fs.rm(outputFile, { force: true })
@@ -150,12 +154,27 @@ async function videoToParts(videoBuffer, audioBuffer = null, visualExt = '.mp4')
     }
 
     let webp = await makeWebp(visualFile, webpFile, fps, 50, duration)
-    if (webp.length > 900 * 1024) {
+    // Batas stiker animasi WA sekitar 500 KB, di atas itu stiker tidak tampil
+    if (webp.length > 500 * 1024) {
       fps = 10
       frameCount = Math.floor(shortest * fps + 1e-6)
       if (frameCount < 1) throw new Error('MEDIA_TOO_SHORT')
       duration = frameCount / fps
-      webp = await makeWebp(visualFile, webpFile, fps, 35, duration)
+      webp = await makeWebp(visualFile, webpFile, fps, 30, duration)
+    }
+    if (webp.length > 500 * 1024) {
+      const shorter = Math.min(duration, 6)
+      frameCount = Math.floor(shorter * fps + 1e-6)
+      if (frameCount < 1) throw new Error('MEDIA_TOO_SHORT')
+      duration = frameCount / fps
+      webp = await makeWebp(visualFile, webpFile, fps, 20, duration)
+    }
+    if (webp.length > 500 * 1024) {
+      fps = 8
+      frameCount = Math.floor(Math.min(duration, 5) * fps + 1e-6)
+      if (frameCount < 1) throw new Error('MEDIA_TOO_SHORT')
+      duration = frameCount / fps
+      webp = await makeWebp(visualFile, webpFile, fps, 10, duration)
     }
 
     if (DEBUG_MEDIA) {

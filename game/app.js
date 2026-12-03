@@ -78,7 +78,32 @@ const ICONS = {
   shop: gridSvg(12, 12, (x, y) => { if (y < 4) return x % 2 ? '#ffffff' : '#d9423a'; if (x === 0 || x === 11) return '#5a3a1f'; if (y >= 8 && x >= 4 && x <= 7) return '#5a3a1f'; return '#f2d3a2' }),
   bag: gridSvg(12, 12, bagCell),
   hero: gridSvg(16, 16, heroCell),
+  trophy: gridSvg(12, 12, (x, y) => { if (y <= 1 && x >= 2 && x <= 9) return OUT; if (x >= 1 && x <= 10 && y >= 2 && y <= 6) return (x === 1 || x === 10 || y === 6) ? OUT : (x + y) % 3 === 0 ? '#fff3a0' : '#ffc53d'; if (x >= 4 && x <= 7 && y >= 7 && y <= 8) return OUT; if (y >= 9 && x >= 3 && x <= 8) return y === 9 ? OUT : '#8a5a00'; return null }),
+  book: gridSvg(12, 12, (x, y) => { if (x === 0 || x === 11 || y === 0 || y === 11) return '#2a1a0a'; if (x === 1) return '#6b3f0c'; if (x === 10 && y >= 8) return '#d9423a'; if (x >= 3 && x <= 9 && y >= 2 && y <= 9) return y % 3 === 0 ? '#c9b58a' : '#f2e4bf'; return '#8a4f1f' }),
 }
+
+/* ---------- fishdex: semua jenis ikan (sama dengan FISH_LIST di src/fishing.js) ---------- */
+const FISHDEX = [
+  ['Lele', 'Common', 0.3, 2.5], ['Nila', 'Common', 0.3, 2], ['Gurame', 'Common', 0.5, 4], ['Mujair', 'Common', 0.2, 1.5], ['Sepat', 'Common', 0.1, 0.6],
+  ['Patin', 'Common', 0.8, 6], ['Belut', 'Common', 0.2, 1], ['Wader', 'Common', 0.05, 0.3], ['Fugu Gadi', 'Common', 0.2, 1.5],
+  ['Koi', 'Uncommon', 0.5, 8], ['Tuna', 'Uncommon', 3, 40], ['Kakap Merah', 'Uncommon', 1, 12], ['Bandeng Jumbo', 'Uncommon', 1, 6], ['Baronang', 'Uncommon', 0.5, 3], ['Fih', 'Uncommon', 0.5, 4],
+  ['Swordfish', 'Rare', 5, 60], ['Golden Carp', 'Rare', 2, 15], ['Barracuda', 'Rare', 4, 30], ['Arwana Emas', 'Rare', 1, 10], ['Mahi-Mahi', 'Rare', 3, 25], ['Penyu Kampas', 'Rare', 2, 15],
+  ['Great White Shark', 'Epic', 80, 600], ['Giant Ray', 'Epic', 30, 300], ['Oarfish', 'Epic', 15, 120], ['Hammerhead Shark', 'Epic', 40, 250], ['Blonde Merah', 'Epic', 20, 200], ['Bari Hitam', 'Epic', 30, 250],
+  ['Golden Dragon Fish', 'Legendary', 80, 350], ['Azure Marlin', 'Legendary', 60, 300], ['Crystal Narwhal', 'Legendary', 100, 400],
+  ['Leviathan', 'Mythic', 100, 500], ['Celestial Whale', 'Mythic', 200, 800], ['Ikan Karbu', 'Mythic', 100, 400],
+  ['Void Serpent', 'Secret', 150, 900], ['Eclipse Koi', 'Secret', 50, 200], ['Hiu Hantu Cokro', 'Secret', 50, 300],
+  ['Ikan Candra RGB', 'Celestial', 20, 150], ['Uget Boyolali', 'Celestial', 20, 150], ['Suki Suki', 'Celestial', 50, 300],
+]
+// gambar ikan per jenis (sprites.js), locked = bayangan untuk yang belum ditangkap
+function fishArt(name, rarity, locked) {
+  return gridSvg(24, 14, locked ? spriteSilhouette(name) : spriteCell(name))
+}
+const PER_KG = { Common: 0.02, Uncommon: 0.08, Rare: 0.25, Epic: 0.75, Legendary: 2, Mythic: 5, Secret: 15, Celestial: 35 }
+const DEX_COL = {
+  Common: ['#8fb8c9', '#d7f6ff', '#3a6a8a'], Uncommon: ['#7be495', '#e0ffe8', '#2a7a4a'], Rare: ['#4fc3ff', '#d6f3ff', '#1f5f8a'], Epic: ['#b06bff', '#ecd6ff', '#5a2a8a'],
+  Legendary: ['#ffb84d', '#fff3b0', '#b34a00'], Mythic: ['#ff5f8a', '#ffd1e0', '#8a1f4a'], Secret: ['#ffd84d', '#ffffff', '#8a6a00'], Celestial: ['#8fb4ff', '#ffffff', '#3a2a8a'],
+}
+const SILHOUETTE = ['#16203a', '#16203a', '#16203a']
 // bola berbayang untuk item shop
 const ballShade = (cx, cy, base, hi, dk) => (x, y) => {
   if (Math.hypot(x - (cx - 2), y - (cy - 2)) < 1.1) return '#ffffff'
@@ -123,7 +148,7 @@ const ITEM_ART = {
     ball(11, 11, 3.6, '#3ec46d', '#9af0bb', '#1e7a3c'),
   ]),
 }
-const CHECK_SVG = '<svg class="gcheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2ecc71"/><path d="M6 12.5 l4 4 l8 -9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
+const OWN_BADGE = '<span class="gown">OWNED</span>'
 
 /* ---------- audio: musik chiptune dibuat di browser, tanpa file ---------- */
 let actx = null, master = null, musicTimer = null, step = 0, nextT = 0
@@ -244,6 +269,15 @@ function applySettings() {
 }
 $('gearBtn').onclick = () => { $('settings').classList.remove('hidden'); ctx() }
 $('closeSet').onclick = () => $('settings').classList.add('hidden')
+$('logoutBtn').onclick = async () => {
+  await api('/api/logout', {})
+  if (rankSrc) { rankSrc.close(); rankSrc = null }
+  if (rankTimer) { clearInterval(rankTimer); rankTimer = null }
+  rankData = null
+  $('settings').classList.add('hidden')
+  $('loginMsg').textContent = 'Kamu sudah keluar.'
+  await loadState()
+}
 $('settings').onclick = (e) => { if (e.target.id === 'settings') $('settings').classList.add('hidden') }
 $('musicOn').onchange = (e) => { cfg.music = e.target.checked; saveCfg(); applySettings(); if (cfg.music) startMusic() }
 $('vol').oninput = (e) => { cfg.vol = Number(e.target.value); saveCfg(); applySettings() }
@@ -267,76 +301,215 @@ function drawEq() {
 }
 requestAnimationFrame(drawEq)
 
-/* ---------- scene pixel: langit, matahari, awan, danau, dermaga, pendekar, pancing ---------- */
+/* ---------- scene pixel: langit ikut jam WIB, cuaca, ombak berlapis, pendekar, pancing ---------- */
 const cv = $('scene'), ctxC = cv.getContext('2d')
 ctxC.imageSmoothingEnabled = false
 const W = 160, H = 100, WATER = 50
-let t = 0, bobbing = 0
-const clouds = [{ x: 12, y: 10, s: 1 }, { x: 70, y: 18, s: 1.3 }, { x: 124, y: 6, s: 0.8 }]
+let t = 0, bobbing = 0, weather = 'cerah', rings = []
+const clouds = [{ x: 12, y: 10, s: 1 }, { x: 70, y: 18, s: 1.3 }, { x: 124, y: 6, s: 0.8 }, { x: 96, y: 26, s: 0.9 }]
+const STARS = Array.from({ length: 28 }, (_, i) => ({ x: (i * 37) % 158 + 1, y: (i * 53) % 40 + 2, p: i * 0.7 }))
+const RAIN = Array.from({ length: 40 }, (_, i) => ({ x: (i * 29) % 164, y: (i * 17) % 100, v: 1.4 + (i % 3) * 0.6 }))
+// warna langit per jam WIB: [jam, atas, bawah]
+const SKY = [
+  [0, [14, 20, 48], [36, 40, 82]], [5, [26, 30, 70], [110, 74, 120]], [7, [120, 170, 235], [255, 196, 150]],
+  [10, [110, 190, 245], [186, 230, 250]], [16, [100, 170, 240], [255, 210, 150]], [18, [60, 60, 120], [240, 130, 110]],
+  [19.5, [26, 26, 66], [70, 50, 100]], [24, [14, 20, 48], [36, 40, 82]],
+]
+const lerp = (a, b, k) => a + (b - a) * k
+const rgb = (c) => `rgb(${c.map((v) => Math.round(v)).join(',')})`
+// jam WIB sekarang (desimal), dipakai untuk siang dan malam
+const wibHour = () => (Date.now() / 3600000 + 7) % 24
+function skyAt(h) {
+  for (let i = 0; i < SKY.length - 1; i++) {
+    const [h0, a0, b0] = SKY[i], [h1, a1, b1] = SKY[i + 1]
+    if (h >= h0 && h <= h1) {
+      const k = (h - h0) / (h1 - h0)
+      return [a0.map((v, j) => lerp(v, a1[j], k)), b0.map((v, j) => lerp(v, b1[j], k))]
+    }
+  }
+  return [SKY[0][1], SKY[0][2]]
+}
+// cuaca berganti tiap 2 jam dengan urutan tetap
+const weatherNow = () => ['cerah', 'cerah', 'berawan', 'hujan', 'berawan'][Math.floor(Date.now() / 7200000) % 5]
+function updateClock() {
+  const h = wibHour()
+  weather = weatherNow()
+  const part = h < 5 ? 'Malam' : h < 10 ? 'Pagi' : h < 15 ? 'Siang' : h < 18 ? 'Sore' : 'Malam'
+  const wl = { cerah: 'Cerah', berawan: 'Berawan', hujan: 'Hujan' }[weather]
+  $('timeBadge').textContent = `${part} · ${wl}`
+}
 function px(x, y, w, h, c) { ctxC.fillStyle = c; ctxC.fillRect(Math.round(x), Math.round(y), w, h) }
+// riak lingkaran saat umpan jatuh atau ikan menyambar
+function sceneSplash() { for (let i = 0; i < 3; i++) rings.push({ r: 1, a: 1, d: i * 8 }) }
+function drawSun(x, y) {
+  px(x - 6, y - 6, 12, 12, 'rgba(255,240,180,.18)')
+  px(x - 4, y - 4, 8, 8, '#fff3b0'); px(x - 3, y - 5, 6, 10, '#ffe27a'); px(x - 5, y - 3, 10, 6, '#ffe27a')
+}
+function drawMoon(x, y) {
+  px(x - 5, y - 5, 10, 10, 'rgba(220,230,255,.14)')
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    if (dx * dx + dy * dy <= 9) px(x + dx, y + dy, 1, 1, '#eef4ff')
+  }
+  px(x - 1, y - 2, 2, 2, '#c9d4ee'); px(x + 1, y + 1, 1, 1, '#c9d4ee')
+}
+function drawLighthouse(night) {
+  px(121, 22, 6, 14, '#f2f2f2'); px(121, 26, 6, 2, '#d9423a'); px(121, 31, 6, 2, '#d9423a')
+  px(120, 20, 8, 2, '#5a3a1f'); px(122, 17, 4, 3, '#eef6ff')
+  if (night && Math.floor(t / 30) % 2 === 0) px(118, 17, 2, 2, '#fff7b0')
+}
+function drawLantern() {
+  ctxC.fillStyle = 'rgba(255,200,90,.16)'; ctxC.fillRect(28, 42, 24, 24)
+  px(40, 52, 2, 4, '#3a2a1a'); px(39, 50, 4, 3, '#ffd84d'); px(40, 50, 2, 1, '#fff3b0')
+}
 function frame() {
   t += 1
   ctxC.setTransform(2, 0, 0, 2, 0, 0) // satu piksel logis = 2 piksel layar
-  for (let y = 0; y < WATER; y += 3) {
+  const h = wibHour(), night = h < 5.5 || h > 18.5
+  const [top, bot] = skyAt(h)
+  const dim = weather === 'hujan' ? 0.3 : weather === 'berawan' ? 0.12 : 0
+  for (let y = 0; y < WATER; y += 2) {
     const k = y / WATER
-    px(0, y, W, 3, `rgb(${Math.round(110 + 60 * k)},${Math.round(190 + 30 * k)},240)`)
+    px(0, y, W, 2, rgb(top.map((v, j) => lerp(v, bot[j], k) * (1 - dim))))
   }
-  // matahari berdenyut
-  const sunY = 11 + Math.sin(t / 60) * 0.8
-  px(132, sunY - 2, 16, 4, '#fff3b0'); px(136, sunY - 6, 8, 12, '#ffe27a'); px(134, sunY - 4, 12, 8, '#ffe27a')
-  // awan bergerak
-  for (const c of clouds) {
+  // bintang berkedip saat malam
+  if (night) for (const s of STARS) px(s.x, s.y, 1, 1, `rgba(255,255,255,${(0.4 + 0.6 * Math.sin(t / 25 + s.p)).toFixed(2)})`)
+  // matahari atau bulan, bergerak sesuai jam
+  let celX = -99, celY = 0, celSun = false
+  if (h >= 6 && h <= 18) {
+    const k = (h - 6) / 12
+    celX = 12 + k * 136; celY = 14 - Math.sin(k * Math.PI) * 10; celSun = true
+    drawSun(celX, celY)
+  } else {
+    const k = ((h - 18 + 24) % 24) / 12
+    if (k <= 1) { celX = 12 + k * 136; celY = 14 - Math.sin(k * Math.PI) * 10; drawMoon(celX, celY) }
+  }
+  // awan: lebih banyak dan kelabu saat berawan atau hujan
+  const cloudCol = weather === 'hujan' ? '#7d8aab' : weather === 'berawan' ? '#dfe6f2' : (night ? '#3a4a78' : '#ffffff')
+  const cloudN = weather === 'cerah' ? 3 : 4
+  clouds.forEach((c, i) => {
+    if (i >= cloudN) return
     c.x += 0.1 * c.s; if (c.x > W + 20) c.x = -24
-    px(c.x, c.y, 20 * c.s, 5 * c.s, '#ffffff'); px(c.x + 4, c.y - 3, 10 * c.s, 4 * c.s, '#ffffff')
-  }
-  // gunung
-  px(0, 34, 44, 16, '#4f8a6e'); px(30, 30, 36, 20, '#3f7a5e'); px(92, 32, 68, 18, '#4f8a6e')
-  px(44, 30, 4, 2, '#eef6ff'); px(46, 32, 2, 2, '#eef6ff')
+    px(c.x, c.y, 20 * c.s, 5 * c.s, cloudCol); px(c.x + 4, c.y - 3, 10 * c.s, 4 * c.s, cloudCol)
+  })
+  // gunung dan pulau
+  const mtn = night ? '#1d3a52' : '#4f8a6e', mtn2 = night ? '#18304a' : '#3f7a5e'
+  px(0, 34, 44, 16, mtn); px(30, 30, 36, 20, mtn2); px(92, 32, 68, 18, mtn)
+  if (!night) { px(44, 30, 4, 2, '#eef6ff'); px(46, 32, 2, 2, '#eef6ff') }
   // pohon di tepi kanan
-  px(136, 40, 3, 8, '#5a3a1f'); px(132, 34, 11, 8, '#2f7a3e')
-  px(150, 42, 3, 6, '#5a3a1f'); px(146, 37, 11, 7, '#3a8f4a')
-  // air dengan gelombang
-  for (let y = WATER; y < H; y += 3) px(0, y, W, 3, y < WATER + 6 ? '#3c9ad0' : '#2b7ab0')
-  for (let x = 0; x < W; x += 8) {
-    const y = WATER + Math.round(Math.sin((x + t * 0.8) / 6) * 1.5)
-    px(x, y, 5, 1, '#9fd9f5')
+  px(136, 40, 3, 8, '#5a3a1f'); px(132, 34, 11, 8, night ? '#24553a' : '#2f7a3e')
+  px(150, 42, 3, 6, '#5a3a1f'); px(146, 37, 11, 7, night ? '#2d6447' : '#3a8f4a')
+  drawLighthouse(night)
+  // air: warna dalam dan dangkal, lalu ombak berlapis
+  for (let y = WATER; y < H; y += 2) {
+    const k = (y - WATER) / (H - WATER)
+    px(0, y, W, 2, k < 0.35 ? (night ? '#21568a' : '#3c9ad0') : (night ? '#163f66' : '#2b7ab0'))
   }
-  // ikan di bawah air lewat pelan
+  for (let layer = 0; layer < 3; layer++) {
+    const yb = WATER + 3 + layer * 8, off = (t * (0.5 + layer * 0.25)) % 10
+    for (let x = -10; x < W; x += 10) {
+      const y = yb + Math.round(Math.sin((x + off) / 5 + layer))
+      px(x + off, y, 6, 1, layer === 0 ? '#a6e0f8' : 'rgba(190,235,255,.45)')
+    }
+  }
+  // pantulan matahari atau bulan di air
+  if (celX > -50) for (let i = 0; i < 4; i++) px(celX - 3 + Math.sin(t / 8 + i) * 2, WATER + 2 + i * 3, 6 - i, 1, celSun ? 'rgba(255,240,180,.5)' : 'rgba(220,230,255,.35)')
+  // ikan di bawah air lewat pelan, dan gelembung kecil
   const fsx = 96 + ((t * 0.35) % 60)
   px(fsx, 72 + Math.sin(t / 20) * 2, 10, 3, 'rgba(10,50,90,.35)')
+  if (t % 50 < 18) px(60 + (t % 50), 80 - (t % 50) * 0.5, 1, 1, 'rgba(220,245,255,.7)')
+  // hujan: garis diagonal
+  if (weather === 'hujan') for (const r of RAIN) {
+    r.y += r.v * 2; r.x -= 0.6
+    if (r.y > H) { r.y = -4; r.x = (r.x + 40) % 164 }
+    px(r.x, r.y, 1, 2, 'rgba(200,220,255,.55)')
+  }
   // rumput air di tepi kiri
   px(0, 46, 2, 8, '#3f7a3e'); px(4, 48, 2, 6, '#3f7a3e')
   // dermaga
   px(2, 56, 40, 3, '#7a4f2b'); px(2, 58, 40, 1, '#5a3a1f')
   px(5, 59, 2, 8, '#5a3a1f'); px(37, 59, 2, 8, '#5a3a1f')
-  // pendekar di dermaga
+  if (night) drawLantern()
+  // pendekar di dermaga, napas pelan
+  const breath = Math.floor(t / 40) % 2
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     const c = heroCell(x, y)
-    if (c) px(10 + x, 40 + y, 1, 1, c)
+    if (c) px(10 + x, 40 + y + breath, 1, 1, c)
   }
-  // pancing
+  // pancing dan pelampung
   const tipX = 84, tipY = 18 + Math.sin(t / 25) * 1
   const bobY = WATER - 2 + Math.sin(t / 6) * (bobbing ? 2.5 : 1)
   ctxC.strokeStyle = '#4a3320'; ctxC.lineWidth = 1.2
-  ctxC.beginPath(); ctxC.moveTo(26, 46); ctxC.lineTo(tipX, tipY); ctxC.stroke()
+  ctxC.beginPath(); ctxC.moveTo(26, 46 + breath); ctxC.lineTo(tipX, tipY); ctxC.stroke()
   ctxC.strokeStyle = 'rgba(255,255,255,.75)'; ctxC.lineWidth = 0.5
   ctxC.beginPath(); ctxC.moveTo(tipX, tipY); ctxC.lineTo(tipX, bobY); ctxC.stroke()
   px(tipX - 1, bobY, 3, 2, '#e74c3c'); px(tipX - 1, bobY + 2, 3, 1, '#ffffff')
+  if (bobbing && t % 40 === 0) rings.push({ r: 1, a: 0.8, d: 0 })
+  // riak air
+  rings = rings.filter((rg) => rg.a > 0)
+  for (const rg of rings) {
+    if (rg.d > 0) { rg.d -= 1; continue }
+    rg.r += 0.35; rg.a -= 0.02
+    ctxC.strokeStyle = `rgba(230,250,255,${Math.max(0, rg.a).toFixed(2)})`; ctxC.lineWidth = 0.6
+    ctxC.beginPath(); ctxC.ellipse(tipX, WATER + 2, rg.r * 2.2, rg.r * 0.6, 0, 0, Math.PI * 2); ctxC.stroke()
+  }
   if (bobbing) px(tipX - 4 + Math.random() * 8, WATER + 3 + Math.random() * 6, 1, 1, '#ffffff')
   requestAnimationFrame(frame)
 }
+updateClock(); setInterval(updateClock, 60000)
 frame()
+
+/* ---------- papan peringkat: data dari /api/leaderboard/stream (real-time), cadangan polling ---------- */
+let rankData = null, rankSrc = null, rankTimer = null
+// Avatar pixel dari ID pemain (simetris 4 kolom), tiap pemain punya pola dan warna sendiri
+function avatarSvg(id) {
+  const bits = parseInt(String(id).slice(0, 8), 16) >>> 0
+  const hue = bits % 360
+  const on = (x, y) => ((bits >>> ((x < 4 ? x : 7 - x) * 8 + y)) & 1) === 1
+  return gridSvg(8, 8, (x, y) => (on(x, y) ? `hsl(${hue} 70% 55%)` : null))
+}
+function rankCard(r, isMe) {
+  const pct = Math.round((r.progress || 0) * 100)
+  const best = r.best ? `<span class="rk-best rar-${esc(r.best.rarity)}">${esc(r.best.name)}</span>` : '<span class="muted">belum ada ikan</span>'
+  const cls = 'rk-card' + (isMe ? ' me' : '') + (r.rank <= 3 ? ' top t' + r.rank : '')
+  return `<div class="${cls}"><div class="rk-pos">${r.rank}</div><div class="rk-av">${avatarSvg(r.id)}</div>`
+    + `<div class="rk-body"><div class="rk-top"><b class="rk-name">${esc(r.name)}${isMe ? ' <i>(kamu)</i>' : ''}</b><span class="rk-lv">Lv ${r.level}</span></div>`
+    + `<div class="rk-xp"><div style="width:${pct}%"></div></div>`
+    + `<div class="rk-stat"><span>XP ${r.xp}</span><span>${r.species} jenis</span><span>${r.kg} kg</span><span>${usd(r.money)}</span></div>`
+    + `<div class="rk-bestrow">${best}</div></div></div>`
+}
+function renderRank() {
+  const d = rankData
+  if (!d) { $('rankList').innerHTML = '<p class="muted">Memuat papan peringkat...</p>'; return }
+  setBind('rankShort', d.me ? `#${d.me.rank} dari ${d.total}` : `${d.total} pemain`)
+  $('rankInfo').textContent = `${d.total} pemancing · update otomatis`
+  $('rankMe').innerHTML = d.me ? `<div class="rk-label">Posisi kamu</div>${rankCard(d.me, true)}` : '<p class="muted">Kamu belum punya progres. Lempar pancing dulu!</p>'
+  $('rankList').innerHTML = d.rows.length ? d.rows.map((r) => rankCard(r, !!d.me && d.me.id === r.id)).join('') : '<p class="muted">Belum ada pemancing.</p>'
+}
+function setRank(d) { rankData = d; renderRank() }
+async function pollRank() {
+  const r = await api('/api/leaderboard')
+  if (r.status === 200) setRank(r.data)
+}
+function startRank() {
+  if (rankSrc || !window.EventSource) return
+  rankSrc = new EventSource('/api/leaderboard/stream')
+  rankSrc.addEventListener('board', (e) => setRank(JSON.parse(e.data)))
+  rankTimer ??= setInterval(pollRank, 20000) // cadangan kalau stream tertahan proxy
+  pollRank()
+}
 
 /* ---------- navigasi layar ---------- */
 function go(name) {
+  const w = $('wipe'); w.classList.remove('run'); void w.offsetWidth; w.classList.add('run')
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === name))
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name))
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name || (name === 'rank' && b.dataset.tab === 'profil')))
   if (name === 'shop') loadShop()
+  if (name === 'dex') renderDex()
+  if (name === 'rank') renderRank()
 }
 document.querySelectorAll('[data-tab]').forEach((el) => { el.onclick = () => go(el.dataset.tab) })
 
 /* ---------- status pemain ---------- */
-let lastInvSig = ''
 async function loadState() {
   const { status, data } = await api('/api/state')
   if (status === 401) {
@@ -353,33 +526,54 @@ async function loadState() {
   $('xpFill').style.width = Math.floor((data.levelProgress || 0) * 100) + '%'
   $('xpTxt').textContent = data.levelProgress >= 1 ? 'Level maksimal' : `Total ${data.levelTotal} ikan · level ${data.level + 1} butuh ${data.levelNext - data.levelTotal} ikan lagi`
   loadShop()
-  const sig = JSON.stringify([data.money, data.groups])
-  if (sig !== lastInvSig) { lastInvSig = sig; $('invImg').src = '/api/inventory.png?v=' + Date.now() }
+  renderBag(data.groups)
+  renderDex()
+  startRank()
+  return true
+}
+
+// Tas: kartu ikan per jenis, data sama dengan inventory (groups)
+function renderBag(groups) {
   const inv = $('inv')
   inv.innerHTML = ''
-  if (!data.groups.length) inv.innerHTML = '<div class="muted" style="margin-top:8px">Belum ada ikan. Lempar dulu!</div>'
-  for (const g of data.groups) {
-    const row = document.createElement('div')
-    row.className = 'inv-item'
-    row.innerHTML = `<span class="tap">${esc(g.name)} <span class="muted">x${g.count}</span></span>`
-    const qty = document.createElement('input')
-    qty.type = 'number'; qty.min = 1; qty.max = g.count; qty.value = 1
-    qty.style.width = '56px'
-    const sell = document.createElement('button')
-    sell.textContent = 'Jual'
-    sell.className = 'ghost'
-    sell.onclick = async () => {
-      sell.disabled = true
-      const r = await api('/api/sell', { name: g.name, qty: Number(qty.value) })
-      if (r.status === 200) { sfx('sell'); showMsg(`Terjual ${r.data.count} ekor ${r.data.name}. Dapat ${usd(r.data.total)}.`, 'var(--ok)') }
-      else showMsg('Gagal jual. Jumlah ikan kamu kurang atau coba lagi.', 'var(--bad)')
-      await loadState()
-    }
-    row.append(qty, sell)
-    row.firstElementChild.onclick = () => openInv(g)
-    inv.appendChild(row)
+  let total = 0, kg = 0
+  for (const g of groups) { total += g.count; kg += g.kg }
+  $('bagKinds').textContent = groups.length
+  $('bagTotal').textContent = total
+  $('bagKg').textContent = (Math.round(kg * 10) / 10) + ' kg'
+  if (!groups.length) { inv.innerHTML = '<p class="muted bag-empty">Belum ada ikan. Lempar dulu!</p>'; return }
+  for (const g of groups) {
+    const card = document.createElement('div')
+    card.className = 'fcard rar-' + g.rarity
+    card.innerHTML = `<span class="fcnt">x${g.count}</span><div class="fart">${fishArt(g.name, g.rarity, false)}</div><div class="fname">${esc(g.name)}</div><div class="frar">${esc(g.rarity)}</div>`
+    card.onclick = () => openInv(g)
+    inv.appendChild(card)
   }
-  return true
+}
+
+// Fishdex: ikan yang sudah pernah ditangkap berwarna, yang belum jadi bayangan
+function renderDex() {
+  const have = new Map((lastState?.groups || []).map((g) => [g.name, g]))
+  const found = FISHDEX.filter((f) => have.has(f[0])).length
+  $('dexCount').textContent = `${found} / ${FISHDEX.length} ditemukan`
+  $('dexBar').style.width = Math.round(found / FISHDEX.length * 100) + '%'
+  setBind('dexShort', `${found}/${FISHDEX.length}`)
+  const grid = $('dexGrid')
+  grid.innerHTML = ''
+  for (const f of FISHDEX) {
+    const [name, rarity] = f
+    const g = have.get(name)
+    const tile = document.createElement('div')
+    tile.className = `dex-tile rar-${rarity}` + (g ? '' : ' locked')
+    tile.innerHTML = `<div class="dex-art">${fishArt(name, rarity, !g)}</div><div class="dex-name">${g ? esc(name) : '???'}</div><div class="dex-rar">${esc(rarity)}${g ? ' · x' + g.count : ''}</div>`
+    tile.onclick = () => openDexItem(f, g)
+    grid.appendChild(tile)
+  }
+}
+function openDexItem([name, rarity, min, max], g) {
+  const art = `<div class="dexbig">${fishArt(name, rarity, !g)}</div>`
+  if (!g) return openDetail('???', art + kv('Rarity', rarity) + '<p class="muted">Belum pernah kamu tangkap. Terus mancing!</p>')
+  openDetail(name, art + kv('Rarity', rarity) + kv('Jumlah', g.count + ' ekor') + kv('Total berat', g.kg + ' kg') + kv('Berat', min + ' – ' + max + ' kg') + kv('Harga', usd(PER_KG[rarity]) + ' per kg'))
 }
 
 let toastT = 0, msgT = 0
@@ -420,7 +614,17 @@ function openStat(k) {
 }
 document.querySelectorAll('[data-k]').forEach((el) => { el.onclick = () => openStat(el.dataset.k) })
 function openInv(g) {
-  openDetail(g.name, kv('Rarity', g.rarity) + kv('Jumlah', g.count + ' ekor') + kv('Total berat', Math.round(g.kg * 10) / 10 + ' kg') + kv('Rata-rata', Math.round(g.kg / g.count * 10) / 10 + ' kg') + '<p class="muted">Jual lewat kolom Jual di layar Tas.</p>')
+  openDetail(g.name, kv('Rarity', g.rarity) + kv('Jumlah', g.count + ' ekor') + kv('Total berat', Math.round(g.kg * 10) / 10 + ' kg') + kv('Rata-rata', Math.round(g.kg / g.count * 10) / 10 + ' kg')
+    + `<div class="sellRow"><input id="sellQty" type="number" min="1" max="${g.count}" value="1"><button id="sellBtn" class="btn">Jual</button></div>`)
+  $('sellBtn').onclick = async () => {
+    const b = $('sellBtn')
+    b.disabled = true
+    const r = await api('/api/sell', { name: g.name, qty: Number($('sellQty').value) })
+    $('detail').classList.add('hidden')
+    if (r.status === 200) { sfx('sell'); showMsg(`Terjual ${r.data.count} ekor ${r.data.name}. Dapat ${usd(r.data.total)}.`, 'var(--ok)') }
+    else showMsg('Gagal jual. Jumlah ikan kamu kurang atau coba lagi.', 'var(--bad)')
+    await loadState()
+  }
 }
 function openShopItem(it) {
   const act = it.owned ? '<button disabled>Dimiliki</button>' : (it.permanent ? '' : '<input id="bQty" type="number" min="1" max="' + it.stock + '" value="1" style="width:60px">') + (it.owned ? '' : '<button id="bBuy" class="ghost"' + (it.stock < 1 ? ' disabled' : '') + '>Beli</button>')
@@ -443,8 +647,8 @@ async function loadShop() {
   grid.className = 'gshop'
   for (const it of data.items) {
     const tile = document.createElement('div')
-    tile.className = 'gtile' + (it.owned ? ' owned' : '')
-    tile.innerHTML = (ITEM_ART[it.id] || ITEM_ART.auto) + (it.owned ? CHECK_SVG : (it.stock > 0 ? `<span class="gbadge">${it.stock}</span>` : ''))
+    tile.className = 'gtile' + (it.owned ? ' owned' : '') + (it.rarity ? ' rar-' + it.rarity : '')
+    tile.innerHTML = (ITEM_ART[it.id] || ITEM_ART.auto) + (it.owned ? OWN_BADGE : (it.stock > 0 ? `<span class="gbadge">${it.stock}</span>` : ''))
     tile.onclick = () => openShopItem(it)
     grid.appendChild(tile)
   }
@@ -556,14 +760,16 @@ function playCatch(it) {
     parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: F.col[i % F.col.length], r: 2 + Math.random() * 3 })
   }
   flash = F.flash; shake = F.shake
-  if (BIG_RARITY.includes(it.rarity)) jumpFish(F.col)
+  sceneSplash()
+  if (BIG_RARITY.includes(it.rarity)) jumpFish(F.col, it.name)
   sfx('catch:' + it.rarity)
   if (!F.label) return
   const b = $('banner')
   b.innerHTML = ''
+  const art = document.createElement('div'); art.style.cssText = 'width:96px;margin:0 auto 6px'; art.innerHTML = fishArt(it.name, it.rarity, false)
   const t1 = document.createElement('div'); t1.style.cssText = `font-size:24px;color:${F.col[0]}`; t1.textContent = F.label + '!'
   const t2 = document.createElement('div'); t2.style.cssText = 'font-size:14px;color:#fff;margin-top:4px'; t2.textContent = `${it.name} · ${it.kg} kg`
-  b.append(t1, t2)
+  b.append(art, t1, t2)
   b.classList.remove('hidden'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''
   clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.add('hidden'), F.ms)
 }
@@ -571,14 +777,14 @@ function playCatch(it) {
 const BIG_RARITY = ['Legendary', 'Mythic', 'Secret', 'Celestial']
 let jumpers = []
 const fishCache = new Map()
-function fishCellsFor(col) {
-  if (fishCache.has(col[0])) return fishCache.get(col[0])
-  const f = fishCell(col), list = []
+function fishCellsFor(name) {
+  if (fishCache.has(name)) return fishCache.get(name)
+  const f = spriteCell(name), list = []
   for (let y = 0; y < 14; y++) for (let x = 0; x < 24; x++) { const c = f(x, y); if (c) list.push({ x, y, c }) }
-  fishCache.set(col[0], list)
+  fishCache.set(name, list)
   return list
 }
-function jumpFish(col) { jumpers.push({ t0: performance.now(), ms: 2600, col, stage: 0 }) }
+function jumpFish(col, name) { jumpers.push({ t0: performance.now(), ms: 2600, col, name, stage: 0 }) }
 function waterSplash(x, y, col) {
   for (let i = 0; i < 60; i++) {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sp = 3 + Math.random() * 7
@@ -598,7 +804,7 @@ function drawJumpers() {
     if (J.stage === 0 && p > 0.04) { J.stage = 1; waterSplash(x, waterY, J.col) }
     if (J.stage === 1 && p > 0.96) { J.stage = 2; waterSplash(x, waterY, J.col) }
     fxc.save(); fxc.translate(x, y); fxc.rotate(ang)
-    for (const c of fishCellsFor(J.col)) {
+    for (const c of fishCellsFor(J.name)) {
       fxc.fillStyle = c.c
       fxc.fillRect(-FW / 2 + c.x * cell, -FH / 2 + c.y * cell, cell + 0.5, cell + 0.5)
     }
