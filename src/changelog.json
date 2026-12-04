@@ -1,5 +1,20 @@
 [
   {
+    "title": "Perubahan login game",
+    "items": [
+      "Perintah !gamelogin sudah dihapus.",
+      "Login game sekarang pakai akun web: daftar username dan sandi di halaman game."
+    ]
+  },
+  {
+    "title": "Login akun dan sandi untuk game web",
+    "items": [
+      "Game web (Mancing di Kampas) sekarang bisa daftar akun dengan username dan sandi.",
+      "Akun web mulai dari nol, data ikan dan saldo tidak ikut dari WhatsApp.",
+      "Sekali masuk, HP tetap login sampai 180 hari."
+    ]
+  },
+  {
     "title": "Suki Suki muncul tiap 3 jam",
     "items": [
       "Ikan Celestial Suki Suki muncul tiap 3 jam (WIB) selama 30 menit.",

@@ -14,7 +14,6 @@ import { ITEMS, drawGacha, getInventory, grantItem, rewardStreak, useItem } from
 import { buyItem, giveShopItem, fish, fishCollection, fishInfoText, fishLeaderboardRows, fishLeaderboardText, fishdexText, fishValue, gearStatus, levelInfoFor, sellFish, setPlayerName, stealFish, useJimat } from './fishing.js'
 import { renderInventoryCard, renderGear, renderShop, renderShopInfo, renderFishdex, renderLeaderboard, renderLevel } from './inventory-card.js'
 import { SHOP, SHOP_ORDER, findShopItem, restockLabel, shopInfoText } from './shop.js'
-import { issueLoginCode, GAME_URL } from './game-api.js'
 import { fmtRate, fmtUsd, parseQty } from './money.js'
 import { ANNOUNCE_RARITY, catchImage } from './catch-card.js'
 import { isAutoRunning, startAuto, stopAuto } from './autofish.js'
@@ -831,7 +830,7 @@ if (!botAdmin || !botAdmin.admin) {
         continue
       }
 
-      if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan', '!gamelogin'].includes(streakCmd)) {
+      if (['!fish', '!fishdex', '!fishinfo', '!fishleaderboard', '!jualikan'].includes(streakCmd)) {
         const fishKey = `${jid}|${sender || jid}`
         const arg = text.trim().slice(streakCmd.length).trim()
         await setPlayerName(fishKey, msg.pushName)
@@ -860,10 +859,6 @@ if (!botAdmin || !botAdmin.admin) {
               await send(jid, { text: '🩲 Bonus! Kamu juga dapat *Sempak Akbar Maling*. Pakai !colongikan @member untuk mencuri ikan orang.' })
             }
           }
-        } else if (streakCmd === '!gamelogin') {
-          const code = issueLoginCode(fishKey)
-          await send(jid, { text: '🎮 Kode login game sudah dikirim ke chat pribadi kamu.' })
-          await send(sender || jid, { text: `🎮 *GAME MANCING*\n\nKode login: *${code}*\nBerlaku 5 menit, sekali pakai.\nBuka: ${GAME_URL}\n\nKode ini untuk progres mancing di grup tempat kamu ketik !gamelogin.` })
         } else if (streakCmd === '!fishdex') {
           try {
             const png = await renderFishdex({ name: msg.pushName || bare(sender || jid) })

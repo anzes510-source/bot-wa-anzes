@@ -20,11 +20,16 @@
     <p class="muted">Petualangan memancing di tepi danau</p>
   </div>
   <div class="panel dialog">
-    <p>Masukkan kode login dari bot.</p>
-    <p class="muted">Ketik <b>!gamelogin</b> di grup tempat kamu mancing. Kode dikirim ke chat pribadi, berlaku 5 menit.</p>
+    <p>Masuk atau daftar akun baru.</p>
     <div class="codeRow">
-      <input id="code" type="text" maxlength="6" inputmode="numeric" placeholder="000000">
+      <input id="user" class="acc" type="text" maxlength="16" autocomplete="username" placeholder="username">
+    </div>
+    <div class="codeRow">
+      <input id="pass" class="acc" type="password" maxlength="100" autocomplete="current-password" placeholder="sandi">
+    </div>
+    <div class="codeRow">
       <button id="loginBtn" class="btn">Masuk</button>
+      <button id="regBtn" class="btn">Daftar</button>
     </div>
     <p id="loginMsg" class="muted"></p>
   </div>

@@ -57,6 +57,8 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
   })
 }
 
+let pairingAsked = false
+
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth')
   // Versi WhatsApp Web terbaru. Kalau gagal ambil, Baileys pakai versi bawaannya.
@@ -85,7 +87,8 @@ async function start() {
   sock.ev.on('creds.update', saveCreds)
 
   // Login tanpa QR: kode pairing 8 digit dicetak di console (WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon)
-  if (!state.creds.registered) {
+  if (!state.creds.registered && !pairingAsked) {
+    pairingAsked = true
     setTimeout(async () => {
       try {
         const code = await sock.requestPairingCode(MY_NUMBER)
@@ -123,7 +126,9 @@ async function start() {
     if (connection === 'close') {
       sockOpen = false
       const code = lastDisconnect?.error?.output?.statusCode
-      if (code !== DisconnectReason.loggedOut) {
+      if (!state.creds.registered && code === 408) {
+        console.log('[PAIRING] Kode kedaluwarsa sebelum dimasukkan. Jalankan ulang app untuk kode baru.')
+      } else if (code !== DisconnectReason.loggedOut) {
         console.log(`Connection closed (kode ${code ?? '-'}: ${lastDisconnect?.error?.message ?? '-'}). Reconnecting...`)
         start()
       } else {

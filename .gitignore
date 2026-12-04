@@ -3,3 +3,5 @@ auth/
 bin/plain-*.bin
 bin/inner.bin
 *.bak
+game-sessions.json
+game-accounts.json

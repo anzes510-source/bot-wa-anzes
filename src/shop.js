@@ -5,7 +5,7 @@ import { fmtUsd } from './money.js'
 export const SHOP = {
   auto: {
     name: 'Auto Fishing',
-    price: 15000,
+    price: 10000,
     unit: '',
     permanent: true,
     icon: 'bolt',

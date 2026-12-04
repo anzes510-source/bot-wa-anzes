@@ -16,7 +16,7 @@
 
 ## Game web (Mancing Pixel)
 - Folder game/ (index.html, style.css, app.js, world.js, sprites.js, sw.js, manifest.json). Dibaca ulang tiap request. Perubahan src/game-api.js butuh restart.
-- Login game HANYA lewat !gamelogin di grup: kode 6 digit via DM (5 menit), sesi cookie gsid 24 jam. Tanpa login 401.
+- Login game HANYA lewat akun web (username + sandi). !gamelogin SUDAH DIHAPUS. Tanpa login 401.
 - API src/game-api.js: /api/state, /api/shop, /api/buy, /api/jimat, /api/sell, /api/cast, /api/auto(/start|/stop), /api/inventory.png, /api/leaderboard (+/stream SSE), /api/logout.
 - Papan peringkat: src/fishing.js globalLeaderboard(). FISHDEX dan PER_KG di app.js disalin dari src/fishing.js; ikan baru harus diupdate manual (juga SPR_ART di sprites.js, FISH_LIST di fishing.js).
 - TAB DUNIA v2 (open world): game/world.js ditulis ulang. Peta 120x80 tile, TS 16, viewport 400x225 (canvas #worldCv, CSS aspect 16/9). Peta dari seed tetap di gen().
@@ -30,3 +30,7 @@
 - Folder apk/: package id.kiospanel.mancingpixel, label "Mancing di Kampas", WebView ke https://leon.kiospanel.my.id/.
 - Build: `sh apk/build.sh` -> mancing-di-kampas.apk di root. JDK dan SDK di tools/ (jangan di-backup GitHub).
 - Backup: backup-sebelum-*/ di root.
+- Pairing: index.js sekarang minta kode HANYA sekali per run (flag pairingAsked). Kode 408 saat belum terdaftar = app berhenti loop, jalankan ulang untuk kode baru. Sebelumnya setiap reconnect minta kode baru sampai logout.
+- Sesi lama yang logout dipindah ke backup-sebelum-logout-*/ dan backup-sebelum-pairing-gagal-*/ (jangan dihapus).
+- LOGIN GAME TAHAN LAMA: sesi gsid berlaku 180 hari (SESSION_MS di src/game-api.js), disimpan di game-sessions.json (diabaikan GitHub, jangan dibackup). Backup: backup-sebelum-login-tahan-lama/. Logout menghapus sesi dari file.
+- LOGIN WEB AKUN: daftar/masuk pakai username + sandi (/api/register, /api/login dengan username). Akun di game-accounts.json (scrypt, gitignore + abaikan GitHub). Key pemain web = web|username, terpisah dari data WA (src/fishing.json tidak disentuh). Backup: backup-sebelum-akun-sandi/. !gamelogin sudah dihapus (backup: backup-sebelum-hapus-gamelogin/).

@@ -669,12 +669,20 @@ async function buyShop(it, b) {
 }
 
 /* ---------- login dan aksi ---------- */
-$('loginBtn').onclick = async () => {
+async function doAuth(path) {
   ctx()
-  const r = await api('/api/login', { code: $('code').value.trim() })
-  if (r.status === 200) { $('loginMsg').textContent = ''; await loadState() }
-  else $('loginMsg').textContent = r.status === 429 ? 'Terlalu banyak percobaan. Tunggu 10 menit.' : 'Kode salah atau sudah kadaluarsa.'
+  const r = await api(path, { username: $('user').value.trim().toLowerCase(), password: $('pass').value })
+  if (r.status === 200) { $('loginMsg').textContent = ''; $('pass').value = ''; await loadState(); return }
+  const msg = {
+    429: 'Terlalu banyak percobaan. Tunggu 10 menit.',
+    409: 'Username sudah dipakai.',
+    400: 'Username 3-16 huruf, angka atau _. Sandi minimal 6 karakter.',
+    401: 'Username atau sandi salah.',
+  }
+  $('loginMsg').textContent = msg[r.status] || 'Gagal. Coba lagi.'
 }
+$('loginBtn').onclick = () => doAuth('/api/login')
+$('regBtn').onclick = () => doAuth('/api/register')
 
 $('castBtn').onclick = async () => {
   if (busy || Date.now() < cooldownUntil) return

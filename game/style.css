@@ -18,6 +18,7 @@ button:disabled{background:#4a5a6a;color:#c8d4e0;border-color:#2a3644;box-shadow
 .iconbtn{padding:6px 10px;font-size:12px}
 input[type=number],input[type=text]{font-family:inherit;background:#0a1422;color:var(--txt);border:2px solid #3c5a8c;border-radius:6px;padding:7px;width:70px}
 #code{width:160px;font-size:20px;letter-spacing:4px;text-align:center}
+.acc{width:220px;font-size:16px;padding:8px}
 input[type=range]{accent-color:var(--gold);width:140px}
 .codeRow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 

@@ -193,7 +193,7 @@ function startCast(tx, ty) {
 function castError(r) {
   if (r.status === 429 && r.data.error === 'limit') return [`Batas harian ${r.data.max} lemparan sudah habis. Reset tiap 4 jam.`, 'var(--acc)']
   if (r.status === 429) return ['Sabar, tunggu 3 detik.', 'var(--acc)']
-  if (r.status === 401) return ['Sesi habis, login ulang lewat !gamelogin.', 'var(--bad)']
+  if (r.status === 401) return ['Sesi habis, silakan masuk lagi.', 'var(--bad)']
   if (r.status !== 200) return ['Gagal melempar. Coba lagi.', 'var(--bad)']
   return null
 }

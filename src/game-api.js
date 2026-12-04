@@ -1,9 +1,10 @@
 // Server kecil untuk game pixel mancing (folder game/). Data progres diambil dan diubah lewat fungsi
 // di src/fishing.js yang sama dengan command WhatsApp, jadi saldo, ikan dan batas harian tetap satu.
-// Login: member ketik !gamelogin di grup, bot kirim kode 6 digit lewat chat pribadi, kode berlaku 5 menit.
+// Login: username + sandi akun web (/api/register, /api/login).
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { extname, normalize, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fish, gearStatus, fishCollection, levelInfoFor, sellFish, fishValue, spawnInfo, EVENT_FISH, buyItem, useJimat, globalLeaderboard, playerId, dataEvents } from './fishing.js'
@@ -15,24 +16,48 @@ import { renderInventoryCard, renderShop } from './inventory-card.js'
 try { process.loadEnvFile() } catch {} // baca .env (GAME_PASSWORD, GAME_KEY) kalau belum dimuat
 export const GAME_URL = process.env.GAME_URL || 'https://leon.kiospanel.my.id'
 const GAME_DIR = fileURLToPath(new URL('../game/', import.meta.url))
-const CODE_MS = 5 * 60000
-const SESSION_MS = 24 * 3600000
-const codes = new Map() // kode -> { key, exp }
+const SESSION_MS = 180 * 24 * 3600000 // login tahan 180 hari, cukup sekali login di HP
+const SESSION_FILE = fileURLToPath(new URL('../game-sessions.json', import.meta.url)) // sesi disimpan supaya tidak hilang saat bot restart
 const sessions = new Map() // token -> { key, exp }
+
+function loadSessions() {
+  try {
+    const o = JSON.parse(readFileSync(SESSION_FILE, 'utf8'))
+    for (const [t, s] of Object.entries(o)) if (s && s.exp > Date.now()) sessions.set(t, s)
+  } catch {}
+}
+
+function saveSessions() {
+  const o = {}
+  for (const [t, s] of sessions) if (s.exp > Date.now()) o[t] = s
+  try { writeFileSync(SESSION_FILE, JSON.stringify(o)) } catch (err) { console.log('[GAME] simpan sesi gagal:', err.message) }
+}
+loadSessions()
+
+// Akun web (username + sandi). Pemain web terpisah dari pemain WA: key = web|username, data mulai dari nol.
+const ACCOUNTS_FILE = fileURLToPath(new URL('../game-accounts.json', import.meta.url))
+let accounts = {}
+try { accounts = JSON.parse(readFileSync(ACCOUNTS_FILE, 'utf8')) } catch {}
+const USER_RE = /^[a-z0-9_]{3,16}$/
+function saveAccounts() {
+  try { writeFileSync(ACCOUNTS_FILE, JSON.stringify(accounts)) } catch (err) { console.log('[GAME] simpan akun gagal:', err.message) }
+}
+function hashPass(pass, salt) { return scryptSync(pass, salt, 64).toString('hex') }
+function checkPass(pass, acc) {
+  const h = Buffer.from(hashPass(pass, acc.salt), 'hex')
+  const want = Buffer.from(acc.hash, 'hex')
+  return h.length === want.length && timingSafeEqual(h, want)
+}
+function startSession(res, key) {
+  const token = randomBytes(32).toString('hex')
+  sessions.set(token, { key, exp: Date.now() + SESSION_MS })
+  saveSessions()
+  res.setHeader('Set-Cookie', `gsid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}`)
+}
 const failsByIp = new Map() // ip -> { n, reset }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/manifest+json; charset=utf-8' }
 
 const autoQueue = new Map() // key -> [item] tangkapan Auto Fishing yang belum dikirim ke halaman game
-
-// Dipanggil dari !gamelogin. Satu kode aktif per member, kode lama dihapus.
-export function issueLoginCode(key) {
-  for (const [c, v] of codes) if (v.key === key) codes.delete(c)
-  let code
-  do code = String(100000 + Math.floor(Math.random() * 900000))
-  while (codes.has(code))
-  codes.set(code, { key, exp: Date.now() + CODE_MS })
-  return code
-}
 
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -86,22 +111,37 @@ async function leaderboardPayload(myId) {
 }
 
 async function handleApi(req, res, path) {
+  // daftar akun web baru
+  if (path === '/api/register' && req.method === 'POST') {
+    const { username, password } = await readBody(req).catch(() => ({}))
+    const u = String(username || '').trim().toLowerCase()
+    const p = String(password || '')
+    if (!USER_RE.test(u)) return sendJson(res, 400, { error: 'username' })
+    if (p.length < 6 || p.length > 100) return sendJson(res, 400, { error: 'password' })
+    if (accounts[u]) return sendJson(res, 409, { error: 'taken' })
+    const salt = randomBytes(16).toString('hex')
+    accounts[u] = { salt, hash: hashPass(p, salt), key: `web|${u}` }
+    saveAccounts()
+    startSession(res, accounts[u].key)
+    return sendJson(res, 200, { ok: true })
+  }
+
+  // masuk: pakai username + sandi
   if (path === '/api/login' && req.method === 'POST') {
     const ip = ipOf(req)
     const f = failsByIp.get(ip)
     if (f && f.reset > Date.now() && f.n >= 10) return sendJson(res, 429, { error: 'many' })
-    const { code } = await readBody(req).catch(() => ({}))
-    const c = codes.get(String(code || '').trim())
-    if (!c || c.exp < Date.now()) {
+    const body = await readBody(req).catch(() => ({}))
+    let key = null
+    const acc = accounts[String(body.username || '').trim().toLowerCase()]
+    if (acc && checkPass(String(body.password || ''), acc)) key = acc.key
+    if (!key) {
       const cur = failsByIp.get(ip) && failsByIp.get(ip).reset > Date.now() ? failsByIp.get(ip) : { n: 0, reset: Date.now() + 10 * 60000 }
       cur.n += 1
       failsByIp.set(ip, cur)
       return sendJson(res, 401, { error: 'badcode' })
     }
-    codes.delete(String(code).trim())
-    const token = randomBytes(32).toString('hex')
-    sessions.set(token, { key: c.key, exp: Date.now() + SESSION_MS })
-    res.setHeader('Set-Cookie', `gsid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`)
+    startSession(res, key)
     return sendJson(res, 200, { ok: true })
   }
 
@@ -109,6 +149,7 @@ async function handleApi(req, res, path) {
   if (path === '/api/logout' && req.method === 'POST') {
     const m = (req.headers.cookie || '').match(/(?:^|;\s*)gsid=([a-f0-9]{64})/)
     if (m) sessions.delete(m[1])
+    saveSessions()
     res.setHeader('Set-Cookie', 'gsid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     return sendJson(res, 200, { ok: true })
   }
