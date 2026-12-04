@@ -25,6 +25,7 @@ import { CATEGORIES, categoryOf, featuresText, isCategoryOn, loadGroupFeatures, 
 import { CLEAN_GROUP, clearGroup } from './autoclean.js'
 import { latestUpdateText } from './update-notes.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listActiveGroups, listGranted, loadAccess, revokeUser } from './access.js'
+import { runGemini } from './gemini-cmd.js'
 
 // Stiker WebP animasi harus diberi flag isAnimated, kalau tidak WhatsApp menampilkannya sebagai diam (Baileys tidak mendeteksi sendiri)
 function isAnimatedWebp(buf) {
@@ -195,6 +196,20 @@ async function saveMutedMembers() {
           await new Promise((r) => setTimeout(r, 1000))
         }
         await send(jid, { text: `Update terkirim ke ${sent} dari ${targets.length} grup.` })
+        continue
+      }
+      // !gemini: owner saja, Gemini CLI mengerjakan tugas coding di project
+      if (firstWord === '!gemini') {
+        console.log('[GEMINI] perintah masuk | chat:', jid, '| owner:', isOwner(msg.key))
+        if (!isOwner(msg.key)) continue
+        const prompt = text.trim().slice('!gemini'.length).trim()
+        if (!prompt) {
+          await send(jid, { text: 'Format: !gemini <perintah>\nContoh: !gemini tambah perintah !halo yang balas Halo!' })
+          continue
+        }
+        await send(jid, { text: 'Gemini sedang mengerjakan, tunggu sebentar...' })
+        const reply = await runGemini(prompt)
+        await send(jid, { text: reply })
         continue
       }
       if (botCmd === '!tutupbot' || botCmd === '!bukabot') {
