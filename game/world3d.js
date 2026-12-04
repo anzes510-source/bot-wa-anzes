@@ -118,12 +118,28 @@ function figure(shirt) {
   const legL = pivot(g, -0.12, 0.45, 0), legR = pivot(g, 0.12, 0.45, 0)
   part(legL, '#2b2b3d', 0.22, 0.45, 0.22, 0, -0.225, 0); part(legR, '#2b2b3d', 0.22, 0.45, 0.22, 0, -0.225, 0)
   part(legL, '#221a14', 0.24, 0.1, 0.26, 0, -0.43, 0.02); part(legR, '#221a14', 0.24, 0.1, 0.26, 0, -0.43, 0.02) // sepatu
+  part(legL, '#f4f4f4', 0.1, 0.02, 0.02, 0, -0.39, 0.16); part(legR, '#f4f4f4', 0.1, 0.02, 0.02, 0, -0.39, 0.16) // tali sepatu
+  part(legR, '#23233a', 0.12, 0.1, 0.02, 0, -0.12, 0.115) // saku celana
   part(g, shirt, 0.5, 0.5, 0.3, 0, 0.7, 0)
+  const sh = new THREE.Color(shirt).offsetHSL(0, 0, 0.1).getHexString()
+  part(g, '#3b2b1e', 0.52, 0.09, 0.32, 0, 0.47, 0) // ikat pinggang
+  part(g, '#d4b05a', 0.1, 0.08, 0.02, 0, 0.47, 0.165) // gesper
+  part(g, '#' + sh, 0.14, 0.14, 0.02, -0.12, 0.78, 0.16) // saku baju
+  part(g, '#f4f4f4', 0.16, 0.05, 0.02, 0, 0.94, 0.16) // kerah
+  part(g, '#f4f4f4', 0.03, 0.03, 0.01, 0, 0.82, 0.16); part(g, '#f4f4f4', 0.03, 0.03, 0.01, 0, 0.7, 0.16) // kancing baju
   const armL = pivot(g, -0.33, 0.92, 0), armR = pivot(g, 0.33, 0.92, 0)
   part(armL, '#f2c6a0', 0.16, 0.45, 0.16, 0, -0.22, 0); part(armR, '#f2c6a0', 0.16, 0.45, 0.16, 0, -0.22, 0)
+  part(armL, shirt, 0.2, 0.2, 0.2, 0, -0.1, 0); part(armR, shirt, 0.2, 0.2, 0.2, 0, -0.1, 0) // lengan baju
+  part(armL, '#8a8f99', 0.18, 0.08, 0.18, 0, -0.36, 0) // jam tangan
   part(g, '#f2c6a0', 0.4, 0.4, 0.4, 0, 1.15, 0)
   part(g, '#3a2a1a', 0.42, 0.12, 0.42, 0, 1.38, 0) // rambut
   part(g, '#2a1a10', 0.07, 0.09, 0.03, -0.1, 1.17, 0.205); part(g, '#2a1a10', 0.07, 0.09, 0.03, 0.1, 1.17, 0.205) // mata
+  part(g, '#ffffff', 0.025, 0.03, 0.01, -0.085, 1.2, 0.214); part(g, '#ffffff', 0.025, 0.03, 0.01, 0.115, 1.2, 0.214) // kilau mata
+  part(g, '#3a2a1a', 0.44, 0.1, 0.06, 0, 1.3, 0.2) // poni
+  part(g, '#f2c6a0', 0.05, 0.1, 0.1, -0.22, 1.15, 0); part(g, '#f2c6a0', 0.05, 0.1, 0.1, 0.22, 1.15, 0) // telinga
+  part(g, '#e9b48c', 0.05, 0.07, 0.04, 0, 1.13, 0.21) // hidung
+  part(g, '#f08a8a', 0.08, 0.05, 0.01, -0.15, 1.1, 0.205); part(g, '#f08a8a', 0.08, 0.05, 0.01, 0.15, 1.1, 0.205) // pipi
+  part(g, '#b5563f', 0.1, 0.025, 0.01, 0, 1.06, 0.205) // mulut
   scene.add(g)
   return { g, legL, legR, armL, armR }
 }
@@ -147,8 +163,83 @@ function animalGroup(a) {
   return g
 }
 
+// ---------- pancing: gagang di tangan kanan, ayunan saat melempar, tali dan pelampung ----------
+function castFx(f) {
+  if (!f.rod) {
+    const hand = pivot(f.armR, 0, -0.42, 0.05) // tangan kanan
+    hand.rotation.x = -0.5
+    part(hand, '#7a5230', 0.06, 0.06, 1.3, 0, 0, 0.65) // batang pancing
+    part(hand, '#444a55', 0.1, 0.1, 0.16, 0, 0, 0.02) // gulungan
+    f.tip = new THREE.Object3D(); f.tip.position.set(0, 0, 1.3); hand.add(f.tip)
+    f.rod = hand
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3))
+    f.line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf5f5f5 }))
+    f.line.frustumCulled = false; f.line.visible = false; scene.add(f.line)
+    f.bob = new THREE.Group()
+    part(f.bob, '#ffffff', 0.12, 0.12, 0.12, 0, 0, 0)
+    part(f.bob, '#ff4d4d', 0.12, 0.12, 0.12, 0, 0.09, 0)
+    f.bob.visible = false; scene.add(f.bob)
+  }
+  const c = D.CAST
+  f.line.visible = !!c; f.bob.visible = !!c
+  if (!c) return // tanpa lemparan, tangan memakai ayunan jalan biasa
+  const now = performance.now()
+  let arm = -1.3, bobPos = new THREE.Vector3(c.tx + 0.5, 0.35, c.ty + 0.5)
+  if (c.ph === 'fly') {
+    const p = Math.min(1, (now - c.t0) / 450), e = 1 - Math.pow(1 - p, 3)
+    arm = 0.6 + (-1.3 - 0.6) * e // ayun dari belakang ke depan
+    f.armR.rotation.x = arm
+    const tipW = f.tip.getWorldPosition(new THREE.Vector3())
+    bobPos = tipW.clone().lerp(bobPos, e); bobPos.y += Math.sin(Math.PI * p) * 1.6
+  } else if (c.ph === 'wait') {
+    f.armR.rotation.x = arm
+    bobPos.y += Math.sin(now / 400) * 0.03
+  } else if (c.ph === 'bite') {
+    const dip = (Math.floor(now / 120) % 2) * 0.2
+    f.armR.rotation.x = arm
+    f.rod.rotation.x = -0.5 + Math.sin(now / 60) * 0.06 // gagang bergetar
+    bobPos.y -= 0.1 + dip
+  } else if (c.ph === 'reel' && c.t1) {
+    const r = Math.min(1, (now - c.t1) / 700)
+    f.armR.rotation.x = arm + 0.4 * r // tarik ke belakang sedikit
+    const tipW = f.tip.getWorldPosition(new THREE.Vector3())
+    bobPos = bobPos.clone().lerp(tipW, r)
+  }
+  f.bob.position.copy(bobPos)
+  const tipW = f.tip.getWorldPosition(new THREE.Vector3())
+  const at = f.line.geometry.attributes.position
+  at.setXYZ(0, tipW.x, tipW.y, tipW.z); at.setXYZ(1, bobPos.x, bobPos.y, bobPos.z); at.needsUpdate = true
+}
+
 // ---------- ukuran layar, kamera, dan loop gambar ----------
 let W = 0, H = 0, playerF = null
+// bayangan awan di tanah saat mendung atau hujan: bercak gelap yang pelan-pelan berjalan di dunia (bukan ikut kamera)
+const CLOUDS = []
+function makeClouds() {
+  const g = new THREE.PlaneGeometry(1, 1)
+  g.rotateX(-Math.PI / 2)
+  for (let k = 0; k < 5; k++) {
+    const m = new THREE.MeshBasicMaterial({ color: 0x000818, transparent: true, opacity: 0, depthWrite: false })
+    const mesh = new THREE.Mesh(g, m)
+    mesh.scale.set(18 + k * 4, 1, 11 + (k % 2) * 4)
+    mesh.position.y = 0.06
+    mesh.renderOrder = 2
+    scene.add(mesh)
+    CLOUDS.push({ mesh, m, bx: (k * 53) % 240, bz: (k * 37) % 160, sp: 0.3 + k * 0.07 })
+  }
+}
+function updateClouds(tt) {
+  const wx = D.WX
+  const op = wx === 'hujan' ? 0.16 : wx === 'berawan' ? 0.1 : 0
+  for (const c of CLOUDS) {
+    c.mesh.visible = op > 0
+    c.m.opacity = op
+    c.mesh.position.x = ((c.bx + tt * c.sp) % (D.TW + 60)) - 30
+    c.mesh.position.z = ((c.bz + tt * c.sp * 0.4) % (D.TH + 60)) - 30
+  }
+}
+
 function frame() {
   requestAnimationFrame(frame)
   if (!api.on || !D.isOn()) return
@@ -165,8 +256,10 @@ function frame() {
     c.grp.visible = dx * dx + dz * dz < RAD2
     if (c.grp.visible && c.water) c.water.position.y = Math.sin(tt * 1.6 + c.x * 0.7 + c.y * 0.5) * 0.03 // air bergelombang pelan
   }
+  updateClouds(tt)
   if (!playerF) playerF = figure('#3a7bd5')
   pose(playerF, P.x, P.y, groundY(P.x, P.y), P.dir, P.moving, P.walk)
+  castFx(playerF)
   for (const n of D.NPCS) {
     if (!n._f3) n._f3 = figure(n.color)
     pose(n._f3, n.x, n.y, groundY(n.x, n.y), n.dir, n.moving, n.walk)
@@ -181,6 +274,7 @@ function frame() {
 
 try {
   buildWorld()
+  makeClouds()
   api.on = true
   requestAnimationFrame(frame)
 } catch (e) { console.warn('Dunia 3D gagal dibuat, dunia 2D dipakai', e); api.on = false }

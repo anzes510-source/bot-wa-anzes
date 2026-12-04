@@ -540,28 +540,6 @@ function drawChar(px, py, shirt, walk, moving, dir) {
   }
 }
 
-// pancing dan pelampung: terbang ke target, mengapung, lalu naik-turun saat ada sambaran
-function drawRod() {
-  const c = CAST
-  const hx = P.x * TS + (P.dir === 1 ? -7 : P.dir === 2 ? 7 : 0), hy = P.y * TS - 3
-  const p = c.ph === 'fly' ? Math.min(1, (performance.now() - c.t0) / 450) : 1
-  const tx = (c.tx + 0.5) * TS, ty = (c.ty + 0.5) * TS
-  const arc = c.ph === 'fly' ? Math.sin(Math.PI * p) * 14 : 0
-  const bx = hx + (tx - hx) * p, by = hy + (ty - hy) * p - arc
-  const bite = c.ph === 'bite' || c.ph === 'reel'
-  const dip = bite ? (Math.floor(tAll / 120) % 2) * 3 : 0
-  G.lineStyle(1, 0xf5f5f5, 0.75)
-  G.beginPath(); G.moveTo(hx, hy); G.lineTo(bx, by + dip); G.strokePath()
-  if (p >= 1 && (c.ph === 'wait' || c.ph === 'bite')) {
-    const r = ((tAll % 1200) / 1200) * 9 + 3
-    G.lineStyle(1, 0xffffff, (1 - (r - 3) / 9) * 0.6)
-    G.beginPath(); G.arc(bx, by + 2, r, 0, Math.PI * 2); G.strokePath()
-  }
-  rect('#ff4d4d', bx - 1, by - 2 + dip, 3, 2)
-  rect('#ffffff', bx - 1, by + dip, 3, 2)
-  if (c.ph === 'bite') { rect('#ffd84d', bx - 1, by - 13 + dip, 3, 6); rect('#ffd84d', bx - 1, by - 5 + dip, 3, 2) }
-}
-
 // ---------- status pemain, input, HUD (sama seperti versi sebelumnya) ----------
 const keys = {}, joy = { x: 0, y: 0, on: false }
 const P = { x: 84.5, y: 79.5, dir: 0, walk: 0, moving: false }
@@ -705,6 +683,8 @@ function castTick(now) {
   if (!c) return
   const el = now - c.t0
   if (c.res && c.res.status !== 200) return endCast(c.res)
+  // server tidak membalas (sinyal jelek): lepas kunci gerak supaya karakter tidak macet
+  if (!c.res && el > 12000) { CAST = null; say('Koneksi lambat, lemparan dibatalkan. Coba lagi.', 'var(--bad)'); return }
   if (c.ph === 'fly' && el > 450) c.ph = 'wait'
   if (c.ph === 'wait' && c.res && el > 450 + c.wait) {
     if (!c.res.data.ok) return endCast(c.res)
@@ -1031,7 +1011,6 @@ function drawWorldLayer(vx0, vy0, vx1, vy1, wx) {
     else drawTall(e.t, e.x, e.y, e.x * TS, e.y * TS)
   }
   drawParts()
-  if (CAST) drawRod()
   const hr = hourNow(), dark = darkAt(hr)
   // hewan terbang dan kawanan burung di atas segalanya
   if (dark < 0.2) for (const a of ANIMALS) if (a.mode === 2) drawAnimal(a)
@@ -1058,7 +1037,8 @@ function drawUiLayer(wx) {
   const hr = hourNow(), dark = darkAt(hr)
   if (dark > 0.01) rect(tintAt(hr), 0, 0, VW, VH, dark)
   if (wx !== 'cerah') rect(wx === 'hujan' ? '#1e2840' : '#505a70', 0, 0, VW, VH, wx === 'hujan' ? 0.28 : 0.12)
-  if (wx === 'berawan' || wx === 'hujan') {
+  // saat dunia 3D aktif, bercak awan datar ini dilewati (terlihat jelek di atas dunia 3D); bayangan awan dibuat di world3d.js
+  if ((wx === 'berawan' || wx === 'hujan') && !(window.MPW3 && window.MPW3.on)) {
     for (const c of CLOUD) {
       const x = Math.round(((c.o + tAll * 0.012 * c.s) % (VW + c.w * 2)) - c.w)
       rect('#000014', x, c.y, c.w, 9, wx === 'hujan' ? 0.16 : 0.1)
@@ -1210,5 +1190,5 @@ game = new Phaser.Game({
   audio: { noAudio: true }, input: false, scale: { mode: Phaser.Scale.NONE }, scene: [WorldScene]
 })
 // data untuk world3d.js (hanya dibaca; logika tetap di sini)
-window.MPW = { TW, TH, T, COL: MINI_C, getT, P, NPCS, ANIMALS, isOn, get VW() { return VW }, get VH() { return VH } }
+window.MPW = { TW, TH, T, COL: MINI_C, getT, P, NPCS, ANIMALS, isOn, get CAST() { return CAST }, get VW() { return VW }, get VH() { return VH }, get WX() { return weatherNow() } }
 })()

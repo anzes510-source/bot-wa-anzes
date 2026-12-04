@@ -32,3 +32,4 @@
 - Overlay malam (darkAt, DARK_KEY di world.js) sampai alpha 0.62 memang desain siang malam WIB, bukan bug.
 - Kamera 3D (world3d.js frame) sekarang lurus: cam.position (tx, 15, tz+11), bukan serong, supaya tombol kiri/kanan sejajar dengan layar. Backup sebelumnya: backup-sebelum-fix-gerak/game/. Versi script world3d.js?v=w3d2.
 - Dunia 3D (world3d.js) sekarang punya bayangan, kabut, air bergelombang, rumput dan bunga kecil, dan figure karakter dengan kaki dan lengan berayun. Script v=w3d3. Backup sebelumnya: backup-sebelum-detail-3d/game/world3d.js. Belum dites di browser/HP.
+- Awan 3D (w3d7, world18): saat MPW3 aktif, bercak awan 2D di drawUiLayer dilewati. Bayangan awan 3D (makeClouds/updateClouds di world3d.js) berjalan di dunia saat berawan/hujan, opacity 0.1/0.16. Hook baru: window.MPW.WX (cuaca). Backup: backup-sebelum-awan-3d/game/.
