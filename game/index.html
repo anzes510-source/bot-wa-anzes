@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/style.css?v=rank3">
+<link rel="stylesheet" href="/style.css?v=world5">
 </head>
 <body>
 
@@ -71,6 +71,7 @@
     <section class="screen" data-screen="dunia">
       <div class="sign"><i data-ico="hero" class="sign-ico"></i><div><b>DESA TEPI DANAU</b><span class="muted">Jelajahi desa, pantai, hutan dan kolam rahasia</span></div></div>
       <div class="world-wrap">
+        <canvas id="world3dCv"></canvas>
         <canvas id="worldCv" width="400" height="225"></canvas>
         <div id="talkBox" class="talk hidden"></div>
         <div id="joy"><div id="joyKnob"></div></div>
@@ -78,8 +79,10 @@
       </div>
       <div id="worldHint" class="hint muted"></div>
       <div class="world-btns">
+        <button class="btn ghost" data-tab="mancing">Mancing</button>
         <button class="btn ghost" data-tab="tas">Tas</button>
         <button class="btn ghost" data-tab="shop">Shop</button>
+        <button id="worldSet" class="btn ghost">Atur</button>
       </div>
     </section>
 
@@ -179,7 +182,17 @@
     <div class="row"><span>Volume musik</span><input id="vol" type="range" min="0" max="100"></div>
     <div class="row"><span>Efek suara</span>
       <label class="switch"><input id="sfxOn" type="checkbox"><span class="slider"></span></label></div>
+    <div class="row"><input id="nameIn" maxlength="20" placeholder="Nama kamu (2-20 karakter)" style="flex:1;min-width:0;padding:8px 10px;font:inherit"><button id="nameSave" class="btn">Simpan</button></div>
+    <p id="nameMsg" class="muted">Nama ini tampil di papan peringkat.</p>
     <p class="muted">Pengaturan disimpan di perangkat ini.</p>
+    <div class="row"><span>Ukuran joystick</span>
+      <select id="hudJoy" style="padding:6px 8px;font:inherit"><option value="0.8">Kecil</option><option value="1">Sedang</option><option value="1.25">Besar</option></select></div>
+    <div class="row"><span>Ukuran tombol Aksi</span>
+      <select id="hudAct" style="padding:6px 8px;font:inherit"><option value="0.8">Kecil</option><option value="1">Sedang</option><option value="1.25">Besar</option></select></div>
+    <div class="row"><span>Joystick kiri-kanan</span><input id="hudJx" type="range" min="0" max="100"></div>
+    <div class="row"><span>Joystick bawah-atas</span><input id="hudJy" type="range" min="0" max="100"></div>
+    <div class="row"><span>Peta kecil</span>
+      <label class="switch"><input id="hudMini" type="checkbox"><span class="slider"></span></label></div>
     <div class="row"><span>Akun</span><button id="logoutBtn" class="btn ghost">Keluar akun</button></div>
   </div>
 </div>
@@ -194,8 +207,10 @@
 </div>
 
 <script src="/sprites.js?v=rank2"></script>
-<script src="/app.js?v=rank4"></script>
-<script src="/world.js?v=world2"></script>
+<script src="/app.js?v=name1"></script>
+<script src="/vendor/phaser.min.js"></script>
+<script src="/world.js?v=world15"></script>
+<script type="module" src="/world3d.js?v=w3d3"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')</script>
 </body>
 </html>

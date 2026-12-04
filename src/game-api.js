@@ -7,7 +7,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { extname, normalize, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fish, gearStatus, fishCollection, levelInfoFor, sellFish, fishValue, spawnInfo, EVENT_FISH, buyItem, useJimat, globalLeaderboard, playerId, dataEvents } from './fishing.js'
+import { fish, gearStatus, fishCollection, levelInfoFor, sellFish, fishValue, spawnInfo, EVENT_FISH, buyItem, useJimat, globalLeaderboard, playerId, dataEvents, renamePlayer, playerName } from './fishing.js'
 import { SHOP, SHOP_ORDER, JIMAT_MS } from './shop.js'
 import { startAuto, stopAuto, isAutoRunning, GAME_AUTO_INTERVAL_MS } from './autofish.js'
 import { getInventory } from './gacha.js'
@@ -184,8 +184,9 @@ async function handleApi(req, res, path) {
   }
 
   if (path === '/api/state' && req.method === 'GET') {
-    const [g, col, lv] = await Promise.all([gearStatus(key), fishCollection(key), levelInfoFor(key)])
+    const [g, col, lv, nm] = await Promise.all([gearStatus(key), fishCollection(key), levelInfoFor(key), playerName(key)])
     return sendJson(res, 200, {
+      name: nm,
       money: g.money,
       level: lv.level,
       levelTotal: lv.total,
@@ -195,6 +196,14 @@ async function handleApi(req, res, path) {
       event: { active: spawnInfo().active, fish: EVENT_FISH },
       groups: col.groups.map((x) => ({ name: x.name, rarity: x.rarity, count: x.count, kg: Math.round(x.kg * 10) / 10 })),
     })
+  }
+
+  // ganti nama tampil (papan peringkat)
+  if (path === '/api/name' && req.method === 'POST') {
+    const body = await readBody(req).catch(() => ({}))
+    const r = await renamePlayer(key, body.name)
+    if (r.error) return sendJson(res, 400, r)
+    return sendJson(res, 200, r)
   }
 
   if (path === '/api/leaderboard' && req.method === 'GET') {

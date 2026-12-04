@@ -25,16 +25,16 @@ function dailyOf(entry) {
 }
 const SCALE = 10000 // peluang dalam satuan 1/10000
 
-// Gagal 20% (2000). Sisanya 80% dibagi rarity: Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 2,4%, Mythic 0,72%, Secret 0,08%, Celestial 0,01%.
+// Gagal 20% (2000). Sisanya 80% dibagi rarity: Common 40%, Uncommon 20%, Rare 11,2%, Epic 5,6%, Legendary 0,6%, Mythic 0,15%, Secret 0,02%, Celestial 0,01%.
 const FAIL_CHANCE = 2000
 export const RARITIES = [
   { name: 'Common', emoji: '🐟', chance: 4000 },
   { name: 'Uncommon', emoji: '🐠', chance: 2000 },
   { name: 'Rare', emoji: '🐡', chance: 1120 },
   { name: 'Epic', emoji: '🦈', chance: 560 },
-  { name: 'Legendary', emoji: '🐉', chance: 240 },
-  { name: 'Mythic', emoji: '🌌', chance: 72 },
-  { name: 'Secret', emoji: '👑', chance: 8 },
+  { name: 'Legendary', emoji: '🐉', chance: 60 },
+  { name: 'Mythic', emoji: '🌌', chance: 15 },
+  { name: 'Secret', emoji: '👑', chance: 2 },
   { name: 'Celestial', emoji: '🌠', chance: 1 },
 ]
 
@@ -177,7 +177,7 @@ const newId = () => (Date.now().toString(36) + (seq++).toString(36)).toUpperCase
 // Bonus dari perlengkapan aktif: pengali untuk rarity Uncommon ke atas, plus Jimat untuk Rare ke atas
 // Item level dipakai otomatis: level L = L item, tiap item menambah rate. Di luar batas maxMult, jadi tidak tertutup cap.
 export const LEVEL_MAX = 50
-export const LEVEL_BONUS = 0.004
+export const LEVEL_BONUS = 0.008
 export function boostOf(gear, now = Date.now(), level = 1) {
   let mult = 1
   if (gear.super > 0) mult += BOOST.super
@@ -434,6 +434,22 @@ export async function setPlayerName(key, name) {
   await save()
 }
 
+// Nama tampil pemain web, diatur dari menu Pengaturan di game. 2-20 karakter, tanpa karakter kontrol.
+export async function renamePlayer(key, name) {
+  const clean = String(name || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim()
+  if (clean.length < 2 || clean.length > 20) return { error: 'length' }
+  await load()
+  entryOf(key).name = clean
+  await save()
+  return { ok: true, name: clean }
+}
+
+// Nama pemain untuk ditampilkan. Akun web tanpa nama memakai username.
+export async function playerName(key) {
+  await load()
+  return String(data[key]?.name || (key.startsWith('web|') ? key.slice(4) : 'Pemancing'))
+}
+
 // Ranking pemancing di satu grup/chat: jenis ikan terbanyak, lalu rarity terbaik, lalu jumlah ikan.
 // Dipakai juga oleh gambar !fishleaderboard (inventory-card.js). kg = total berat semua ikan pemain.
 export async function fishLeaderboardRows(chatJid) {
@@ -478,7 +494,7 @@ export async function globalLeaderboard() {
     const best = catches.length ? catches.reduce((b, c) => (RARITY_INDEX[c.rarity] > RARITY_INDEX[b.rarity] ? c : b)) : null
     rows.push({
       id: playerId(key),
-      name: String(e.name || 'Pemancing').slice(0, 30),
+      name: String(e.name || (key.startsWith('web|') ? key.slice(4) : 'Pemancing')).slice(0, 30),
       level: info.level,
       xp,
       next: info.next,

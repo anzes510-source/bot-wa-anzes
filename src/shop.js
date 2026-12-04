@@ -72,7 +72,7 @@ export const BOOST = {
   super: 0.3, // + pengali saat masih ada Umpan Super (menggantikan Umpan Gacor)
   premium: 0.1, // + pengali karena Pancing Premium
   legend: 0.15, // + pengali karena Pancing Legendaris
-  maxMult: 1.5, // batas pengali gabungan untuk rarity Uncommon ke atas
+  maxMult: 2, // batas pengali gabungan untuk rarity Uncommon ke atas
   jimat: 1.1, // pengali tambahan untuk Rare ke atas saat Jimat aktif
 }
 export const JIMAT_MS = 30 * 60 * 1000

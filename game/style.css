@@ -186,10 +186,6 @@ input[type=password]{font-family:inherit;background:#0a1422;color:var(--txt);bor
 @media (min-width:600px){.dex-grid{grid-template-columns:repeat(5,1fr)}.bag-grid{grid-template-columns:repeat(4,1fr)}}
 /* tab Dunia di landscape: peta memenuhi tinggi layar, judul disembunyikan supaya ruang lega */
 @media (orientation:landscape) and (max-height:500px){
-  [data-screen="dunia"] .sign{display:none}
-  [data-screen="dunia"] .world-wrap{max-width:calc((100vh - 70px) * 16 / 9);border-radius:6px}
-  [data-screen="dunia"] .world-btns{display:none}
-  [data-screen="dunia"] .hint{margin:4px 0;font-size:12px}
   #joy{width:100px;height:100px}
   #joyKnob{left:25px;top:25px;width:50px;height:50px}
   .actbtn{width:64px;height:64px;font-size:13px}
@@ -253,8 +249,21 @@ input[type=password]{font-family:inherit;background:#0a1422;color:var(--txt);bor
 .rk-best{font-weight:bold}
 
 /* ---------- tab Dunia (game/world.js) ---------- */
-.world-wrap{position:relative;width:100%;max-width:760px;margin:0 auto;border:3px solid #2a1f4a;border-radius:10px;overflow:hidden;background:#000;touch-action:none;user-select:none}
-#worldCv{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+.world-wrap{position:relative;isolation:isolate;width:100%;max-width:760px;margin:0 auto;border:3px solid #2a1f4a;border-radius:10px;overflow:hidden;background:#000;touch-action:none;user-select:none}
+/* dunia 3D (world3d.js) di belakang kanvas Phaser yang transparan; joystick dan tombol tetap di atas */
+#world3dCv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+#worldCv{display:block;width:100%;height:100%;image-rendering:pixelated}
+/* layar Dunia penuh: menutupi seluruh layar, tab bar disembunyikan, tombol kembali ke Mancing di pojok */
+.screen[data-screen="dunia"].on{position:fixed;inset:0;z-index:7;margin:0;padding:0;max-width:none;background:#000;animation:none}
+#game:has([data-screen="dunia"].on) .tabbar{display:none}
+[data-screen="dunia"] .sign{display:none}
+[data-screen="dunia"] .world-wrap{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;margin:0;border:0;border-radius:0}
+@media (orientation:landscape) and (max-height:500px){[data-screen="dunia"] .world-wrap{inset:8px;width:auto;height:auto;border:0;border-radius:8px}}
+[data-screen="dunia"] .world-btns{position:fixed;top:10px;right:10px;left:auto;z-index:3;margin:0;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}
+[data-screen="dunia"] .world-btns .btn{padding:5px 9px;font-size:11px;background:rgba(10,8,24,.42);color:rgba(255,255,255,.88);border-color:rgba(255,255,255,.35);opacity:.85}
+[data-screen="dunia"] .hint{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:3;margin:0;pointer-events:none;text-shadow:0 2px 0 #000;font-size:13px;white-space:nowrap}
+[data-screen="dunia"] #joy{left:18px;bottom:18px}
+[data-screen="dunia"] .actbtn{right:22px;bottom:22px}
 #joy{position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:50%;background:rgba(10,10,30,.35);border:2px solid rgba(255,255,255,.35);touch-action:none}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
 .actbtn{position:absolute;right:16px;bottom:16px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,190,60,.9);color:#1a1230;font-weight:700;touch-action:none}

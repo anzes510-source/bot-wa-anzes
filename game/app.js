@@ -269,6 +269,16 @@ function applySettings() {
 }
 $('gearBtn').onclick = () => { $('settings').classList.remove('hidden'); ctx() }
 $('closeSet').onclick = () => $('settings').classList.add('hidden')
+$('nameSave').onclick = async () => {
+  const r = await api('/api/name', { name: $('nameIn').value })
+  if (r.status === 200) {
+    $('nameIn').value = r.data.name
+    $('nameMsg').textContent = 'Nama tersimpan.'
+    pollRank()
+  } else {
+    $('nameMsg').textContent = r.data.error === 'length' ? 'Nama harus 2-20 karakter.' : 'Gagal menyimpan nama.'
+  }
+}
 $('logoutBtn').onclick = async () => {
   await api('/api/logout', {})
   if (rankSrc) { rankSrc.close(); rankSrc = null }
@@ -519,6 +529,7 @@ async function loadState() {
   $('game').classList.remove('hidden')
   startMusic()
   lastState = data
+  $('nameIn').value = data.name || ''
   setBind('money', usd(data.money))
   setBind('level', 'Lv ' + data.level)
   setBind('bait', `${data.gear.bait} / ${data.gear.super}`)
