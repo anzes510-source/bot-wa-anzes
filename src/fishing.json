@@ -1,6 +1,6 @@
 {
   "__shop": {
-    "restockAt": 1796482125212,
+    "restockAt": 1796568525212,
     "stock": {
       "auto": 15,
       "umpan": 100,
@@ -230,6 +230,14 @@
         "kg": 0.9,
         "price": 0.018000000000000002,
         "at": 1796457567616
+      },
+      {
+        "id": "MXAMS4VZ0",
+        "name": "Great White Shark",
+        "rarity": "Epic",
+        "kg": 463.3,
+        "price": 347.475,
+        "at": 1796488353214
       }
     ],
     "gear": {
@@ -243,12 +251,12 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124755",
-      "casts": 8,
+      "day": "p124757",
+      "casts": 1,
       "buys": {}
     },
     "name": "jeje",
-    "caught": 36
+    "caught": 37
   },
   "web|septian": {
     "money": 0,
@@ -420,6 +428,22 @@
         "kg": 0.2,
         "price": 0.004,
         "at": 1796441584482
+      },
+      {
+        "id": "MXANY0YW0",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 0.004,
+        "at": 1796490307687
+      },
+      {
+        "id": "MXANY6FH1",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 0.006,
+        "at": 1796490314764
       }
     ],
     "gear": {
@@ -433,11 +457,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124754",
-      "casts": 1,
+      "day": "p124758",
+      "casts": 3,
       "buys": {}
     },
-    "caught": 21,
+    "caught": 23,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
