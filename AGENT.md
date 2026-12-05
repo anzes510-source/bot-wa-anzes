@@ -26,3 +26,5 @@
 
 ## APK Android
 - Folder apk/: id.kiospanel.mancingpixel, label "Mancing di Kampas", WebView ke https://leon.kiospanel.my.id/. Build: `sh apk/build.sh` -> mancing-di-kampas.apk. JDK dan SDK di tools/.
+- !ai <pertanyaan> (owner saja): src/openrouter-cmd.js, memanggil OpenRouter. Key OPENROUTER_API_KEY dan model OPENROUTER_MODEL di .env (default baidu/ernie-5.5-flash-preview:free). Dipanggil dari message-handler.js sebelum !tutupbot.
+- !aicode <perintah> (owner saja): src/ai-agent.js, agen AI lewat OpenRouter dengan tool list/read/search/edit/write file (tanpa shell). Sebelum edit pertama, src/ dan game/ dibackup ke backup-aicode-<waktu>/. Tulis .json, src/games.js, src/streak.js ditolak. Cek syntax node --check sebelum file dianggap tersimpan. Model dari OPENROUTER_MODEL, cadangan openrouter/free.

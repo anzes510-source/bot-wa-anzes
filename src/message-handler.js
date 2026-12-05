@@ -26,6 +26,8 @@ import { CLEAN_GROUP, clearGroup } from './autoclean.js'
 import { latestUpdateText } from './update-notes.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listActiveGroups, listGranted, loadAccess, revokeUser } from './access.js'
 import { runGemini } from './gemini-cmd.js'
+import { runOpenRouter } from './openrouter-cmd.js'
+import { runAiAgent } from './ai-agent.js'
 
 // Stiker WebP animasi harus diberi flag isAnimated, kalau tidak WhatsApp menampilkannya sebagai diam (Baileys tidak mendeteksi sendiri)
 function isAnimatedWebp(buf) {
@@ -209,6 +211,32 @@ async function saveMutedMembers() {
         }
         await send(jid, { text: 'Gemini sedang mengerjakan, tunggu sebentar...' })
         const reply = await runGemini(prompt)
+        await send(jid, { text: reply })
+        continue
+      }
+      // !aicode: owner saja, agen AI bisa baca dan ubah file project (dibackup dulu)
+      if (firstWord === '!aicode') {
+        if (!isOwner(msg.key)) continue
+        const task = text.trim().slice('!aicode'.length).trim()
+        if (!task) {
+          await send(jid, { text: 'Format: !aicode <perintah>\nContoh: !aicode tambah perintah !halo yang balas Halo!' })
+          continue
+        }
+        await send(jid, { text: 'AI agen sedang mengerjakan, bisa beberapa menit...' })
+        const reply = await runAiAgent(task)
+        await send(jid, { text: reply })
+        continue
+      }
+      // !ai: owner saja, tanya AI lewat OpenRouter
+      if (firstWord === '!ai') {
+        if (!isOwner(msg.key)) continue
+        const prompt = text.trim().slice('!ai'.length).trim()
+        if (!prompt) {
+          await send(jid, { text: 'Format: !ai <pertanyaan>\nContoh: !ai jelaskan apa itu bot WA' })
+          continue
+        }
+        await send(jid, { text: 'AI sedang menjawab, tunggu sebentar...' })
+        const reply = await runOpenRouter(prompt)
         await send(jid, { text: reply })
         continue
       }
@@ -748,6 +776,13 @@ if (!botAdmin || !botAdmin.admin) {
 
       if (text.trim() === '!ping') {
         await send(jid, { text: 'pong' })
+        continue
+      }
+
+      // Balas salam
+      const salam = text.trim().toLowerCase()
+      if (['hallo', 'halo', 'hello', 'hi', 'hallo!', 'halo!', 'hello!', 'hi!'].includes(salam)) {
+        await send(jid, { text: salam.charAt(0).toUpperCase() + salam.slice(1) })
         continue
       }
 

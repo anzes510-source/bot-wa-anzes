@@ -58,7 +58,7 @@ const mat = (hex, roughness = 0.8, metalness = 0.1) => {
   return m 
 }
 const WHITE = mat(0xffffff)
-const WATER_MAT = new THREE.MeshStandardMaterial({ color: 0x3a8ec0, roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.9 })
+const WATER_MAT = new THREE.MeshStandardMaterial({ color: 0x2a7bc8, roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.85, clearcoat: 0.6, clearcoatRoughness: 0.15 })
 const FLOWER_C = ['#ff7aa8', '#ffd84a', '#ffffff', '#b58cff', '#ff944d']
 const MUSHROOM_C = ['#d9473a', '#e8833a', '#a0622d', '#b5563f']
 
