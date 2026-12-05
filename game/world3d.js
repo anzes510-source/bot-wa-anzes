@@ -44,6 +44,8 @@ sun.shadow.bias = -0.001
 sun.shadow.normalBias = 0.03
 scene.add(sun, sun.target)
 
+const cam = new THREE.PerspectiveCamera(32, 1, 0.5, 300)
+
 const BOX = new THREE.BoxGeometry(1, 1, 1), CONE = new THREE.ConeGeometry(0.5, 1, 7), CYL = new THREE.CylinderGeometry(0.4, 0.4, 1, 7)
 const MATS = new Map()
 const mat = (hex, roughness = 0.8, metalness = 0.1) => { 
@@ -84,17 +86,19 @@ const chunks = []
 function buildWorld() {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color()
   
-  function fill(geo, material, list) {
+  function fill(geo, material, list, skipOffset = false) {
     if (!list.length) return null
     const im = new THREE.InstancedMesh(geo, material, list.length)
     list.forEach(([px, py, pz, sx, sy, sz, hex], i) => {
       p.set(px, py, pz); s.set(sx, sy, sz); m.compose(p, q, s)
       im.setMatrixAt(i, m)
       c.set(hex)
-      // Variasi warna natural procedural yang konsisten
-      const n1 = hr(Math.floor(px * 12), Math.floor(pz * 12), 88)
-      const n2 = hr(Math.floor(px * 12), Math.floor(pz * 12), 104)
-      c.offsetHSL(0, (n1 - 0.5) * 0.1, (n2 - 0.5) * 0.08)
+      if (!skipOffset) {
+        // Variasi warna natural procedural yang konsisten
+        const n1 = hr(Math.floor(px * 12), Math.floor(pz * 12), 88)
+        const n2 = hr(Math.floor(px * 12), Math.floor(pz * 12), 104)
+        c.offsetHSL(0, (n1 - 0.5) * 0.1, (n2 - 0.5) * 0.08)
+      }
       im.setColorAt(i, c)
     })
     im.instanceMatrix.needsUpdate = true
@@ -104,7 +108,7 @@ function buildWorld() {
   }
 
   for (let cy = 0; cy < TH / CH; cy++) for (let cx = 0; cx < TW / CH; cx++) {
-    const boxes = [], cones = [], water = [], decoBoxes = []
+    const boxes = [], sandBoxes = [], cones = [], water = [], decoBoxes = []
     
     for (let y = cy * CH; y < cy * CH + CH; y++) for (let x = cx * CH; x < cx * CH + CH; x++) {
       const t = D.getT(x, y), b = baseOf(t), hb = hOf(b)
@@ -112,6 +116,29 @@ function buildWorld() {
       // Terrain / Ground base
       if (WATERS.has(t)) {
         water.push([x + 0.5, hb / 2, y + 0.5, 1, hb, 1, COL[t] || '#3b8ed0'])
+      } else if (b === T.SAND) {
+        // Variasi warna pasir halus dengan hash/noise posisi & gradasi pasir basah di dekat air (T.WATER / T.SHALLOW)
+        let nearWater = false
+        for (let ny = y - 1; ny <= y + 1; ny++) {
+          for (let nx = x - 1; nx <= x + 1; nx++) {
+            const nt = D.getT(nx, ny)
+            if (nt === T.WATER || nt === T.SHALLOW || nt === T.RIVER) {
+              nearWater = true
+              break
+            }
+          }
+          if (nearWater) break
+        }
+        const bump = (hr(x, y, 7) - 0.5) * 0.03
+        c.set(COL[T.SAND] || '#e8d38a')
+        const n1 = hr(Math.floor(x * 1.8), Math.floor(y * 1.8), 73)
+        const n2 = hr(Math.floor(x * 3.5), Math.floor(y * 3.5), 119)
+        c.offsetHSL(0, (n1 - 0.5) * 0.07, (n2 - 0.5) * 0.06)
+        if (nearWater) {
+          // Gradasi pasir basah di dekat air: lebih gelap, kaya, dan bernuansa lembap
+          c.offsetHSL(0, 0.04, -0.16)
+        }
+        sandBoxes.push([x + 0.5, (hb + bump) / 2, y + 0.5, 1, hb + bump, 1, '#' + c.getHexString()])
       } else {
         // Dasar tanah dengan variasi ketinggian tipis untuk menghilangkan kesan datar monoton
         const bump = (hr(x, y, 7) - 0.5) * 0.04
@@ -202,6 +229,7 @@ function buildWorld() {
 
     const grp = new THREE.Group()
     if (boxes.length) grp.add(fill(BOX, WHITE, boxes))
+    if (sandBoxes.length) grp.add(fill(BOX, WHITE, sandBoxes, true))
     if (decoBoxes.length) grp.add(fill(BOX, WHITE, decoBoxes))
     if (cones.length) grp.add(fill(CONE, WHITE, cones))
     let wim = null
