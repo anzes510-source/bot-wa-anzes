@@ -1,13 +1,13 @@
 {
   "__shop": {
-    "restockAt": 1796395725212,
+    "restockAt": 1796482125212,
     "stock": {
-      "auto": 13,
-      "umpan": 60,
-      "super": 9,
+      "auto": 15,
+      "umpan": 100,
+      "super": 30,
       "premium": 30,
-      "legend": 9,
-      "jimat": 39
+      "legend": 10,
+      "jimat": 50
     }
   },
   "__meta": {
@@ -166,6 +166,14 @@
         "kg": 79.7,
         "price": 59.775000000000006,
         "at": 1796392756312
+      },
+      {
+        "id": "MX9T8C500",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 24.9,
+        "price": 6.225,
+        "at": 1796438720624
       }
     ],
     "gear": {
@@ -179,12 +187,12 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124751",
-      "casts": 9,
+      "day": "p124754",
+      "casts": 1,
       "buys": {}
     },
     "name": "jeje",
-    "caught": 28
+    "caught": 29
   },
   "web|septian": {
     "money": 0,

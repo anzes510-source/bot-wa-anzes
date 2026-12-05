@@ -11,22 +11,22 @@ const cv = document.getElementById('world3dCv')
 if (!D || !cv) return
 let renderer = null
 try {
-  renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: 'low-power' })
+  renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' })
 } catch (e) { console.warn('WebGL tidak tersedia, dunia 2D dipakai', e); return }
 renderer.setClearColor(0x000000, 0)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
 renderer.shadowMap.enabled = true
-renderer.shadowMap.type = THREE.PCFShadowMap
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
 const { TW, TH, T, COL, P } = D
 const CH = 8 // ukuran satu chunk dalam tile (sama dengan world.js)
 const RAD2 = 20 * 20 // chunk di dalam radius 20 tile ikut digambar (sama dengan versi yang sudah dites)
 const SKY = 0xbfe6ff
 const scene = new THREE.Scene()
-scene.fog = new THREE.Fog(SKY, 16, 34) // kabut tipis supaya tepi dunia tidak terlihat tiba-tiba
+scene.fog = new THREE.Fog(SKY, 20, 45) // kabut diperhalus dengan transisi langit dan jarak pandang optimal
 const cam = new THREE.PerspectiveCamera(32, 1, 0.5, 300)
-scene.add(new THREE.HemisphereLight(0xdfefff, 0x4a6a3a, 1.0))
-const sun = new THREE.DirectionalLight(0xfff4e0, 1.5)
+scene.add(new THREE.HemisphereLight(0xebf3ff, 0x556b3f, 0.9)) // seimbangkan pencahayaan hemisphere
+const sun = new THREE.DirectionalLight(0xfff8ee, 1.6) // cahaya matahari lebih natural
 sun.castShadow = true
 sun.shadow.mapSize.set(1024, 1024)
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 120 })
@@ -37,9 +37,9 @@ scene.add(sun, sun.target)
 
 const BOX = new THREE.BoxGeometry(1, 1, 1), CONE = new THREE.ConeGeometry(0.5, 1, 7)
 const MATS = new Map()
-const mat = (hex) => { let m = MATS.get(hex); if (!m) { m = new THREE.MeshLambertMaterial({ color: hex }); MATS.set(hex, m) } return m }
+const mat = (hex) => { let m = MATS.get(hex); if (!m) { m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.8, metalness: 0.1 }); MATS.set(hex, m) } return m }
 const WHITE = mat(0xffffff) // warna per instance diambil dari setColorAt
-const WATER_MAT = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 90, specular: 0x7fb4e0 }) // air mengkilap
+const WATER_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.2 }) // air mengkilap dengan standard material
 const FLOWER_C = ['#ff7aa8', '#ffd84a', '#ffffff', '#b58cff']
 
 // tinggi tiap jenis tile (tile biasa = 1)
@@ -60,9 +60,16 @@ function buildWorld() {
     const im = new THREE.InstancedMesh(geo, material, list.length)
     list.forEach(([px, py, pz, sx, sy, sz, hex], i) => {
       p.set(px, py, pz); s.set(sx, sy, sz); m.compose(p, q, s)
-      im.setMatrixAt(i, m); im.setColorAt(i, c.set(hex))
+      im.setMatrixAt(i, m)
+      c.set(hex)
+      // Variasi warna natural procedural yang konsisten (tidak acak setiap frame)
+      const n1 = hr(Math.floor(px * 10), Math.floor(pz * 10), 99)
+      const n2 = hr(Math.floor(px * 10), Math.floor(pz * 10), 101)
+      c.offsetHSL(0, (n1 - 0.5) * 0.08, (n2 - 0.5) * 0.07)
+      im.setColorAt(i, c)
     })
     im.instanceMatrix.needsUpdate = true
+    if (im.instanceColor) im.instanceColor.needsUpdate = true
     im.castShadow = true; im.receiveShadow = true
     return im
   }
