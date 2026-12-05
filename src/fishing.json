@@ -356,6 +356,14 @@
         "kg": 11.1,
         "price": 0.888,
         "at": 1796392924103
+      },
+      {
+        "id": "MX9UXPWI5",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 0.004,
+        "at": 1796441584482
       }
     ],
     "gear": {
@@ -369,11 +377,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124751",
-      "casts": 8,
+      "day": "p124754",
+      "casts": 1,
       "buys": {}
     },
-    "caught": 20,
+    "caught": 21,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
@@ -453,5 +461,59 @@
     },
     "caught": 7,
     "name": "MUHAMMAD KEVIN K P"
+  },
+  "120363414336123006@g.us|85251292438766@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MX9UMZBG1",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 4.1,
+        "price": 0.32799999999999996,
+        "at": 1796441083467
+      },
+      {
+        "id": "MX9UN6DH2",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 0.006,
+        "at": 1796441092613
+      },
+      {
+        "id": "MX9UNAF13",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1796441097853
+      },
+      {
+        "id": "MX9UNDW74",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 0.002,
+        "at": 1796441102359
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124754",
+      "casts": 4,
+      "buys": {}
+    },
+    "caught": 4,
+    "name": "Raziq Ahmad Alhadi"
   }
 }
