@@ -92,6 +92,7 @@ const FISHDEX = [
   ['Golden Dragon Fish', 'Legendary', 80, 350], ['Azure Marlin', 'Legendary', 60, 300], ['Crystal Narwhal', 'Legendary', 100, 400],
   ['Leviathan', 'Mythic', 100, 500], ['Celestial Whale', 'Mythic', 200, 800], ['Ikan Karbu', 'Mythic', 100, 400],
   ['Void Serpent', 'Secret', 150, 900], ['Eclipse Koi', 'Secret', 50, 200], ['Hiu Hantu Cokro', 'Secret', 50, 300],
+  ['Raja Danau', 'Secret', 80, 400], ['Naga Banyu', 'Secret', 60, 350],
   ['Ikan Candra RGB', 'Celestial', 20, 150], ['Uget Boyolali', 'Celestial', 20, 150], ['Suki Suki', 'Celestial', 50, 300],
 ]
 // gambar ikan per jenis (sprites.js), locked = bayangan untuk yang belum ditangkap
@@ -151,20 +152,24 @@ const ITEM_ART = {
 const OWN_BADGE = '<span class="gown">OWNED</span>'
 
 /* ---------- audio: musik chiptune dibuat di browser, tanpa file ---------- */
-let actx = null, master = null, musicTimer = null, step = 0, nextT = 0
-const LEAD = [523,0,659,784,880,784,659,0, 587,0,698,880,988,880,698,0]
-const BASS = [131,0,131,0,175,0,175,0, 110,0,110,0,147,0,147,0]
-let sfxBus = null, ambOn = false, analyser = null
+let actx = null, master = null, analyser = null, sfxBus = null, bgmSrc = null
+const bgm = document.getElementById('bgm')
 function ctx() {
   if (!actx) {
     actx = new (window.AudioContext || window.webkitAudioContext)()
     master = actx.createGain(); master.connect(actx.destination)
     analyser = actx.createAnalyser(); analyser.fftSize = 64; master.connect(analyser)
     sfxBus = actx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(actx.destination)
+    if (bgm) { bgmSrc = actx.createMediaElementSource(bgm); bgmSrc.connect(master) }
   }
   if (actx.state === 'suspended') actx.resume()
-  master.gain.value = cfg.music ? cfg.vol / 100 * 0.35 : 0
+  syncMusicVolume()
   return actx
+}
+function syncMusicVolume() {
+  if (!bgm) return
+  bgm.volume = Math.min(1, Math.max(0, (cfg.music ? cfg.vol : 0) / 100))
+  master && (master.gain.value = 1)
 }
 function tone(freq, t, dur, type, vol, dest) {
   const o = actx.createOscillator(), g = actx.createGain()
@@ -172,23 +177,14 @@ function tone(freq, t, dur, type, vol, dest) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur)
   o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + 0.02)
 }
-function scheduler() {
-  const beat = 60 / 132 / 2
-  while (nextT < actx.currentTime + 0.2) {
-    const i = step % 16
-    if (LEAD[i]) tone(LEAD[i], nextT, beat * 0.9, 'triangle', 0.5)
-    if (BASS[i]) tone(BASS[i], nextT, beat * 0.9, 'square', 0.25)
-    nextT += beat; step++
-  }
-}
 function startMusic() {
-  if (!cfg.music) return
-  ctx(); if (musicTimer) return
-  nextT = actx.currentTime + 0.05
-  musicTimer = setInterval(scheduler, 50)
-  startAmbient()
+  if (!cfg.music || !bgm) return
+  ctx()
+  syncMusicVolume()
+  if (bgm.paused) bgm.play().catch(() => {}) // browser bisa menolak sebelum ada sentuhan
 }
-function stopMusic() { clearInterval(musicTimer); musicTimer = null; if (master) master.gain.value = 0 }
+function stopMusic() { if (bgm) bgm.pause() }
+
 // suara tangkapan sesuai rarity: makin langka makin panjang dan meriah
 const CATCH_SFX = {
   Common: (t, b) => { tone(660, t, 0.1, 'square', 0.2, b); tone(990, t + 0.1, 0.18, 'square', 0.2, b) },
@@ -224,48 +220,15 @@ function sfx(kind) {
   if (kind === 'fail') { tone(220, t, 0.2, 'sawtooth', 0.15, b) }
   if (kind === 'sell') { tone(880, t, 0.08, 'triangle', 0.3, b); tone(1320, t + 0.08, 0.14, 'triangle', 0.3, b) }
 }
-// suasana tempat: ombak pelan, angin tipis, dan kicau burung acak. Ikut tombol musik dan volume.
-function startAmbient() {
-  if (ambOn || !actx) return
-  ambOn = true
-  const n = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate)
-  const d = n.getChannelData(0)
-  let last = 0
-  for (let i = 0; i < d.length; i++) { last = (last + (Math.random() * 2 - 1) * 0.02) / 1.02; d[i] = Math.max(-1, Math.min(1, last * 3.5)) }
-  const waveSrc = actx.createBufferSource(); waveSrc.buffer = n; waveSrc.loop = true
-  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700
-  const wave = actx.createGain(); wave.gain.value = 0.35
-  const lfo = actx.createOscillator(); lfo.frequency.value = 0.12
-  const lfoG = actx.createGain(); lfoG.gain.value = 0.25
-  lfo.connect(lfoG); lfoG.connect(wave.gain); lfo.start()
-  waveSrc.connect(lp); lp.connect(wave); wave.connect(master); waveSrc.start()
-  const windSrc = actx.createBufferSource(); windSrc.buffer = n; windSrc.loop = true
-  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 0.5
-  const wind = actx.createGain(); wind.gain.value = 0.06
-  windSrc.connect(bp); bp.connect(wind); wind.connect(master); windSrc.start()
-  setInterval(birds, 2500)
-}
-function birds() {
-  if (!actx || !cfg.music || actx.state !== 'running' || Math.random() < 0.5) return
-  const t = actx.currentTime + 0.05, n = 1 + Math.floor(Math.random() * 3)
-  for (let i = 0; i < n; i++) {
-    const f = 2200 + Math.random() * 1200, s = t + i * 0.16
-    const o = actx.createOscillator(), g = actx.createGain()
-    o.type = 'sine'
-    o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 1.4, s + 0.08); o.frequency.exponentialRampToValueAtTime(f * 0.9, s + 0.14)
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.12, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16)
-    o.connect(g); g.connect(master); o.start(s); o.stop(s + 0.18)
-  }
-}
+// suasana tempat (ombak, angin, burung) dihapus: backsound memakai file game/assets/audio/backsound.mp3.
 
 /* ---------- pengaturan ---------- */
 function applySettings() {
   $('musicOn').checked = cfg.music; $('vol').value = cfg.vol; $('sfxOn').checked = cfg.sfx
-  if (cfg.music && musicTimer === null && !$('game').classList.contains('hidden')) startMusic()
+  if (cfg.music && !$('game').classList.contains('hidden')) startMusic()
   if (!cfg.music) stopMusic()
-  if (master) master.gain.value = cfg.music ? cfg.vol / 100 * 0.35 : 0
   $('musicToggle').textContent = cfg.music ? 'Nyala' : 'Mati'
-  $('trackInfo').textContent = cfg.music ? 'Chiptune, ombak, angin, burung' : 'Musik mati, suasana juga diam'
+  $('trackInfo').textContent = cfg.music ? 'Backsound desa (mp3)' : 'Musik mati'
 }
 $('gearBtn').onclick = () => { $('settings').classList.remove('hidden'); ctx() }
 $('closeSet').onclick = () => $('settings').classList.add('hidden')
@@ -292,6 +255,14 @@ $('settings').onclick = (e) => { if (e.target.id === 'settings') $('settings').c
 $('musicOn').onchange = (e) => { cfg.music = e.target.checked; saveCfg(); applySettings(); if (cfg.music) startMusic() }
 $('vol').oninput = (e) => { cfg.vol = Number(e.target.value); saveCfg(); applySettings() }
 $('sfxOn').onchange = (e) => { cfg.sfx = e.target.checked; saveCfg() }
+// ukuran peta: dibaca world.js saat halaman dimuat, jadi ganti = muat ulang
+const mapSel = $('mapSize')
+mapSel.value = localStorage.getItem('mp-map') || 'kecil'
+mapSel.onchange = () => {
+  localStorage.setItem('mp-map', mapSel.value)
+  showMsg(`Ukuran peta: ${mapSel.options[mapSel.selectedIndex].text}. Memuat ulang…`, 'var(--acc)')
+  setTimeout(() => location.reload(), 400)
+}
 $('musicToggle').onclick = () => { cfg.music = !cfg.music; saveCfg(); applySettings(); if (cfg.music) { ctx(); startMusic() } }
 
 // grafik batang musik: pakai data asli dari analyser, idle kalau musik mati
@@ -311,162 +282,8 @@ function drawEq() {
 }
 requestAnimationFrame(drawEq)
 
-/* ---------- scene pixel: langit ikut jam WIB, cuaca, ombak berlapis, pendekar, pancing ---------- */
-const cv = $('scene'), ctxC = cv.getContext('2d')
-ctxC.imageSmoothingEnabled = false
-const W = 160, H = 100, WATER = 50
-let t = 0, bobbing = 0, weather = 'cerah', rings = []
-const clouds = [{ x: 12, y: 10, s: 1 }, { x: 70, y: 18, s: 1.3 }, { x: 124, y: 6, s: 0.8 }, { x: 96, y: 26, s: 0.9 }]
-const STARS = Array.from({ length: 28 }, (_, i) => ({ x: (i * 37) % 158 + 1, y: (i * 53) % 40 + 2, p: i * 0.7 }))
-const RAIN = Array.from({ length: 40 }, (_, i) => ({ x: (i * 29) % 164, y: (i * 17) % 100, v: 1.4 + (i % 3) * 0.6 }))
-// warna langit per jam WIB: [jam, atas, bawah]
-const SKY = [
-  [0, [14, 20, 48], [36, 40, 82]], [5, [26, 30, 70], [110, 74, 120]], [7, [120, 170, 235], [255, 196, 150]],
-  [10, [110, 190, 245], [186, 230, 250]], [16, [100, 170, 240], [255, 210, 150]], [18, [60, 60, 120], [240, 130, 110]],
-  [19.5, [26, 26, 66], [70, 50, 100]], [24, [14, 20, 48], [36, 40, 82]],
-]
-const lerp = (a, b, k) => a + (b - a) * k
-const rgb = (c) => `rgb(${c.map((v) => Math.round(v)).join(',')})`
-// jam WIB sekarang (desimal), dipakai untuk siang dan malam
-const wibHour = () => (Date.now() / 3600000 + 7) % 24
-function skyAt(h) {
-  for (let i = 0; i < SKY.length - 1; i++) {
-    const [h0, a0, b0] = SKY[i], [h1, a1, b1] = SKY[i + 1]
-    if (h >= h0 && h <= h1) {
-      const k = (h - h0) / (h1 - h0)
-      return [a0.map((v, j) => lerp(v, a1[j], k)), b0.map((v, j) => lerp(v, b1[j], k))]
-    }
-  }
-  return [SKY[0][1], SKY[0][2]]
-}
-// cuaca berganti tiap 2 jam dengan urutan tetap
-const weatherNow = () => ['cerah', 'cerah', 'berawan', 'hujan', 'berawan'][Math.floor(Date.now() / 7200000) % 5]
-function updateClock() {
-  const h = wibHour()
-  weather = weatherNow()
-  const part = h < 5 ? 'Malam' : h < 10 ? 'Pagi' : h < 15 ? 'Siang' : h < 18 ? 'Sore' : 'Malam'
-  const wl = { cerah: 'Cerah', berawan: 'Berawan', hujan: 'Hujan' }[weather]
-  $('timeBadge').textContent = `${part} · ${wl}`
-}
-function px(x, y, w, h, c) { ctxC.fillStyle = c; ctxC.fillRect(Math.round(x), Math.round(y), w, h) }
-// riak lingkaran saat umpan jatuh atau ikan menyambar
-function sceneSplash() { for (let i = 0; i < 3; i++) rings.push({ r: 1, a: 1, d: i * 8 }) }
-function drawSun(x, y) {
-  px(x - 6, y - 6, 12, 12, 'rgba(255,240,180,.18)')
-  px(x - 4, y - 4, 8, 8, '#fff3b0'); px(x - 3, y - 5, 6, 10, '#ffe27a'); px(x - 5, y - 3, 10, 6, '#ffe27a')
-}
-function drawMoon(x, y) {
-  px(x - 5, y - 5, 10, 10, 'rgba(220,230,255,.14)')
-  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
-    if (dx * dx + dy * dy <= 9) px(x + dx, y + dy, 1, 1, '#eef4ff')
-  }
-  px(x - 1, y - 2, 2, 2, '#c9d4ee'); px(x + 1, y + 1, 1, 1, '#c9d4ee')
-}
-function drawLighthouse(night) {
-  px(121, 22, 6, 14, '#f2f2f2'); px(121, 26, 6, 2, '#d9423a'); px(121, 31, 6, 2, '#d9423a')
-  px(120, 20, 8, 2, '#5a3a1f'); px(122, 17, 4, 3, '#eef6ff')
-  if (night && Math.floor(t / 30) % 2 === 0) px(118, 17, 2, 2, '#fff7b0')
-}
-function drawLantern() {
-  ctxC.fillStyle = 'rgba(255,200,90,.16)'; ctxC.fillRect(28, 42, 24, 24)
-  px(40, 52, 2, 4, '#3a2a1a'); px(39, 50, 4, 3, '#ffd84d'); px(40, 50, 2, 1, '#fff3b0')
-}
-function frame() {
-  t += 1
-  ctxC.setTransform(2, 0, 0, 2, 0, 0) // satu piksel logis = 2 piksel layar
-  const h = wibHour(), night = h < 5.5 || h > 18.5
-  const [top, bot] = skyAt(h)
-  const dim = weather === 'hujan' ? 0.3 : weather === 'berawan' ? 0.12 : 0
-  for (let y = 0; y < WATER; y += 2) {
-    const k = y / WATER
-    px(0, y, W, 2, rgb(top.map((v, j) => lerp(v, bot[j], k) * (1 - dim))))
-  }
-  // bintang berkedip saat malam
-  if (night) for (const s of STARS) px(s.x, s.y, 1, 1, `rgba(255,255,255,${(0.4 + 0.6 * Math.sin(t / 25 + s.p)).toFixed(2)})`)
-  // matahari atau bulan, bergerak sesuai jam
-  let celX = -99, celY = 0, celSun = false
-  if (h >= 6 && h <= 18) {
-    const k = (h - 6) / 12
-    celX = 12 + k * 136; celY = 14 - Math.sin(k * Math.PI) * 10; celSun = true
-    drawSun(celX, celY)
-  } else {
-    const k = ((h - 18 + 24) % 24) / 12
-    if (k <= 1) { celX = 12 + k * 136; celY = 14 - Math.sin(k * Math.PI) * 10; drawMoon(celX, celY) }
-  }
-  // awan: lebih banyak dan kelabu saat berawan atau hujan
-  const cloudCol = weather === 'hujan' ? '#7d8aab' : weather === 'berawan' ? '#dfe6f2' : (night ? '#3a4a78' : '#ffffff')
-  const cloudN = weather === 'cerah' ? 3 : 4
-  clouds.forEach((c, i) => {
-    if (i >= cloudN) return
-    c.x += 0.1 * c.s; if (c.x > W + 20) c.x = -24
-    px(c.x, c.y, 20 * c.s, 5 * c.s, cloudCol); px(c.x + 4, c.y - 3, 10 * c.s, 4 * c.s, cloudCol)
-  })
-  // gunung dan pulau
-  const mtn = night ? '#1d3a52' : '#4f8a6e', mtn2 = night ? '#18304a' : '#3f7a5e'
-  px(0, 34, 44, 16, mtn); px(30, 30, 36, 20, mtn2); px(92, 32, 68, 18, mtn)
-  if (!night) { px(44, 30, 4, 2, '#eef6ff'); px(46, 32, 2, 2, '#eef6ff') }
-  // pohon di tepi kanan
-  px(136, 40, 3, 8, '#5a3a1f'); px(132, 34, 11, 8, night ? '#24553a' : '#2f7a3e')
-  px(150, 42, 3, 6, '#5a3a1f'); px(146, 37, 11, 7, night ? '#2d6447' : '#3a8f4a')
-  drawLighthouse(night)
-  // air: warna dalam dan dangkal, lalu ombak berlapis
-  for (let y = WATER; y < H; y += 2) {
-    const k = (y - WATER) / (H - WATER)
-    px(0, y, W, 2, k < 0.35 ? (night ? '#21568a' : '#3c9ad0') : (night ? '#163f66' : '#2b7ab0'))
-  }
-  for (let layer = 0; layer < 3; layer++) {
-    const yb = WATER + 3 + layer * 8, off = (t * (0.5 + layer * 0.25)) % 10
-    for (let x = -10; x < W; x += 10) {
-      const y = yb + Math.round(Math.sin((x + off) / 5 + layer))
-      px(x + off, y, 6, 1, layer === 0 ? '#a6e0f8' : 'rgba(190,235,255,.45)')
-    }
-  }
-  // pantulan matahari atau bulan di air
-  if (celX > -50) for (let i = 0; i < 4; i++) px(celX - 3 + Math.sin(t / 8 + i) * 2, WATER + 2 + i * 3, 6 - i, 1, celSun ? 'rgba(255,240,180,.5)' : 'rgba(220,230,255,.35)')
-  // ikan di bawah air lewat pelan, dan gelembung kecil
-  const fsx = 96 + ((t * 0.35) % 60)
-  px(fsx, 72 + Math.sin(t / 20) * 2, 10, 3, 'rgba(10,50,90,.35)')
-  if (t % 50 < 18) px(60 + (t % 50), 80 - (t % 50) * 0.5, 1, 1, 'rgba(220,245,255,.7)')
-  // hujan: garis diagonal
-  if (weather === 'hujan') for (const r of RAIN) {
-    r.y += r.v * 2; r.x -= 0.6
-    if (r.y > H) { r.y = -4; r.x = (r.x + 40) % 164 }
-    px(r.x, r.y, 1, 2, 'rgba(200,220,255,.55)')
-  }
-  // rumput air di tepi kiri
-  px(0, 46, 2, 8, '#3f7a3e'); px(4, 48, 2, 6, '#3f7a3e')
-  // dermaga
-  px(2, 56, 40, 3, '#7a4f2b'); px(2, 58, 40, 1, '#5a3a1f')
-  px(5, 59, 2, 8, '#5a3a1f'); px(37, 59, 2, 8, '#5a3a1f')
-  if (night) drawLantern()
-  // pendekar di dermaga, napas pelan
-  const breath = Math.floor(t / 40) % 2
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const c = heroCell(x, y)
-    if (c) px(10 + x, 40 + y + breath, 1, 1, c)
-  }
-  // pancing dan pelampung
-  const tipX = 84, tipY = 18 + Math.sin(t / 25) * 1
-  const bobY = WATER - 2 + Math.sin(t / 6) * (bobbing ? 2.5 : 1)
-  ctxC.strokeStyle = '#4a3320'; ctxC.lineWidth = 1.2
-  ctxC.beginPath(); ctxC.moveTo(26, 46 + breath); ctxC.lineTo(tipX, tipY); ctxC.stroke()
-  ctxC.strokeStyle = 'rgba(255,255,255,.75)'; ctxC.lineWidth = 0.5
-  ctxC.beginPath(); ctxC.moveTo(tipX, tipY); ctxC.lineTo(tipX, bobY); ctxC.stroke()
-  px(tipX - 1, bobY, 3, 2, '#e74c3c'); px(tipX - 1, bobY + 2, 3, 1, '#ffffff')
-  if (bobbing && t % 40 === 0) rings.push({ r: 1, a: 0.8, d: 0 })
-  // riak air
-  rings = rings.filter((rg) => rg.a > 0)
-  for (const rg of rings) {
-    if (rg.d > 0) { rg.d -= 1; continue }
-    rg.r += 0.35; rg.a -= 0.02
-    ctxC.strokeStyle = `rgba(230,250,255,${Math.max(0, rg.a).toFixed(2)})`; ctxC.lineWidth = 0.6
-    ctxC.beginPath(); ctxC.ellipse(tipX, WATER + 2, rg.r * 2.2, rg.r * 0.6, 0, 0, Math.PI * 2); ctxC.stroke()
-  }
-  if (bobbing) px(tipX - 4 + Math.random() * 8, WATER + 3 + Math.random() * 6, 1, 1, '#ffffff')
-  requestAnimationFrame(frame)
-}
-updateClock(); setInterval(updateClock, 60000)
-frame()
+/* ---------- scene #scene lama dihapus: memancing dan suasana hanya di dunia (world.js) ---------- */
+function sceneSplash() {}
 
 /* ---------- papan peringkat: data dari /api/leaderboard/stream (real-time), cadangan polling ---------- */
 let rankData = null, rankSrc = null, rankTimer = null
@@ -513,11 +330,22 @@ function go(name) {
   const w = $('wipe'); w.classList.remove('run'); void w.offsetWidth; w.classList.add('run')
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === name))
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name || (name === 'rank' && b.dataset.tab === 'profil')))
-  if (name === 'shop') loadShop()
   if (name === 'dex') renderDex()
   if (name === 'rank') renderRank()
 }
 document.querySelectorAll('[data-tab]').forEach((el) => { el.onclick = () => go(el.dataset.tab) })
+
+/* ---------- toko hanya di dalam dunia ---------- */
+function openWorldShop(open) {
+  const panel = $('worldShop')
+  panel.classList.toggle('hidden', !open)
+  if (open) { loadShop(); $('closeShop').focus() }
+}
+$('closeShop').onclick = () => openWorldShop(false)
+$('worldSet').onclick = () => { $('settings').classList.remove('hidden'); ctx() }
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('worldShop').classList.contains('hidden')) openWorldShop(false)
+})
 
 /* ---------- status pemain ---------- */
 async function loadState() {
@@ -589,19 +417,14 @@ function openDexItem([name, rarity, min, max], g) {
 
 let toastT = 0, msgT = 0
 function showMsg(text, color) {
-  const d = document.createElement('div')
-  d.style.color = color || 'var(--txt)'
-  d.className = 'pop'
-  d.textContent = text
-  $('msg').innerHTML = ''
-  $('msg').appendChild(d)
-  // juga tampil sebagai notifikasi di bawah layar, supaya tetap terlihat dari layar mana pun
+  // sudah tidak ada kotak pesan di tab Mancing; pakai notifikasi bawah layar dan balon dunia
   const t = $('toast')
   t.textContent = text
   t.style.color = color || 'var(--txt)'
   t.style.display = 'block'
   clearTimeout(toastT)
   toastT = setTimeout(() => { t.style.display = 'none' }, 2600)
+  if (window.MPW?.isOn()) window.MPW.say(text, color || 'var(--txt)')
 }
 
 /* ---------- detail saat diketuk: stat, ikan, item shop ---------- */
@@ -695,30 +518,6 @@ async function doAuth(path) {
 $('loginBtn').onclick = () => doAuth('/api/login')
 $('regBtn').onclick = () => doAuth('/api/register')
 
-$('castBtn').onclick = async () => {
-  if (busy || Date.now() < cooldownUntil) return
-  ctx()
-  busy = true
-  $('castBtn').disabled = true
-  bobbing = 1
-  sfx('cast')
-  const r = await api('/api/cast', undefined, true)
-  busy = false
-  cooldownUntil = Date.now() + 3000
-  if (r.status === 429 && r.data.error === 'limit') showMsg(`Batas harian ${r.data.max} lemparan sudah habis. Reset tiap 4 jam.`, 'var(--acc)')
-  else if (r.status === 429) showMsg('Sabar, tunggu 3 detik.', 'var(--acc)')
-  else if (r.status !== 200) showMsg('Gagal melempar. Coba lagi.', 'var(--bad)')
-  else if (!r.data.ok) { sfx('fail'); showMsg('Ikan tidak menyambar kali ini.', 'var(--mute)') }
-  else {
-    const it = r.data.item
-    playCatch(it)
-    showMsg(`${it.name} (${it.rarity}) ${it.kg} kg, nilai ${usd(it.price)}`, 'var(--ok)')
-  }
-  $('castBtn').disabled = false
-  bobbing = 0
-  await loadState()
-}
-
 $('jimatBtn').onclick = async () => {
   const r = await api('/api/jimat', {})
   if (r.status === 200) showMsg('Jimat aktif 30 menit.', 'var(--ok)')
@@ -729,28 +528,22 @@ $('jimatBtn').onclick = async () => {
 
 /* ---------- auto fishing di game ---------- */
 let autoOn = false
-function setAuto(on) { autoOn = on; $('autoBtn').textContent = on ? 'Stop' : 'Auto' }
-$('autoBtn').onclick = async () => {
-  ctx()
-  if (autoOn) {
-    const r = await api('/api/auto/stop', {})
-    setAuto(false)
-    showMsg(`Auto berhenti. Total tangkapan: ${r.data.catches || 0} ikan.`, 'var(--mute)')
-    return
-  }
-  const r = await api('/api/auto/start', {})
-  if (r.status === 200) { setAuto(true); showMsg('Auto Fishing jalan. Ikan akan muncul otomatis.', 'var(--ok)') }
-  else if (r.data.error === 'need') showMsg('Beli Auto Fishing dulu di shop.', 'var(--acc)')
-  else if (r.data.error === 'broken') showMsg('Pancing auto kamu patah. Beli lagi di shop.', 'var(--bad)')
-  else showMsg('Gagal mulai Auto. Coba lagi.', 'var(--bad)')
+async function autoRequest(path, body) {
+  window.AutoSync.changed()
+  try { return await api(path, body) }
+  finally { window.AutoSync.changed() }
 }
+function setAuto(on) { autoOn = on }
 async function pollAuto() {
+  const ticket = window.AutoSync.ticket()
   const { status, data } = await api('/api/auto')
-  if (status !== 200) return
+  if (status !== 200 || !window.AutoSync.accept(ticket)) return
   if (data.running !== autoOn) setAuto(data.running)
+  window.dispatchEvent(new CustomEvent('world-auto', { detail: data }))
   for (const it of data.items || []) {
     playCatch(it)
     showMsg(`Auto: ${it.name} (${it.rarity}) ${it.kg} kg, nilai ${usd(it.price)}`, 'var(--ok)')
+    if (window.MPW?.isOn()) window.MPW.say(`Auto: ${it.name} (${it.rarity}) ${it.kg} kg`, 'var(--ok)')
   }
   if (data.items && data.items.length) await loadState()
 }
@@ -841,9 +634,10 @@ function fxFrame() {
   drawJumpers()
   parts = parts.filter((p) => p.life > 0)
   if (shake > 0) {
-    cv.style.transform = `translate(${(Math.random() - 0.5) * shake}px, ${(Math.random() - 0.5) * shake}px)`
+    const host = document.querySelector('.world-wrap')
+    if (host) host.style.transform = `translate(${(Math.random() - 0.5) * shake}px, ${(Math.random() - 0.5) * shake}px)`
     shake *= 0.88
-    if (shake < 0.5) { shake = 0; cv.style.transform = '' }
+    if (shake < 0.5) { shake = 0; if (host) host.style.transform = '' }
   }
   requestAnimationFrame(fxFrame)
 }

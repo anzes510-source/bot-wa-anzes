@@ -5,3 +5,11 @@ bin/inner.bin
 *.bak
 game-sessions.json
 game-accounts.json
+.local-demo/
+.env
+.env.*
+.kiospanel/
+.gemini/
+.npm-global/
+backup-*/
+auth/
