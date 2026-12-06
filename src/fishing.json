@@ -530,6 +530,22 @@
         "kg": 2.4,
         "price": 0.048,
         "at": 1796386320860
+      },
+      {
+        "id": "MXBTOUUE1",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 3.6,
+        "price": 0.07200000000000001,
+        "at": 1796560423718
+      },
+      {
+        "id": "MXBTOX6Y2",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 13.6,
+        "price": 3.4,
+        "at": 1796560426762
       }
     ],
     "gear": {
@@ -543,11 +559,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124750",
-      "casts": 7,
+      "day": "p124762",
+      "casts": 3,
       "buys": {}
     },
-    "caught": 7,
+    "caught": 9,
     "name": "MUHAMMAD KEVIN K P"
   },
   "120363414336123006@g.us|85251292438766@lid": {
