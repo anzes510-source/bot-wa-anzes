@@ -14,6 +14,7 @@ import { installAutoClean } from './src/autoclean.js'
 import { installSpawn } from './src/spawn.js'
 import { installRawDebug } from './src/raw-debug.js'
 import { startGameApi } from './src/game-api.js'
+import { startFreeLLMAPI, stopFreeLLMAPI } from './src/freellmapi.js'
 
 const logger = pino({ level: 'silent' })
 const originalInfo = console.info.bind(console)
@@ -24,6 +25,7 @@ console.info = (...args) => {
 
 installRawDebug()
 startGameApi({ logger: null })
+startFreeLLMAPI()
 
 // Notifikasi ke semua grup aktif (allowed-groups.json) saat bot nyala dan saat bot berhenti (restart dari panel juga lewat sinyal berhenti)
 const NOTIF_GROUPS = JSON.parse(readFileSync(new URL('./src/allowed-groups.json', import.meta.url), 'utf8'))
@@ -52,6 +54,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, async () => {
     if (shuttingDown) return
     shuttingDown = true
+    stopFreeLLMAPI()
     await notifyGroups('Bot mati')
     process.exit(0)
   })

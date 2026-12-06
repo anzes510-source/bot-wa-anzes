@@ -444,6 +444,14 @@
         "kg": 0.3,
         "price": 0.006,
         "at": 1796490314764
+      },
+      {
+        "id": "MXBJXJAZ0",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 0.008,
+        "at": 1796544032506
       }
     ],
     "gear": {
@@ -457,11 +465,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124758",
-      "casts": 3,
+      "day": "p124761",
+      "casts": 1,
       "buys": {}
     },
-    "caught": 23,
+    "caught": 24,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
