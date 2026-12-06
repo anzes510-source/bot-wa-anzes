@@ -9,12 +9,6 @@ import { envValue, DEFAULT_MODEL, FALLBACK_MODEL } from './openrouter-cmd.js'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const API_URL = 'https://openrouter.ai/api/v1/chat/completions'
-// FreeLLMAPI (gratis, chain Coding) di localhost. Dipakai dulu, OpenRouter hanya kalau ini gagal.
-const FREE_URL = 'http://127.0.0.1:23852/v1/chat/completions'
-const FREE_API = 'http://127.0.0.1:23852/api'
-const FREE_EMAIL = 'anzes510@gmail.com'
-const FREE_MODEL = 'auto'
-let freeKeyCache = ''
 const MAX_STEPS = 15
 const MAX_RESULT = 6000
 const HIDE = new Set(['node_modules', '.git', 'auth', 'tools'])
@@ -155,35 +149,11 @@ const TOOLS = [
   { type: 'function', function: { name: 'write_file', description: 'Buat file baru atau tulis ulang seluruh file. Pakai edit_file untuk perubahan kecil.', parameters: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] } } },
 ]
 
-// Ambil kunci unified FreeLLMAPI: login pakai sandi di freellmapi/.env, lalu baca /api/settings/api-key
-async function getFreeKey() {
-  if (freeKeyCache) return freeKeyCache
-  try {
-    const env = await readFile(`${ROOT}freellmapi/.env`, 'utf8')
-    const pass = (env.match(/^FREELLMAPI_ADMIN_PASSWORD=(.*)$/m)?.[1] || '').trim().replace(/^["']|["']$/g, '')
-    if (!pass) return ''
-    const login = await fetch(`${FREE_API}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: FREE_EMAIL, password: pass }),
-    })
-    if (!login.ok) return ''
-    const session = await login.json()
-    const token = session.token || session.sessionToken || ''
-    const res = await fetch(`${FREE_API}/settings/api-key`, { headers: { Authorization: `Bearer ${token}` } })
-    if (!res.ok) return ''
-    freeKeyCache = (await res.json()).apiKey || ''
-    return freeKeyCache
-  } catch {
-    return ''
-  }
-}
-
-async function callModel(key, model, messages, url = API_URL) {
+async function callModel(key, model, messages) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 120 * 1000)
   try {
-    const res = await fetch(url, {
+    const res = await fetch(API_URL, {
       method: 'POST',
       signal: controller.signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -225,8 +195,7 @@ function summary(state) {
 export async function runAiAgent(task) {
   if (running) return 'Masih ada pekerjaan AI agen yang berjalan, tunggu selesai dulu.'
   const key = envValue('OPENROUTER_API_KEY')
-  const freeKey = await getFreeKey()
-  if (!freeKey && !key) return 'FreeLLMAPI belum siap dan OPENROUTER_API_KEY belum diisi di .env.'
+  if (!key) return 'OPENROUTER_API_KEY belum diisi di .env.'
   running = true
   const primary = envValue('OPENROUTER_MODEL') || DEFAULT_MODEL
   const state = { backup: '', changed: [] }
@@ -234,10 +203,8 @@ export async function runAiAgent(task) {
   try {
     let final = ''
     for (let step = 0; step < MAX_STEPS; step++) {
-      let r = { error: 'FreeLLMAPI tidak siap' }
-      if (freeKey) r = await callModel(freeKey, FREE_MODEL, messages, FREE_URL)
-      if (r.error && key) r = await callModel(key, primary, messages)
-      if (r.error && key) r = await callModel(key, FALLBACK_MODEL, messages)
+      let r = await callModel(key, primary, messages)
+      if (r.error) r = await callModel(key, FALLBACK_MODEL, messages)
       if (r.error) return `AI gagal dijawab: ${r.error}${summary(state)}`
       const msg = r.msg
       if (!msg.tool_calls?.length) {

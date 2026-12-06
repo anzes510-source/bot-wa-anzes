@@ -5,6 +5,7 @@ import { fish, breakAutoRod } from './fishing.js'
 import { isBotPaused } from './botpause.js'
 import { ANNOUNCE_RARITY } from './catch-card.js'
 import { fmtUsd } from './money.js'
+import { validHabitat } from './fishing-world.js'
 
 export const AUTO_INTERVAL_MS = 12000
 // Interval Auto Fishing khusus game web (WA tetap 12 detik)
@@ -40,12 +41,14 @@ export function catchText(item) {
 }
 
 export const isAutoRunning = (key) => running.has(key)
+export const autoHabitat = (key) => running.get(key)?.habitat || null
 
 // notify(text) dipanggil untuk tiap tangkapan dan saat berhenti (rekap). Mengembalikan false kalau sudah berjalan.
 // intervalMs opsional: default 12 detik (WA). Game web memakai GAME_AUTO_INTERVAL_MS (3 detik).
-export function startAuto(key, notify, announce, onItem, intervalMs = AUTO_INTERVAL_MS) {
+export function startAuto(key, notify, announce, onItem, intervalMs = AUTO_INTERVAL_MS, { habitat } = {}) {
+  if (habitat !== undefined && !validHabitat(habitat)) throw new Error('habitat tidak dikenal')
   if (running.has(key)) return false
-  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify, announce, onItem }
+  const st = { timer: null, busy: false, pending: null, stopped: false, catches: 0, rare: 0, startedAt: Date.now(), notify, announce, onItem, habitat }
   st.timer = setInterval(() => {
     if (st.busy || st.stopped) return
     if (isBotPaused()) {
@@ -63,7 +66,7 @@ export function startAuto(key, notify, announce, onItem, intervalMs = AUTO_INTER
 async function tick(key, st) {
   let r
   try {
-    r = await fish(key, undefined, { limited: true })
+    r = await fish(key, undefined, { limited: true, habitat: st.habitat })
   } catch (err) {
     console.log('[AUTOFISH] error:', err.message)
     return
@@ -97,13 +100,19 @@ async function tick(key, st) {
 export async function stopAuto(key, reason = null) {
   const st = running.get(key)
   if (!st) return null
+  if (st.stopPromise) return st.stopPromise
   st.stopped = true
   clearInterval(st.timer)
-  running.delete(key)
-  if (st.pending) await st.pending.catch(() => {})
-  const lines = ['🛑 AUTO FISHING BERHENTI', '', `🎣 Total tangkapan: ${st.catches} ikan.`]
-  if (st.rare > 0) lines.push(`✨ Ikan langka: ${st.rare} ikan.`)
-  if (reason) lines.push('', reason)
-  if (st.notify) await st.notify(lines.join('\n')).catch((err) => console.log('[AUTOFISH] kirim rekap gagal:', err.message))
-  return { catches: st.catches, rare: st.rare }
+  // Tetap tercatat selama draining: Stop paralel menunggu tick yang sama,
+  // dan Start tidak boleh menggantikan sesi yang hadiahnya belum tersimpan.
+  st.stopPromise = (async () => {
+    if (st.pending) await st.pending.catch(() => {})
+    const lines = ['🛑 AUTO FISHING BERHENTI', '', `🎣 Total tangkapan: ${st.catches} ikan.`]
+    if (st.rare > 0) lines.push(`✨ Ikan langka: ${st.rare} ikan.`)
+    if (reason) lines.push('', reason)
+    if (st.notify) await st.notify(lines.join('\n')).catch((err) => console.log('[AUTOFISH] kirim rekap gagal:', err.message))
+    running.delete(key)
+    return { catches: st.catches, rare: st.rare }
+  })()
+  return st.stopPromise
 }
