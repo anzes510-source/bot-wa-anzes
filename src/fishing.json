@@ -299,7 +299,7 @@
     "caught": 41
   },
   "web|septian": {
-    "money": 0,
+    "money": 389.4,
     "catches": [
       {
         "id": "MX8KM5KG0",
@@ -372,14 +372,6 @@
         "kg": 250,
         "price": 187.5,
         "at": 1796369638448
-      },
-      {
-        "id": "MX8O3QMV4",
-        "name": "Azure Marlin",
-        "rarity": "Legendary",
-        "kg": 194.7,
-        "price": 389.4,
-        "at": 1796369641879
       },
       {
         "id": "MX8O3TEP5",
@@ -512,6 +504,56 @@
         "at": 1796614092587,
         "habitat": "danau",
         "weather": "cerah"
+      },
+      {
+        "id": "MXD5NNIY0",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 0.002,
+        "at": 1796640989143,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXD5NQKA1",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1796640993082,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXD5NTTH2",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 0.008,
+        "at": 1796640997300,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXD5NWEA3",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 8.1,
+        "price": 2.025,
+        "at": 1796641000641,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXD5NYRC4",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 0.004,
+        "at": 1796641003704,
+        "habitat": "danau",
+        "weather": "cerah"
       }
     ],
     "gear": {
@@ -525,11 +567,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124766",
-      "casts": 2,
+      "day": "p124768",
+      "casts": 5,
       "buys": {}
     },
-    "caught": 26,
+    "caught": 31,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
@@ -708,6 +750,94 @@
         "kg": 4,
         "price": 0.08,
         "at": 1796632216434
+      },
+      {
+        "id": "MXD1E8P60",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.5,
+        "price": 0.03,
+        "at": 1796633831560
+      },
+      {
+        "id": "MXD1EBR21",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 0.013999999999999999,
+        "at": 1796633835518
+      },
+      {
+        "id": "MXD1EG3K2",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 26.2,
+        "price": 6.55,
+        "at": 1796633841151
+      },
+      {
+        "id": "MXD1EJUE3",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 0.006,
+        "at": 1796633846006
+      },
+      {
+        "id": "MXD1EML84",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 1.4,
+        "price": 0.11199999999999999,
+        "at": 1796633849563
+      },
+      {
+        "id": "MXD1EQN55",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.6,
+        "price": 0.20800000000000002,
+        "at": 1796633854817
+      },
+      {
+        "id": "MXD1EU6V6",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 0.002,
+        "at": 1796633859415
+      },
+      {
+        "id": "MXD1EWQS7",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.7,
+        "price": 0.013999999999999999,
+        "at": 1796633862723
+      },
+      {
+        "id": "MXD1EZJU8",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 4.2,
+        "price": 0.084,
+        "at": 1796633866362
+      },
+      {
+        "id": "MXD1F1YA9",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 6,
+        "price": 0.12,
+        "at": 1796633869474
+      },
+      {
+        "id": "MXD1F6FDA",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 15.9,
+        "price": 1.272,
+        "at": 1796633875273
       }
     ],
     "gear": {
@@ -722,10 +852,10 @@
     },
     "daily": {
       "day": "p124767",
-      "casts": 9,
+      "casts": 21,
       "buys": {}
     },
-    "caught": 10,
+    "caught": 21,
     "name": "Raziq Ahmad Alhadi"
   },
   "120363414336123006@g.us|70695279132703@lid": {

@@ -798,6 +798,13 @@ actBtnEl.addEventListener('pointerdown', (e) => { e.preventDefault(); act() })
 const HUD_KEY = 'mp-hud'
 const hudCfg = { joy: 1, act: 1, mini: true, jx: 0, jy: 0, ax: 100, ay: 0 }
 try { Object.assign(hudCfg, JSON.parse(localStorage.getItem(HUD_KEY) || 'null') || {}) } catch {}
+// Nilai tersimpan yang rusak (0, kosong, teks) bikin joystick/tombol Aksi hilang: kembalikan ke batas aman
+{
+  const clampHud = (v, lo, hi, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def }
+  hudCfg.joy = clampHud(hudCfg.joy, 0.6, 1.5, 1); hudCfg.act = clampHud(hudCfg.act, 0.6, 1.5, 1)
+  hudCfg.jx = clampHud(hudCfg.jx, 0, 100, 0); hudCfg.jy = clampHud(hudCfg.jy, 0, 100, 0)
+  hudCfg.ax = clampHud(hudCfg.ax, 0, 100, 100); hudCfg.ay = clampHud(hudCfg.ay, 0, 100, 0)
+}
 const hudJoy = document.getElementById('hudJoy'), hudAct = document.getElementById('hudAct'), hudMini = document.getElementById('hudMini')
 const hudJx = document.getElementById('hudJx'), hudJy = document.getElementById('hudJy')
 const hudAx = document.getElementById('hudAx'), hudAy = document.getElementById('hudAy')
@@ -860,11 +867,10 @@ function showTalk() {
   const npc = NPCS.find(n => n.name === talk.name)
   if (npc) {
     const x = npc.x * TS, y = npc.y * TS
-    // Posisi di kanan bawah layar (fixed)
+    // Di kanan, posisi vertikal dihitung dari tinggi layar yang terlihat (placeTalk), bukan dari bawah 100vh
     tb.style.right = '12px'
-    tb.style.bottom = '12px'
+    tb.style.bottom = 'auto'
     tb.style.left = 'auto'
-    tb.style.top = 'auto'
   } else {
     tb.style.left = '20px'
     tb.style.top = '20px'
@@ -884,7 +890,16 @@ function showTalk() {
     const btns = tb.querySelectorAll('.talk-choices .btn')
     btns.forEach((b, i) => b.onclick = talk.choices[i].run)
   }
+  placeTalk()
 }
+// Dialog NPC diletakkan di atas joystick dan tombol AKSI, dari tinggi layar yang benar-benar terlihat
+function placeTalk() {
+  const tb = document.getElementById('talkBox')
+  if (!tb || tb.classList.contains('hidden') || !talk || !NPCS.find(n => n.name === talk.name)) return
+  tb.style.bottom = 'auto'
+  tb.style.top = Math.max(12, innerHeight - tb.offsetHeight - 160) + 'px'
+}
+addEventListener('resize', placeTalk)
 function closeTalk() { talk = null; showTalk() }
 function openTalk(n) {
   const stateTxt = { work: 'bekerja', social: 'ngobrol', shop: 'di dekat warung', stroll: 'jalan santai', home: 'istirahat di rumah' }[n.state] || 'santai'

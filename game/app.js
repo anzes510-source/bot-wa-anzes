@@ -367,6 +367,7 @@ async function loadState() {
   loadShop()
   renderBag(data.groups)
   renderDex()
+  renderAch()
   startRank()
   return true
 }
@@ -388,6 +389,36 @@ function renderBag(groups) {
     card.onclick = () => openInv(g)
     inv.appendChild(card)
   }
+}
+
+// Pencapaian: dihitung dari state pemain yang sudah ada (tanpa simpan di server)
+const ACHIEVEMENTS = [
+  { name: 'Umpan Pertama', desc: 'Tangkap 1 ikan', ok: (d) => d.total >= 1 },
+  { name: 'Tangan Terampil', desc: 'Tangkap 25 ikan', ok: (d) => d.total >= 25 },
+  { name: 'Juragan Ikan', desc: 'Tangkap 100 ikan', ok: (d) => d.total >= 100 },
+  { name: 'Berat 50 Kg', desc: 'Kumpulkan 50 kg ikan', ok: (d) => d.kg >= 50 },
+  { name: 'Penjelajah Dex', desc: 'Temukan 50% fishdex', ok: (d) => d.found * 2 >= FISHDEX.length },
+  { name: 'Kolektor Lengkap', desc: 'Temukan semua ikan', ok: (d) => d.found >= FISHDEX.length },
+  { name: 'Pemburu Langka', desc: 'Dapat ikan Legendary ke atas', ok: (d) => d.rare },
+  { name: 'Level 5', desc: 'Capai level 5', ok: (d) => d.level >= 5 },
+]
+function renderAch() {
+  const s = lastState
+  if (!s) return
+  const groups = s.groups || []
+  const d = {
+    total: s.levelTotal || 0,
+    level: s.level || 1,
+    kg: groups.reduce((a, g) => a + g.kg, 0),
+    found: FISHDEX.filter((f) => groups.some((g) => g.name === f[0])).length,
+    rare: groups.some((g) => ['Legendary', 'Mythic', 'Secret', 'Celestial'].includes(g.rarity)),
+  }
+  const done = ACHIEVEMENTS.filter((a) => a.ok(d)).length
+  $('achCount').textContent = `${done} / ${ACHIEVEMENTS.length}`
+  $('achList').innerHTML = ACHIEVEMENTS.map((a) => {
+    const ok = a.ok(d)
+    return `<div class="ach${ok ? ' done' : ''}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span><i>${ok ? '✓ tercapai' : 'belum'}</i></div>`
+  }).join('')
 }
 
 // Fishdex: ikan yang sudah pernah ditangkap berwarna, yang belum jadi bayangan
