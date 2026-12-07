@@ -15,8 +15,8 @@ const FREE_API = 'http://127.0.0.1:23852/api'
 const FREE_EMAIL = 'anzes510@gmail.com'
 const FREE_MODEL = 'auto'
 let freeKeyCache = ''
-const MAX_STEPS = 15
-const MAX_RESULT = 6000
+const MAX_STEPS = 30
+const MAX_RESULT = 8000
 const HIDE = new Set(['node_modules', '.git', 'auth', 'tools'])
 const READ_DENY = /(^|\/)(\.env|auth|tools|node_modules|\.git)(\/|$)|(^|\/)(game-accounts|game-sessions)\.json$|(^|\/)backup-[^/]*(\/|$)/
 let running = false
@@ -33,7 +33,7 @@ function resolvePath(rel) {
 function checkWritable(back) {
   if (!back) throw new Error('path kosong')
   if (/(^|\/)(games|streak)\.js$/.test(back)) throw new Error('src/games.js dan src/streak.js tidak boleh diubah')
-  if (back.endsWith('.json') && back !== 'src/changelog.json') throw new Error('file .json tidak boleh diubah lewat AI')
+  if (back.endsWith('.json') && back !== 'src/changelog.json' && !/^game\/[^/]+\.json$/.test(back)) throw new Error('file .json tidak boleh diubah lewat AI')
 }
 
 function checkJs(file) {
@@ -106,7 +106,7 @@ async function searchFiles({ query, path = '' }) {
       if (READ_DENY.test(r)) continue
       const p = `${dir}/${e.name}`
       if (e.isDirectory()) await walk(p, r)
-      else if (/\.(m?js|json|md|html|css|sh|txt)$/.test(e.name) && (await stat(p)).size <= 400000) {
+      else if (/\.(m?js|ts|tsx|jsx|json|md|html|css|sh|txt|yml|yaml|xml|svg|webmanifest)$/.test(e.name) && (await stat(p)).size <= 400000) {
         const lines = (await readFile(p, 'utf8')).split('\n')
         lines.forEach((l, i) => {
           if (hits.length < 40 && l.includes(needle)) hits.push(`${r}:${i + 1}: ${l.trim().slice(0, 160)}`)
@@ -155,6 +155,16 @@ const TOOLS = [
   { type: 'function', function: { name: 'write_file', description: 'Buat file baru atau tulis ulang seluruh file. Pakai edit_file untuk perubahan kecil.', parameters: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] } } },
 ]
 
+// Buang isi hasil tool yang lama kalau riwayat terlalu besar, supaya model tidak bingung dan tidak kehabisan konteks.
+function trimMessages(messages) {
+  const size = () => messages.reduce((n, m) => n + String(m.content || '').length, 0)
+  for (let i = 2; i < messages.length - 6 && size() > 60000; i++) {
+    if (messages[i].role === 'tool' && String(messages[i].content).length > 300) {
+      messages[i].content = '(hasil lama dihapus, baca ulang file kalau perlu)'
+    }
+  }
+}
+
 // Ambil kunci unified FreeLLMAPI: login pakai sandi di freellmapi/.env, lalu baca /api/settings/api-key
 async function getFreeKey() {
   if (freeKeyCache) return freeKeyCache
@@ -187,7 +197,7 @@ async function callModel(key, model, messages, url = API_URL) {
       method: 'POST',
       signal: controller.signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, tools: TOOLS, max_tokens: 2000 }),
+      body: JSON.stringify({ model, messages, tools: TOOLS, max_tokens: 4000, temperature: 0.2 }),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) return { error: data?.error?.message || `HTTP ${res.status}` }
@@ -207,7 +217,8 @@ async function systemPrompt() {
   return `Kamu agen coding untuk bot WhatsApp Node.js (ESM) di folder ini. Kamu hanya punya tool list_files, read_file, search_files, edit_file, write_file. Kamu tidak bisa menjalankan perintah atau restart.
 Aturan:
 - Baca bagian file yang relevan dulu, jangan menebak isi file. Edit sekecil mungkin, ikuti pola kode yang sudah ada.
-- Jangan ubah src/games.js, src/streak.js, file .json, auth/, .env, tools/.
+- Jangan ubah src/games.js, src/streak.js, file .json (kecuali game/*.json dan src/changelog.json), auth/, .env, tools/, data pemain.
+- Folder game/ adalah frontend web game (HTML, CSS, JS, sprites). Boleh diubah sesuai permintaan, ikuti pola yang sudah ada.
 - Setelah mengubah file, cek ulang bagian yang diubah dengan read_file.
 - Jawaban akhir singkat, bahasa Indonesia, sebutkan apa yang diubah.
 Catatan project:
@@ -233,21 +244,42 @@ export async function runAiAgent(task) {
   const messages = [{ role: 'system', content: await systemPrompt() }, { role: 'user', content: task }]
   try {
     let final = ''
+    let useFree = !!freeKey
+    let used = 0
+    let nudges = 0
     for (let step = 0; step < MAX_STEPS; step++) {
+      trimMessages(messages)
+      let via = ''
       let r = { error: 'FreeLLMAPI tidak siap' }
-      if (freeKey) r = await callModel(freeKey, FREE_MODEL, messages, FREE_URL)
-      if (r.error && key) r = await callModel(key, primary, messages)
-      if (r.error && key) r = await callModel(key, FALLBACK_MODEL, messages)
+      if (useFree) {
+        via = 'FreeLLMAPI'
+        r = await callModel(freeKey, FREE_MODEL, messages, FREE_URL)
+        // Sekali FreeLLMAPI gagal, sisa langkah di perintah ini langsung pakai OpenRouter
+        if (r.error) useFree = false
+      }
+      if (r.error && key) { via = primary; r = await callModel(key, primary, messages) }
+      if (r.error && key) { via = FALLBACK_MODEL; r = await callModel(key, FALLBACK_MODEL, messages) }
       if (r.error) return `AI gagal dijawab: ${r.error}${summary(state)}`
+      console.log(`[AICODE] langkah ${step + 1} via ${via}`)
       const msg = r.msg
+      const text = String(msg.content || '').trim()
       if (!msg.tool_calls?.length) {
-        final = String(msg.content || '').trim()
+        // Jawaban tanpa tool: kalau belum pernah pakai tool, atau model menulis panggilan tool sebagai teks, minta ulang (maks 2x)
+        const fakeCall = /\b(list_files|read_file|search_files|edit_file|write_file)\s*[({]/.test(text)
+        if ((used === 0 || fakeCall) && nudges < 2) {
+          nudges++
+          messages.push({ role: 'assistant', content: text || null })
+          messages.push({ role: 'user', content: 'Kamu belum memakai tool dengan benar. Gunakan tool call (bukan teks) untuk membaca file yang relevan, lalu jawab.' })
+          continue
+        }
+        final = text
         break
       }
       messages.push({ role: 'assistant', content: msg.content || null, tool_calls: msg.tool_calls })
       for (const call of msg.tool_calls) {
         let args = {}
         try { args = JSON.parse(call.function?.arguments || '{}') } catch {}
+        used++
         const result = await runTool(call.function?.name, args, state)
         messages.push({ role: 'tool', tool_call_id: call.id, content: result })
       }

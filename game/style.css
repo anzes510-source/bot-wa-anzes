@@ -1,19 +1,18 @@
 /* Mancing Pixel: gaya RPG pixel, dibuat untuk layar HP */
 *{box-sizing:border-box}
-:root{--ink:#0a0a14;--gold:#ffc53d;--brown:#6b4a1f;--panel:#1d2a4d;--txt:#f1f6ff;--mute:#9db3d6;--ok:#7be495;--bad:#ff8a8a;--acc:#ffb84d}
-html,body{margin:0;min-height:100%}
-body{font-family:"Courier New",monospace;color:var(--txt);min-height:100vh;-webkit-tap-highlight-color:transparent;background:#14264a linear-gradient(180deg,#2a1d4a 0%,#1a2f5a 55%,#0c2a3a 100%)}
+:root{--ink:#0a0a14;--gold:#ffc53d;--brown:#6b4a1f;--panel:#1d2a4d;--txt:#f1f6ff;--mute:#9db3d6;--ok:#7be495;--bad:#ff8a8a;--acc:#ffb84d;--bg-grad:linear-gradient(180deg,#1a1230 0%,#0a0a14 100%)}
+html,body{margin:0;min-height:100%;background:var(--bg-grad)}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--txt);min-height:100vh;-webkit-tap-highlight-color:transparent}
 .hidden{display:none !important}
 .muted{color:var(--mute);font-size:12px}
 .muted b{color:var(--gold)}
 
 /* tombol kuning gaya RPG */
-button,.btn{font-family:inherit;font-weight:bold;font-size:14px;color:#3a2300;background:linear-gradient(#ffd66b,#e89a1c);border:3px solid #6b3f0c;border-radius:6px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 #6b3f0c;transition:transform .05s}
-button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6b3f0c}
-button:disabled{background:#4a5a6a;color:#c8d4e0;border-color:#2a3644;box-shadow:none;cursor:default}
-.btn.big{font-size:20px;letter-spacing:2px;padding:14px 22px;flex:1}
-.btn.alt{background:linear-gradient(#9ed0ff,#3b7fd1);color:#0a1a33;border-color:#1f4d8a;box-shadow:0 4px 0 #1f4d8a}
-.btn.alt:active{box-shadow:0 1px 0 #1f4d8a}
+button,.btn{font-family:inherit;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(180deg,#3d5a80 0%,#293241 100%);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 16px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+button:active,.btn:active{transform:scale(0.96);filter:brightness(1.2)}
+button:disabled{background:#293241;color:#666;border-color:transparent;box-shadow:none}
+.btn.big{font-size:18px;padding:16px 24px}
+.btn.alt{background:linear-gradient(180deg,#ffc53d 0%,#e89a1c 100%);color:#1a1230}
 .btn.ghost{background:linear-gradient(#3a5483,#24395a);color:var(--txt);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 .iconbtn{padding:6px 10px;font-size:12px}
 input[type=number],input[type=text]{font-family:inherit;background:#0a1422;color:var(--txt);border:2px solid #3c5a8c;border-radius:6px;padding:7px;width:70px}
@@ -22,10 +21,92 @@ input[type=number],input[type=text]{font-family:inherit;background:#0a1422;color
 input[type=range]{accent-color:var(--gold);width:140px}
 .codeRow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 
-/* kotak dialog dan panel */
-.panel{background:var(--panel);border:3px solid var(--brown);border-radius:6px;box-shadow:inset 0 0 0 2px #3c5a8c,0 5px 0 var(--ink);padding:12px;margin-bottom:12px}
-.dialog{background:rgba(13,20,40,.94);border:3px solid var(--brown);border-radius:8px;padding:12px 14px;box-shadow:inset 0 0 0 2px #2c4470,0 5px 0 var(--ink)}
-.dialog-box{width:min(360px,92vw);margin:0;background:var(--panel);border:3px solid var(--brown);border-radius:8px;padding:12px;box-shadow:inset 0 0 0 2px #3c5a8c,0 5px 0 var(--ink)}
+/* Dialog NPC: floating text tanpa panel/kotak */
+.talk {
+  position: absolute;
+  top: var(--talk-top, 12px);
+  left: 12px;
+  right: 12px;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  width: auto;
+  max-width: calc(100vw - 24px);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: talkFade .25s ease-out;
+}
+.talk-content {
+  background: #0a0a14;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px;
+  color: #fff;
+  font-size: 13px;
+  pointer-events: auto;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+  width: 100%;
+}
+.talk-text {
+  margin-bottom: 8px;
+}
+.talk-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  background: #0a0a14;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px;
+  pointer-events: auto;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+}
+.talk-choices button {
+  padding: 8px;
+  font-size: 13px;
+  background: #1d2a4d;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-align: left;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.talk-choices button:hover {
+  background: var(--gold);
+  color: #0a0a14;
+}
+.talk-ask {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+.talk-ask input {
+  flex: 1;
+  background: #0a0a14;
+  border: 1px solid var(--gold);
+  color: #fff;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.talk-ask button {
+  padding: 8px 12px;
+  background: var(--gold);
+  color: #0a0a14;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.panel{background:rgba(29,42,77,0.8);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+.dialog{background:rgba(13,20,40,0.95);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.dialog-box{width:min(320px, 85vw);margin:0;background:rgba(29,42,77,0.95);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #2a4262}
 .tap{cursor:pointer}
 .stat b{color:var(--gold)}
@@ -40,13 +121,13 @@ input[type=range]{accent-color:var(--gold);width:140px}
 
 /* HUD atas */
 #game{min-height:100vh;padding-bottom:92px}
-.hud{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(#1b2748,#0e1730);border-bottom:3px solid var(--brown);box-shadow:0 4px 0 var(--ink)}
-.av{width:48px;height:48px;image-rendering:pixelated;background:#2a4a7a;border:3px solid var(--brown);border-radius:6px;cursor:pointer;flex:0 0 auto}
+.hud{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(10,10,20,0.8);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.1)}
+.av{width:44px;height:44px;image-rendering:pixelated;background:#1d2a4d;border:2px solid rgba(255,255,255,0.2);border-radius:12px;cursor:pointer;flex:0 0 auto}
 .hud-info{flex:1;min-width:0}
 .hud-name{font-weight:bold;color:var(--gold);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud-row{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
-.pill{background:#24395a;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:bold;cursor:pointer}
-.coin{display:inline-flex;align-items:center;gap:4px;background:#0a1422;border:2px solid var(--brown);border-radius:10px;padding:2px 8px 2px 4px;cursor:pointer}
+.pill{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.coin{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 12px;cursor:pointer}
 .coin b{color:var(--gold)}
 i[data-ico]{display:inline-block;width:18px;height:18px}
 i[data-ico] svg{width:100%;height:100%;display:block;image-rendering:pixelated}
@@ -261,15 +342,85 @@ input[type=password]{font-family:inherit;background:#0a1422;color:var(--txt);bor
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
 .actbtn{position:absolute;right:16px;bottom:16px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,190,60,.9);color:#1a1230;font-weight:700;touch-action:none}
 .mp-count{pointer-events:none;opacity:.95;cursor:default}
-.talk-ask{display:flex;gap:6px;margin-top:8px}
-.talk-ask input{flex:1;min-width:0;font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#141232;color:#fff}
-.talk-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.talk-choices .btn{padding:6px 10px;font-size:12px}
-.talk{position:absolute;left:var(--talk-side,12px);right:var(--talk-side,12px);top:var(--talk-top,12px);z-index:9;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:var(--talk-max-h,60dvh);overflow:auto;overscroll-behavior:contain;pointer-events:auto;background:rgba(15,12,30,.92);color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right));border-radius:8px;border:2px solid #ffd84d;font-size:14px}
-.talk p{margin:6px 0}
-.talk.hidden{display:none}
-.hint{text-align:center;margin:8px 0;min-height:1.2em}
-.world-btns{display:flex;gap:8px;justify-content:center;margin-top:6px}
+/* Dialog NPC: floating text tanpa panel/kotak */
+.talk {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(280px, 90vw);
+  max-height: 60vh;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  animation: talkFade .25s ease-out;
+}
+.talk-content {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 14px;
+  pointer-events: auto;
+  text-shadow: 0 2px 4px #000;
+}
+.talk-text {
+  margin: 0 0 8px 0;
+  color: #fff;
+  font-weight: bold;
+}
+.talk-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-right: 4px;
+}
+.talk-choices::-webkit-scrollbar { display: none; }
+.talk-choices .btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  cursor: pointer;
+  text-shadow: none;
+}
+.talk-choices .btn:hover, .talk-choices .btn:active {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.talk-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.talk-ask input {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid var(--gold);
+  color: #fff;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 6px;
+  width: 100%;
+}
+.talk-ask button {
+  padding: 6px 12px;
+  background: var(--gold);
+  color: #1a1230;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
 
 #worldWeather{flex-basis:100%;text-align:right;color:#fff;font:12px monospace;text-shadow:0 1px 3px #000;padding:4px;pointer-events:none}
 /* Toko di dalam Dunia: panel melayang, bukan layar terpisah */

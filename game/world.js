@@ -855,19 +855,34 @@ function showTalk() {
   const tb = document.getElementById('talkBox')
   if (!talk) { tb.classList.add('hidden'); tb.innerHTML = ''; return }
   tb.classList.remove('hidden')
+  
+  // Posisi di dekat NPC
+  const npc = NPCS.find(n => n.name === talk.name)
+  if (npc) {
+    const x = npc.x * TS, y = npc.y * TS
+    // Posisi di kanan bawah layar (fixed)
+    tb.style.right = '12px'
+    tb.style.bottom = '12px'
+    tb.style.left = 'auto'
+    tb.style.top = 'auto'
+  } else {
+    tb.style.left = '20px'
+    tb.style.top = '20px'
+  }
+
   const line = talk.lines[talk.i] || ''
-  tb.innerHTML = `<b style="color:${talk.color}">${escHtml(talk.name)}</b><p>${escHtml(line)}</p>`
+  let html = `<div class="talk-content"><b style="color:${talk.color}">${escHtml(talk.name)}</b><p class="talk-text">${escHtml(line)}</p>`
   if (talk.choices?.length && talk.i >= talk.lines.length - 1) {
-    const row = document.createElement('div')
-    row.className = 'talk-choices'
-    for (const c of talk.choices) {
-      const b = document.createElement('button')
-      b.className = 'btn ghost'
-      b.textContent = c.label
-      b.onclick = c.run
-      row.appendChild(b)
-    }
-    tb.appendChild(row)
+    html += '<div class="talk-choices">'
+    for (const c of talk.choices) html += `<button class="btn">${escHtml(c.label)}</button>`
+    html += '</div>'
+  }
+  html += '</div>'
+  tb.innerHTML = html
+  
+  if (talk.choices?.length && talk.i >= talk.lines.length - 1) {
+    const btns = tb.querySelectorAll('.talk-choices .btn')
+    btns.forEach((b, i) => b.onclick = talk.choices[i].run)
   }
 }
 function closeTalk() { talk = null; showTalk() }
@@ -891,8 +906,8 @@ async function askNpc(n) {
   const tb = document.getElementById('talkBox')
   const row = document.createElement('div')
   row.className = 'talk-ask'
-  row.innerHTML = '<input maxlength="300" placeholder="Contoh: di mana toko atau kolam rahasia?"><button class="btn alt">Kirim</button>'
-  tb.appendChild(row)
+  row.innerHTML = '<input maxlength="300" placeholder="Tanya sesuatu..."><button class="btn">Kirim</button>'
+  tb.querySelector('.talk-content').appendChild(row)
   const input = row.querySelector('input'), btn = row.querySelector('button')
   input.focus()
   const send = async () => {
@@ -977,7 +992,10 @@ function castTick(now) {
     if (!c.res.data.ok) return endCast(c.res)
     c.ph = 'bite'; c.t1 = now
     say('Ada sambaran! Ketuk AKSI untuk menarik!', 'var(--acc)')
-  } else if (c.ph === 'bite' && now - c.t1 > 1400) { c.ph = 'reel'; c.t1 = now }
+  } else if (c.ph === 'bite' && now - c.t1 > 1400) {
+    c.ph = 'fail'; endCast({ data: { ok: false } })
+    say('Ikan berhasil kabur!', 'var(--acc)')
+  }
   else if (c.ph === 'reel' && now - c.t1 > 650 && c.res) endCast(c.res)
 }
 function reel() { if (CAST && CAST.ph === 'bite') { CAST.ph = 'reel'; CAST.t1 = performance.now() } }
@@ -988,6 +1006,7 @@ function act() {
   if (talk) {
     if (talk.i < talk.lines.length - 1) { talk.i++; showTalk() }
     else if (!talk.choices?.length) closeTalk()
+        else if (talk.choices?.length && talk.i >= talk.lines.length - 1) { talk.choices[0].run(); return; }
     return
   }
   const n = npcNear()
