@@ -1,6 +1,6 @@
 {
   "__shop": {
-    "restockAt": 1796568525212,
+    "restockAt": 1796654925212,
     "stock": {
       "auto": 15,
       "umpan": 100,
@@ -452,6 +452,26 @@
         "kg": 0.4,
         "price": 0.008,
         "at": 1796544032506
+      },
+      {
+        "id": "MXCPN1040",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 1.4,
+        "price": 0.027999999999999997,
+        "at": 1796614086097,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXCPN60B1",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 0.018000000000000002,
+        "at": 1796614092587,
+        "habitat": "danau",
+        "weather": "cerah"
       }
     ],
     "gear": {
@@ -465,11 +485,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124761",
-      "casts": 1,
+      "day": "p124766",
+      "casts": 2,
       "buys": {}
     },
-    "caught": 24,
+    "caught": 26,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {

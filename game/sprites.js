@@ -119,6 +119,8 @@ const SPR_ART = {
   'Void Serpent': ['eel', ['#1a0a2a', '#5a2a8a', '#050208', '#3a1a5a', '#ff4ad8'], 'glow'],
   'Eclipse Koi': ['koi', ['#1a1a2a', '#e8e0ff', '#050510', '#3a3a5a', '#ffd84d'], 'spot'],
   'Hiu Hantu Cokro': ['shark', ['#c8d8f0', '#ffffff', '#7a8ab0', '#a8b8d8', '#ffffff'], 'ghost'],
+  'Raja Danau': ['deep', ['#3a7a4a', '#b8f0c8', '#1a3a22', '#d8b03a', '#ffe27a'], 'spot'],
+  'Naga Banyu': ['dragon', ['#2a7a8a', '#a8f0ff', '#0e3a48', '#3ac0c8', '#d8fbff'], 'stripe'],
   // Celestial
   'Ikan Candra RGB': ['round', ['#ff5fd0', '#ffffff', '#5f5fff', '#7af0ff', '#ffffff'], 'rgb'],
   'Uget Boyolali': ['catfish', ['#6a5a9a', '#c8b8f0', '#2a2050', '#8a7ab8', '#ffd84d'], 'spot'],

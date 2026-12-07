@@ -7,6 +7,7 @@ import { bare } from './config.js'
 import { BOOST, JIMAT_MS, RESTOCK_MS, SHOP, STOCK_START } from './shop.js'
 import { auraKinds } from './aura.js'
 import { fmtRate, fmtUsd, OLD_RATE_IDR, round2 } from './money.js'
+import { validHabitat, worldWeather, chooseHabitatFish } from './fishing-world.js'
 
 // FISHING_DATA_FILE hanya dipakai untuk tes (data salinan). Di bot biasa memakai src/fishing.json.
 const file = process.env.FISHING_DATA_FILE || fileURLToPath(new URL('./fishing.json', import.meta.url))
@@ -77,6 +78,8 @@ const FISH_LIST = [
   ['Void Serpent', 'Secret', 150, 900, 2000000],
   ['Eclipse Koi', 'Secret', 50, 200, 1500000],
   ['Hiu Hantu Cokro', 'Secret', 50, 300, 2000000],
+  ['Raja Danau', 'Secret', 80, 400, 2000000],
+  ['Naga Banyu', 'Secret', 60, 350, 2000000],
   ['Ikan Candra RGB', 'Celestial', 20, 150, 5000000],
   ['Uget Boyolali', 'Celestial', 20, 150, 5000000],
   ['Suki Suki', 'Celestial', 50, 300, 5000000],
@@ -213,7 +216,8 @@ function pickRarity(boost) {
 
 // Satu kali mancing = paling banyak satu tangkapan. Cooldown diset sebelum acak, jadi spam tidak bisa dobel reward.
 // Umpan Gacor dipakai 1 tiap lemparan (berhasil atau gagal). Kalau umpan habis, rate kembali normal.
-export async function fish(key, name, { limited = false } = {}) {
+export async function fish(key, name, { limited = false, habitat } = {}) {
+  if (habitat !== undefined && !validHabitat(habitat)) throw new Error('habitat tidak dikenal')
   const now = Date.now()
   if (now - (cooldowns.get(key) || 0) < COOLDOWN_MS) return { cooldown: true }
   cooldowns.set(key, now)
@@ -244,9 +248,17 @@ export async function fish(key, name, { limited = false } = {}) {
   const pool = claimed
     ? FISH.filter((f) => f.name === EVENT_FISH)
     : FISH.filter((f) => f.rarity === rarity.name && f.name !== EVENT_FISH)
-  const f = pool[Math.floor(Math.random() * pool.length)]
+  const weather = habitat ? worldWeather(now).id : null
+  const f = habitat && !claimed
+    ? chooseHabitatFish(pool, habitat, weather)
+    : pool[Math.floor(Math.random() * pool.length)]
+  if (!f) {
+    await save()
+    return { ok: false, baitUsed, bait: entry.gear.bait, superUsed, super: entry.gear.super }
+  }
   const kg = Math.round((f.min + Math.random() * (f.max - f.min)) * 10) / 10
   const item = { id: newId(), name: f.name, rarity: f.rarity, kg, price: kg * f.perKg, at: now }
+  if (habitat) { item.habitat = habitat; item.weather = weather }
 
   entry.caught = (entry.caught ?? entry.catches.length) + 1
   entry.catches.push(item)
