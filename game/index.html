@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/style.css?v=revamp1">
+<link rel="stylesheet" href="/style.css?v=world7">
 </head>
 <body>
 
@@ -17,7 +17,7 @@
   <div class="logo">
     <canvas id="logoFish" width="48" height="32"></canvas>
     <h1>MANCING PIXEL</h1>
-    <p class="muted">Petualangan memancing di Desa Tepi Danau</p>
+    <p class="muted">Petualangan memancing di tepi danau</p>
   </div>
   <div class="panel dialog">
     <p>Masuk atau daftar akun baru.</p>
@@ -50,85 +50,37 @@
   </header>
 
   <main>
-    <!-- layar dunia: satu-satunya tempat memancing dan berbelanja (tab Mancing & Toko dihapus) -->
+    <!-- layar dunia: satu-satunya tempat memancing dan berbelanja -->
     <section class="screen on" data-screen="dunia">
+      <div class="sign"><i data-ico="hero" class="sign-ico"></i><div><b>DESA TEPI DANAU</b><span class="muted">Jelajahi desa, pantai, hutan dan kolam rahasia</span></div></div>
       <div class="world-wrap">
         <canvas id="world3dCv"></canvas>
         <canvas id="worldCv" width="400" height="225"></canvas>
-
-        <!-- Minimap baru di kiri atas: diperbesar, lacak karakter, NPC, dan jalur GPS -->
-        <div id="minimapWrap" class="minimap-wrap" title="Ketuk untuk perbesar peta & tandai GPS">
-          <div class="minimap-head">
-            <span id="miniZone">Desa Tepi Danau</span>
-            <span id="miniClock">08:00</span>
-          </div>
-          <div class="minimap-body">
-            <canvas id="minimapCv" width="160" height="110"></canvas>
-            <span class="mini-compass">U</span>
-          </div>
-          <div id="miniLegend" class="minimap-legend hidden">
-            <span><i style="background:#fff"></i>Kamu</span>
-            <span><i style="background:#ff5f5f"></i>GPS</span>
-            <span><i style="background:#ff944d"></i>Warung UMKM</span>
-            <span><i style="background:#ffe36b"></i>Warga</span>
-            <button id="miniClose" class="btn ghost" type="button">Tutup Peta</button>
-          </div>
-        </div>
-
-        <!-- Penunjuk GPS aktif di atas tengah -->
-        <div id="gpsHud" class="gps-hud hidden" role="status" aria-live="polite">
-          <span id="gpsArrow" class="gps-arrow">➤</span>
-          <div class="gps-info">
-            <b id="gpsName">Warung Toko Ikan</b>
-            <span id="gpsDist">0 petak</span>
-          </div>
-          <button id="gpsClear" class="gps-x" type="button" aria-label="Hapus GPS">✕</button>
-        </div>
-
-        <span id="fpsBadge" class="fps-badge hidden">60 FPS</span>
         <div id="talkBox" class="talk hidden"></div>
         <div id="joy"><div id="joyKnob"></div></div>
         <button id="actBtn" class="actbtn">AKSI</button>
       </div>
-
       <div id="worldHint" class="hint muted"></div>
       <div class="world-btns">
         <span id="mpCount" class="btn ghost mp-count" hidden>Pemain: 1</span>
         <span id="worldWeather" role="status">Cuaca: memuat…</span>
-        <button id="gpsQuickBtn" class="btn ghost" aria-expanded="false" aria-controls="gpsMenu">GPS</button>
         <button id="habitatBtn" class="btn ghost" aria-expanded="false" aria-controls="habitatPanel">Peta & Ikan</button>
         <button id="worldAutoBtn" class="btn ghost">Auto di sini</button>
-        <button id="graphicsBtn" class="btn ghost">Grafis: 2D Ringan</button>
+        <button id="graphicsBtn" class="btn ghost">Grafis: Ringan</button>
         <button class="btn ghost" data-tab="tas">Tas</button>
         <button class="btn ghost" data-tab="dex">Fishdex</button>
         <button class="btn ghost" data-tab="rank">Peringkat</button>
         <button id="worldSet" class="btn ghost">Atur</button>
       </div>
-
-      <!-- Menu cepat GPS untuk arah ke Warung Toko UMKM, Danau, Sungai, Pantai, Kolam Rahasia -->
-      <section id="gpsMenu" class="gps-menu hidden" aria-label="Navigasi GPS">
-        <div class="row"><b>GPS PETUNJUK ARAH</b><button id="closeGpsMenu" class="btn ghost" type="button">Tutup</button></div>
-        <p class="muted">Pilih tujuan untuk memunculkan panah GPS & garis jalur di minimap.</p>
-        <div class="gps-grid">
-          <button class="btn" data-gps="toko">🏪 Warung Toko UMKM</button>
-          <button class="btn ghost" data-gps="danau">🌊 Danau Tenang</button>
-          <button class="btn ghost" data-gps="sungai">🏞️ Sungai Jernih</button>
-          <button class="btn ghost" data-gps="pantai">🏖️ Pantai Kampas</button>
-          <button class="btn ghost" data-gps="rahasia">✨ Kolam Rahasia</button>
-          <button class="btn ghost" data-gps="off">✕ Matikan GPS</button>
-        </div>
-      </section>
-
       <section id="habitatPanel" class="hidden" aria-label="Panduan habitat">
-        <div class="row"><b>PETA PERAIRAN &amp; SECRET</b><button id="closeHabitat" class="btn ghost" aria-label="Tutup panduan habitat">Tutup</button></div>
-        <p class="muted">Pilih tujuan untuk menyalakan GPS. Hadap air lalu tekan AKSI atau Auto.</p>
+        <div class="row"><b>PETA PERAIRAN</b><button id="closeHabitat" class="btn ghost" aria-label="Tutup panduan habitat">Tutup</button></div>
+        <p class="muted">Pilih tujuan, ikuti penunjuk jaraknya. Hadap air lalu tekan AKSI atau Auto.</p>
         <div id="habitatList"></div>
-        <p class="muted">Ikan rahasia (Secret) hanya 1–2 jenis di tiap lokasi dan peluangnya sangat kecil. Tidak ada ikan yang cocok pada rarity/cuaca tertentu berarti kail kosong.</p>
+        <p class="muted">Ikan rahasia hanya 1–2 jenis di tiap lokasi dan peluangnya sangat kecil, bukan kuota harian. Tidak ada ikan yang cocok pada rarity/cuaca tertentu berarti kail kosong.</p>
       </section>
-
-      <section id="worldShop" class="world-shop hidden" aria-label="Warung Toko Ikan UMKM">
-        <div class="row shop-head"><b>🏪 WARUNG TOKO IKAN UMKM</b><span id="restock" class="muted"></span><button id="closeShop" class="btn ghost">Tutup</button></div>
-        <p class="muted">Selamat datang di stand UMKM desa! Ketuk barang untuk melihat harga, lalu tekan Beli.</p>
+      <section id="worldShop" class="world-shop hidden" aria-label="Toko Ikan">
+        <div class="row shop-head"><b>TOKO IKAN</b><span id="restock" class="muted"></span><button id="closeShop" class="btn ghost">Tutup</button></div>
+        <p class="muted">Ketuk barang untuk melihat harga, lalu tekan Beli. Uang ikan dipakai bersama dengan tas dan pancing.</p>
         <div id="shop"></div>
         <div class="panel jimat-card">
           <div>
@@ -160,7 +112,7 @@
       </div>
     </section>
 
-    <!-- layar papan peringkat -->
+    <!-- layar papan peringkat (diisi app.js, diperbarui real-time) -->
     <section class="screen" data-screen="rank">
       <div class="sign"><i data-ico="hero" class="sign-ico"></i><div><b>PAPAN PERINGKAT</b><span id="rankInfo" class="muted">Memuat...</span></div></div>
       <div id="rankMe"></div>
@@ -213,24 +165,8 @@
 <audio id="bgm" loop preload="auto" src="/assets/audio/backsound.mp3"></audio>
 
 <div id="settings" class="hidden">
-  <div class="panel dialog-box settings-scroll">
-    <div class="row"><b>Pengaturan &amp; Grafis</b><button id="closeSet" class="btn ghost">Tutup</button></div>
-    <div class="row"><span>Kualitas grafis</span>
-      <select id="perfQuality" style="padding:6px 8px;font:inherit">
-        <option value="low">Hemat (Anti Panas HP)</option>
-        <option value="medium">Seimbang</option>
-        <option value="high">Tinggi</option>
-      </select></div>
-    <div class="row"><span>Batas FPS</span>
-      <select id="perfFpsCap" style="padding:6px 8px;font:inherit">
-        <option value="30">30 FPS (Hemat Baterai)</option>
-        <option value="45">45 FPS</option>
-        <option value="60">60 FPS (Halus)</option>
-      </select></div>
-    <div class="row"><span>Bayangan 3D</span>
-      <label class="switch"><input id="perfShadows" type="checkbox"><span class="slider"></span></label></div>
-    <div class="row"><span>Tampilkan FPS</span>
-      <label class="switch"><input id="perfShowFps" type="checkbox"><span class="slider"></span></label></div>
+  <div class="panel dialog-box">
+    <div class="row"><b>Pengaturan</b><button id="closeSet" class="btn ghost">Tutup</button></div>
     <div class="row"><span>Musik</span>
       <label class="switch"><input id="musicOn" type="checkbox"><span class="slider"></span></label></div>
     <div class="row"><span>Volume musik</span><input id="vol" type="range" min="0" max="100"></div>
@@ -238,8 +174,9 @@
       <label class="switch"><input id="sfxOn" type="checkbox"><span class="slider"></span></label></div>
     <div class="row"><input id="nameIn" maxlength="20" placeholder="Nama kamu (2-20 karakter)" style="flex:1;min-width:0;padding:8px 10px;font:inherit"><button id="nameSave" class="btn">Simpan</button></div>
     <p id="nameMsg" class="muted">Nama ini tampil di papan peringkat.</p>
+    <p class="muted">Pengaturan disimpan di perangkat ini.</p>
     <div class="row"><span>Ukuran peta</span>
-      <select id="mapSize" style="padding:6px 8px;font:inherit"><option value="kecil">Ringkas (Bawaan)</option><option value="sedang">Sedang</option><option value="besar">Luas</option></select></div>
+      <select id="mapSize" style="padding:6px 8px;font:inherit"><option value="kecil">Kecil</option><option value="sedang">Sedang</option><option value="besar">Besar</option></select></div>
     <div class="row"><span>Ukuran joystick</span>
       <select id="hudJoy" style="padding:6px 8px;font:inherit"><option value="0.8">Kecil</option><option value="1">Sedang</option><option value="1.25">Besar</option></select></div>
     <div class="row"><span>Ukuran tombol Aksi</span>
@@ -248,7 +185,7 @@
     <div class="row"><span>Joystick bawah-atas</span><input id="hudJy" type="range" min="0" max="100"></div>
     <div class="row"><span>Tombol Aksi kiri-kanan</span><input id="hudAx" type="range" min="0" max="100"></div>
     <div class="row"><span>Tombol Aksi bawah-atas</span><input id="hudAy" type="range" min="0" max="100"></div>
-    <div class="row"><span>Peta kecil (Minimap)</span>
+    <div class="row"><span>Peta kecil</span>
       <label class="switch"><input id="hudMini" type="checkbox"><span class="slider"></span></label></div>
     <div class="row"><span>Akun</span><button id="logoutBtn" class="btn ghost">Keluar akun</button></div>
   </div>
@@ -263,19 +200,17 @@
   </div>
 </div>
 
-<script src="/sprites.js?v=revamp1"></script>
-<script src="/auto-sync.js?v=revamp1"></script>
-<script src="/app.js?v=revamp1"></script>
-<script type="module" src="/ui-layout.js?v=revamp1"></script>
-<script src="/habitats.js?v=revamp1"></script>
-<script src="/esc.js?v=revamp1"></script>
-<script src="/mp.js?v=revamp1"></script>
-<script src="/npc-brain.js?v=revamp1"></script>
+<script src="/sprites.js?v=world7"></script>
+<script src="/auto-sync.js?v=habitat1"></script>
+<script src="/app.js?v=world7"></script>
+<script src="/habitats.js?v=world7"></script>
+<script src="/esc.js?v=mp2"></script>
+<script src="/mp.js?v=mp3"></script>
 <script src="/vendor/phaser.min.js"></script>
-<script src="/graphics-mode.js?v=revamp1"></script>
-<script src="/world.js?v=revamp1"></script>
-<script src="/world-habitat.js?v=revamp1"></script>
-<script type="module" src="/world3d.js?v=revamp1"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js?v=revamp1')</script>
+<script src="/world.js?v=world7"></script>
+<script src="/world-habitat.js?v=world7"></script>
+<script src="/graphics-mode.js?v=world7"></script>
+<script type="module" src="/world3d.js?v=world7"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')</script>
 </body>
 </html>

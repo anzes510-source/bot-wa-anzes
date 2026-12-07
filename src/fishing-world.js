@@ -1,19 +1,18 @@
 const PERIOD = 20 * 60000
 // Ikan rahasia (rarity Secret) hanya 1-2 jenis per lokasi. Peluangnya per lemparan
 // dari tabel rarity global (0,02%), bukan kuota harian yang bisa habis.
-// Titik koordinat diselaraskan dengan peta ringkas 128x88 di game/world.js.
 const HABITATS = [
-  { id: 'danau', name: 'Danau Tenang', hint: 'Dermaga desa barat laut • air tawar', point: [30, 38], fish: [
+  { id: 'danau', name: 'Danau Tenang', hint: 'Dermaga desa • air tawar', point: [56, 66], fish: [
     ['Nila'], ['Gurame'], ['Mujair'], ['Sepat'], ['Koi'], ['Golden Carp'],
     ['Golden Dragon Fish', ['cerah', 'berawan']], ['Ikan Candra RGB', ['cerah']],
     ['Raja Danau', ['cerah', 'berawan']],
   ] },
-  { id: 'sungai', name: 'Sungai Jernih', hint: 'Jembatan sungai & air terjun utara', point: [68, 48], fish: [
+  { id: 'sungai', name: 'Sungai Jernih', hint: 'Arus sungai dan air terjun', point: [120, 86], fish: [
     ['Lele'], ['Patin'], ['Belut'], ['Wader'], ['Fih'], ['Arwana Emas'],
     ['Blonde Merah'], ['Ikan Karbu', ['hujan']],
     ['Naga Banyu', ['hujan']],
   ] },
-  { id: 'pantai', name: 'Pantai Kampas', hint: 'Dermaga timur • ikan laut', point: [110, 44], fish: [
+  { id: 'pantai', name: 'Pantai Kampas', hint: 'Dermaga timur • ikan laut', point: [216, 79], fish: [
     ['Fugu Gadi'], ['Tuna'], ['Kakap Merah'], ['Bandeng Jumbo'], ['Baronang'],
     ['Swordfish'], ['Barracuda'], ['Mahi-Mahi'], ['Penyu Kampas'],
     ['Great White Shark'], ['Giant Ray'], ['Oarfish'], ['Hammerhead Shark'],
@@ -21,7 +20,7 @@ const HABITATS = [
     ['Leviathan', ['hujan']], ['Celestial Whale', ['berawan']],
     ['Hiu Hantu Cokro', ['hujan']],
   ] },
-  { id: 'rahasia', name: 'Kolam Rahasia', hint: 'Tenggara hutan • pecahkan batu lumut untuk masuk', point: [84, 65], fish: [
+  { id: 'rahasia', name: 'Kolam Rahasia', hint: 'Selatan hutan • pecahkan batu untuk masuk', point: [150, 116], fish: [
     ['Bari Hitam'], ['Void Serpent', ['berawan', 'hujan']],
     ['Eclipse Koi', ['hujan']], ['Uget Boyolali', ['hujan']],
   ] },
