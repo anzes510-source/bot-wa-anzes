@@ -6,78 +6,9 @@
   const guide = document.getElementById('habitatBtn')
   const list = document.getElementById('habitatList')
   const badge = document.getElementById('worldWeather')
-  const gpsHud = document.getElementById('gpsHud')
-  const gpsArrow = document.getElementById('gpsArrow')
-  const gpsName = document.getElementById('gpsName')
-  const gpsDist = document.getElementById('gpsDist')
-  const gpsClear = document.getElementById('gpsClear')
-  const gpsQuickBtn = document.getElementById('gpsQuickBtn')
-  const gpsMenu = document.getElementById('gpsMenu')
-  const closeGpsMenu = document.getElementById('closeGpsMenu')
-
   const names = { cerah: 'Cerah', berawan: 'Mendung', hujan: 'Hujan' }
   let catalog = [], offset = 0, goal = null, loading = false, lastFetch = 0
   const auto = window.WorldAuto = { running: false, habitat: null, target: null, busy: false, stop }
-
-  function setWorldGoal(target) {
-    if (!target || target === 'off') {
-      goal = null
-      window.WorldGoal = null
-      if (gpsHud) gpsHud.classList.add('hidden')
-      return
-    }
-    if (typeof target === 'string') {
-      if (target === 'toko') {
-        const sd = world.DOORS?.find(d => d.shop)
-        if (sd) target = { id: 'toko', name: sd.name || 'Warung Toko Ikan', point: [sd.x + 0.5, sd.y + 0.5] }
-      } else if (world.anchors?.[target]) {
-        target = { ...world.anchors[target] }
-      } else {
-        return
-      }
-    }
-    goal = target
-    window.WorldGoal = goal
-    updateGpsHud()
-    world.say(`GPS aktif menuju ${goal.name}!`, 'var(--ok)')
-  }
-  window.setWorldGoal = setWorldGoal
-
-  function updateGpsHud() {
-    const g = window.WorldGoal || goal
-    if (!gpsHud) return
-    if (!g) { gpsHud.classList.add('hidden'); return }
-    const dx = g.point[0] - world.P.x
-    const dy = g.point[1] - world.P.y
-    const dist = Math.hypot(dx, dy)
-    if (dist <= 2.6) {
-      world.say(`Sampai di ${g.name}!`, 'var(--ok)')
-      setWorldGoal(null)
-      return
-    }
-    const deg = Math.atan2(dy, dx) * 180 / Math.PI
-    gpsHud.classList.remove('hidden')
-    gpsName.textContent = g.name
-    gpsDist.textContent = `${Math.round(dist)} petak`
-    gpsArrow.style.transform = `rotate(${deg.toFixed(1)}deg)`
-  }
-
-  if (gpsClear) gpsClear.onclick = () => setWorldGoal(null)
-  function toggleGpsMenu(open) {
-    if (!gpsMenu) return
-    gpsMenu.classList.toggle('hidden', !open)
-    if (gpsQuickBtn) gpsQuickBtn.setAttribute('aria-expanded', String(open))
-  }
-  if (gpsQuickBtn) gpsQuickBtn.onclick = () => toggleGpsMenu(gpsMenu.classList.contains('hidden'))
-  if (closeGpsMenu) closeGpsMenu.onclick = () => toggleGpsMenu(false)
-  if (gpsMenu) {
-    gpsMenu.querySelectorAll('[data-gps]').forEach((btn) => {
-      btn.onclick = () => {
-        setWorldGoal(btn.dataset.gps)
-        toggleGpsMenu(false)
-      }
-    })
-  }
 
   function updateAuto(data) {
     auto.running = !!data.running
@@ -112,7 +43,7 @@
     try {
       const r = await autoRequest('/api/auto/start', { habitat: target.habitat })
       if (r.status !== 200) {
-        const errors = { need: 'Beli Pancing Auto di Warung Toko UMKM dahulu.', broken: 'Pancing Auto rusak. Beli lagi di warung.', auto_running: 'Auto sudah aktif. Tekan Stop dahulu.' }
+        const errors = { need: 'Beli Pancing Auto di toko dahulu.', broken: 'Pancing Auto rusak. Beli lagi di toko.', auto_running: 'Auto sudah aktif. Tekan Stop dahulu.' }
         world.say(errors[r.data.error] || 'Gagal mulai Auto. Coba lagi.', 'var(--acc)')
         if (r.status === 409) updateAuto({ running: true, habitat: r.data.habitat })
         return
@@ -123,7 +54,6 @@
     } catch { world.say('Koneksi terputus. Periksa status Auto sebelum mencoba lagi.', 'var(--bad)') }
     finally { auto.busy = false; button.disabled = false }
   }
-
   function openGuide(open) {
     panel.classList.toggle('hidden', !open)
     guide.setAttribute('aria-expanded', String(open))
@@ -133,47 +63,42 @@
   guide.onclick = () => openGuide(panel.classList.contains('hidden'))
   document.getElementById('closeHabitat').onclick = () => openGuide(false)
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (!panel.classList.contains('hidden')) openGuide(false)
-      if (gpsMenu && !gpsMenu.classList.contains('hidden')) toggleGpsMenu(false)
-    }
+    if (e.key === 'Escape' && !panel.classList.contains('hidden')) openGuide(false)
   })
-
   function renderCatalog() {
     list.replaceChildren()
     const shopDoor = world.DOORS?.find(d => d.shop)
     if (shopDoor) {
       const article = document.createElement('article')
       const title = document.createElement('h3')
-      title.textContent = '🏪 Warung Toko Ikan UMKM'
+      title.textContent = 'Toko Ikan'
       const hint = document.createElement('p')
-      hint.textContent = 'Stand tenda merah-putih di alun-alun desa • belanja umpan, pancing, dan jimat'
+      hint.textContent = 'Pintu rumah paling kiri di jalan utama • belanja umpan, pancing, dan jimat'
       const nav = document.createElement('button')
-      nav.className = 'btn'
-      nav.textContent = 'Arahkan GPS'
-      nav.onclick = () => { setWorldGoal('toko'); openGuide(false) }
+      nav.className = 'btn ghost'
+      nav.textContent = 'Tandai tujuan'
+      nav.onclick = () => { goal = { name: 'Toko Ikan', point: [shopDoor.x, shopDoor.y] }; window.WorldGoal = goal; openGuide(false) }
       article.append(title, hint, nav)
       list.append(article)
     }
     for (const h of catalog) {
       const article = document.createElement('article')
       const title = document.createElement('h3')
-      const secCount = (h.secret || []).length
-      title.textContent = `${h.name} (${secCount} Secret)`
+      title.textContent = h.name
       const hint = document.createElement('p')
       hint.textContent = h.hint
       const fish = document.createElement('p')
       fish.className = 'habitat-fish'
-      fish.textContent = h.fish.map(f => `${f.secret ? '★ ' : ''}${f.name}${f.weather.length < 3 ? ` (${f.weather.map(w => names[w]).join('/')})` : ''}`).join(' · ')
+      fish.textContent = h.fish.map(f => `${f.name}${f.weather.length < 3 ? ` (${f.weather.map(w => names[w]).join('/')})` : ''}`).join(' · ')
       const nav = document.createElement('button')
       nav.className = 'btn ghost'
-      nav.textContent = 'Arahkan GPS'
-      nav.onclick = () => { setWorldGoal({ ...h, point: world.anchors?.[h.id]?.point || h.point }); openGuide(false) }
+      nav.textContent = 'Tandai tujuan'
+      // titik GPS memakai koordinat peta di layar ini, bukan koordinat server
+      nav.onclick = () => { goal = { ...h, point: world.anchors?.[h.id]?.point || h.point }; window.WorldGoal = goal; openGuide(false) }
       article.append(title, hint, fish, nav)
       list.append(article)
     }
   }
-
   async function refresh() {
     if (loading) return
     loading = true
@@ -181,6 +106,7 @@
       const r = await api('/api/world')
       if (r.status !== 200) return
       window.WorldWeather = r.data.weather
+      // server memberi tahu apakah fitur tanya-bebas NPC (LLM) tersedia (butuh API key di server)
       window.NPC_AI = { available: !!r.data.npcAi }
       offset = r.data.weather.serverAt - Date.now()
       catalog = r.data.habitats
@@ -190,17 +116,23 @@
     } catch { badge.textContent = 'Cuaca: koneksi terputus' }
     finally { loading = false }
   }
-
   function tick() {
     if (!world.isOn() || document.hidden) return
-    updateGpsHud()
     const wx = window.WorldWeather
     if (!wx || Date.now() - lastFetch > 60000 || Date.now() + offset >= wx.nextAt) refresh()
     if (!wx) return
     const left = Math.max(0, Math.ceil((wx.nextAt - Date.now() - offset) / 60000))
-    badge.textContent = `${names[wx.id]} · ganti ${left} mnt`
+    let text = `${names[wx.id]} · ganti ${left} mnt`
+    // penanda bisa dipasang dari panel habitat maupun dari dialog NPC
+    const g = window.WorldGoal || goal
+    if (g) {
+      const dx = g.point[0] - world.P.x, dy = g.point[1] - world.P.y
+      const distance = Math.round(Math.hypot(dx, dy))
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '→' : '←') : (dy > 0 ? '↓' : '↑')
+      text += ` | ${dir} ${g.name} ${distance} petak`
+    }
+    badge.textContent = text
   }
-  setInterval(tick, 350)
-  refresh()
+  setInterval(tick, 1000)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); pollAuto() } })
 })()

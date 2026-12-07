@@ -3,29 +3,26 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
-test('pemetaan tile air membedakan danau, sungai, pantai dan kolam (peta ringkas 128x88)', async () => {
+test('pemetaan tile air membedakan danau, sungai, pantai dan kolam', async () => {
   const code = await readFile(new URL('../game/habitats.js', import.meta.url), 'utf8')
   const sandbox = { window: {} }
   vm.runInNewContext(code, sandbox)
   const at = sandbox.window.FishingHabitat.at
-  assert.equal(at(30, 30), 'danau')
-  assert.equal(at(68, 48), 'sungai')
-  assert.equal(at(112, 44), 'pantai')
-  assert.equal(at(84, 70), 'rahasia')
-  assert.equal(at(84, 19), 'sungai')
-  assert.equal(at(46, 44), null)
+  assert.equal(at(56, 56), 'danau')
+  assert.equal(at(120, 90), 'sungai')
+  assert.equal(at(220, 80), 'pantai')
+  assert.equal(at(150, 120), 'rahasia')
+  assert.equal(at(149, 31), 'sungai')
+  assert.equal(at(84, 79), null)
 })
 
-test('kontrol habitat, GPS, minimap baru, dan performa terpasang di tab Dunia tanpa tab mancing/toko', async () => {
+test('kontrol habitat dan auto terpasang di tab Dunia', async () => {
   const html = await readFile(new URL('../game/index.html', import.meta.url), 'utf8')
-  for (const id of ['worldAutoBtn', 'habitatBtn', 'habitatPanel', 'worldWeather', 'minimapWrap', 'minimapCv', 'gpsHud', 'gpsQuickBtn', 'gpsMenu', 'perfQuality', 'perfFpsCap']) {
+  for (const id of ['worldAutoBtn', 'habitatBtn', 'habitatPanel', 'worldWeather']) {
     assert.ok(html.includes(`id="${id}"`), id)
   }
-  assert.ok(!html.includes('data-tab="mancing"'), 'tab mancing harus dihapus')
-  assert.ok(!html.includes('data-tab="toko"'), 'tab toko harus dihapus')
   assert.ok(html.includes('/habitats.js'))
   assert.ok(html.includes('/world-habitat.js'))
-  assert.ok(html.includes('/npc-brain.js'))
 })
 
 test('renderer yang direferensikan HTML tersedia secara lokal', async () => {
@@ -42,21 +39,8 @@ test('mode grafis awal ringan dan mode 3D merupakan pilihan pengguna', async () 
   const sandbox = { window: {}, document: { getElementById: () => button }, localStorage: { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) }, location: { reload() {} } }
   vm.runInNewContext(source, sandbox)
   assert.equal(sandbox.window.WorldGraphics3D, false)
-  assert.ok(sandbox.window.WorldPerf && typeof sandbox.window.WorldPerf.get === 'function')
   button.onclick()
   assert.equal(store.get('mp-graphics3d'), 'on')
-})
-
-test('NPCBrain mengarahkan warga pulang saat malam dan menjawab pertanyaan toko dengan GPS', async () => {
-  const source = await readFile(new URL('../game/npc-brain.js', import.meta.url), 'utf8')
-  const sandbox = { window: {} }
-  vm.runInNewContext(source, sandbox)
-  const brain = sandbox.window.NPCBrain
-  const npc = { name: 'Pak Ruli', brain: brain.initBrain({ name: 'Pak Ruli' }) }
-  assert.equal(brain.decide(npc, { period: 4, weather: 'cerah', hour: 21 }), 'home')
-  const ans = brain.localChat(npc, 'di mana toko umpan?', { weather: 'cerah', period: 1, state: 'work' })
-  assert.equal(ans.gps, 'toko')
-  assert.ok(ans.reply.toLowerCase().includes('warung'))
 })
 
 test('poll lama tidak boleh menimpa perubahan Auto terbaru', async () => {

@@ -2,7 +2,7 @@
 // di src/fishing.js yang sama dengan command WhatsApp, jadi saldo, ikan dan batas harian tetap satu.
 // Login: username + sandi akun web (/api/register, /api/login).
 import { createServer } from 'node:http'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { createGzip, gzipSync } from 'node:zlib'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -22,10 +22,7 @@ export const GAME_URL = process.env.GAME_URL || 'https://leon.kiospanel.my.id'
 const GAME_DIR = fileURLToPath(new URL('../game/', import.meta.url))
 const SESSION_MS = 180 * 24 * 3600000 // login tahan 180 hari, cukup sekali login di HP
 const SESSION_FILE = process.env.GAME_SESSIONS_FILE || fileURLToPath(new URL('../game-sessions.json', import.meta.url))
-export const sessions = new Map() // token -> { key, exp }
-
-// Admin web lokal: tanpa nomor telepon, tanpa gsid. Orang lain tetap sesi web biasa.
-export const ADMIN_KEY = process.env.GAME_ADMIN_KEY || 'web-admin|local'
+const sessions = new Map() // token -> { key, exp }
 
 function loadSessions() {
   try {
@@ -99,29 +96,9 @@ function sessionKey(req) {
   return s.key
 }
 
-// local hanya dari socket, tidak percaya X-Forwarded-For.
-export function isLocal(req) {
-  const a = String((req.socket && req.socket.remoteAddress) || '').trim()
-  return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1'
-}
-
-export function adminNoLogin(req) {
-  return process.env.GAME_ADMIN_NO_LOGIN !== '0' && isLocal(req)
-}
-
-export function currentKey(req) {
-  const key = sessionKey(req)
-  if (key) return key
-  if (adminNoLogin(req)) return ADMIN_KEY
-  return null
-}
-
 function ipOf(req) {
   return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim()
 }
-
-const BOOT_VER = Date.now().toString(36)
-const staticCache = new Map() // file -> { mtimeMs, data, gz, etag }
 
 async function serveStatic(req, res) {
   const path = new URL(req.url, 'http://x').pathname
@@ -129,35 +106,18 @@ async function serveStatic(req, res) {
   const file = normalize(join(GAME_DIR, name))
   if (!file.startsWith(GAME_DIR) || !TYPES[extname(file)]) return sendJson(res, 404, { error: 'notfound' })
   try {
-    const st = await stat(file)
-    const isHtml = name === 'index.html'
-    let entry = staticCache.get(file)
-    if (!entry || entry.mtimeMs !== st.mtimeMs) {
-      let data = await readFile(file)
-      if (isHtml) {
-        const html = data.toString('utf8').replace(/\?v=[a-zA-Z0-9_-]+/g, `?v=${BOOT_VER}`)
-        data = Buffer.from(html, 'utf8')
-      }
-      let gz = null
-      if (data.length > 1024) {
-        try { gz = gzipSync(data) } catch {}
-      }
-      entry = { mtimeMs: st.mtimeMs, data, gz, etag: `"${Math.floor(st.mtimeMs).toString(36)}-${data.length.toString(36)}"` }
-      staticCache.set(file, entry)
+    const data = await readFile(file)
+    const isGzip = String(req.headers['accept-encoding'] || '').includes('gzip')
+    let payload = data
+    const headers = { 'Content-Type': TYPES[extname(file)] }
+    // aset dengan ?v=... aman untuk cache panjang (tiap deploy ganti versi)
+    const hasVersion = /[?&]v=/.test(req.url)
+    headers['Cache-Control'] = hasVersion ? 'public, max-age=31536000, immutable' : 'no-cache'
+    if (isGzip && data.length > 1024) {
+      try { payload = gzipSync(data); headers['Content-Encoding'] = 'gzip' } catch {}
     }
-    if (!isHtml && req.headers['if-none-match'] === entry.etag) {
-      res.writeHead(304, { ETag: entry.etag, 'Cache-Control': 'no-cache, must-revalidate' })
-      return res.end()
-    }
-    const isGzip = String(req.headers['accept-encoding'] || '').includes('gzip') && entry.gz
-    const headers = {
-      'Content-Type': TYPES[extname(file)],
-      'Cache-Control': isHtml ? 'no-store, no-cache, must-revalidate' : 'no-cache, must-revalidate',
-      ETag: entry.etag,
-    }
-    if (isGzip) headers['Content-Encoding'] = 'gzip'
     res.writeHead(200, headers)
-    res.end(isGzip ? entry.gz : entry.data)
+    res.end(payload)
   } catch {
     sendJson(res, 404, { error: 'notfound' })
   }
@@ -214,7 +174,7 @@ async function handleApi(req, res, path) {
     return sendJson(res, 200, { ok: true })
   }
 
-  const key = currentKey(req)
+  const key = sessionKey(req)
   if (!key) return sendJson(res, 401, { error: 'login' })
 
   if (path === '/api/world' && req.method === 'GET') {
@@ -429,7 +389,7 @@ export function startGameApi({ logger, host = '0.0.0.0', preview = false } = {})
   })
   server.on('error', (err) => console.log('[GAME] server gagal:', err.message))
   // multiplayer: ws(s)://host/ws, satu dunia, maks 24 pemain, hanya posisi+nama yang disiarkan
-  attachMultiplayer(server, { sessionKey: currentKey, getName: playerName, maxPlayers: Number(process.env.MP_MAX_PLAYERS) || 24 })
+  attachMultiplayer(server, { sessionKey, getName: playerName, maxPlayers: Number(process.env.MP_MAX_PLAYERS) || 24 })
   server.listen(port, host, () => console.log(`[GAME] halaman game di port ${server.address().port}`))
   return server
 }
