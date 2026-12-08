@@ -399,7 +399,7 @@
     "caught": 51
   },
   "web|septian": {
-    "money": 950.01,
+    "money": 950.03,
     "catches": [
       {
         "id": "MX8KM5KG0",
@@ -408,14 +408,6 @@
         "kg": 0.4,
         "price": 0.008,
         "at": 1796363782574
-      },
-      {
-        "id": "MX8KMKW31",
-        "name": "Wader",
-        "rarity": "Common",
-        "kg": 0.3,
-        "price": 0.006,
-        "at": 1796363802434
       },
       {
         "id": "MX8KMNVL2",
@@ -496,22 +488,6 @@
         "kg": 0.2,
         "price": 0.004,
         "at": 1796441584482
-      },
-      {
-        "id": "MXANY0YW0",
-        "name": "Wader",
-        "rarity": "Common",
-        "kg": 0.2,
-        "price": 0.004,
-        "at": 1796490307687
-      },
-      {
-        "id": "MXANY6FH1",
-        "name": "Wader",
-        "rarity": "Common",
-        "kg": 0.3,
-        "price": 0.006,
-        "at": 1796490314764
       },
       {
         "id": "MXBJXJAZ0",
@@ -740,6 +716,76 @@
         "at": 1796720229474,
         "habitat": "pantai",
         "weather": "hujan"
+      },
+      {
+        "id": "MXEGVRJX19",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 1,
+        "price": 0.02,
+        "at": 1796720309564,
+        "habitat": "pantai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGVV391A",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1796720314148,
+        "habitat": "pantai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGVYS51B",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.9,
+        "price": 0.23199999999999998,
+        "at": 1796720318933,
+        "habitat": "pantai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGW20V1C",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1796720323132,
+        "habitat": "pantai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGWN6V1D",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.4,
+        "price": 0.008,
+        "at": 1796720350565,
+        "habitat": "sungai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGX8DY1E",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 3.1,
+        "price": 0.24800000000000003,
+        "at": 1796720378037,
+        "habitat": "sungai",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXEGXC9Z1F",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 1.3,
+        "price": 0.325,
+        "at": 1796720383077,
+        "habitat": "sungai",
+        "weather": "hujan"
       }
     ],
     "gear": {
@@ -754,15 +800,40 @@
     },
     "daily": {
       "day": "p124773",
-      "casts": 45,
+      "casts": 60,
       "buys": {}
     },
-    "caught": 58,
+    "caught": 66,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
     "money": 10.49,
-    "catches": [],
+    "catches": [
+      {
+        "id": "MXES55SN1H",
+        "name": "Swordfish",
+        "rarity": "Rare",
+        "kg": 13.2,
+        "price": 3.3,
+        "at": 1796739223703
+      },
+      {
+        "id": "MXES59891I",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 6.2,
+        "price": 0.49600000000000005,
+        "at": 1796739228151
+      },
+      {
+        "id": "MXES5JTR1J",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 9,
+        "price": 0.72,
+        "at": 1796739241887
+      }
+    ],
     "gear": {
       "premium": false,
       "auto": false,
@@ -774,11 +845,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124772",
-      "casts": 1,
+      "day": "p124775",
+      "casts": 5,
       "buys": {}
     },
-    "caught": 9,
+    "caught": 12,
     "name": "MUHAMMAD KEVIN K P"
   },
   "120363414336123006@g.us|85251292438766@lid": {
@@ -1051,5 +1122,24 @@
       "buys": {}
     },
     "caught": 3
+  },
+  "web|raihanazaki": {
+    "money": 0,
+    "catches": [],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124774",
+      "casts": 3,
+      "buys": {}
+    }
   }
 }
