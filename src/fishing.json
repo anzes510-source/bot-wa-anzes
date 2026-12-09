@@ -1141,5 +1141,43 @@
       "casts": 3,
       "buys": {}
     }
+  },
+  "120363430871004606@g.us|85251292438766@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXF96KIV1K",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1796767842914
+      },
+      {
+        "id": "MXF96V9C1L",
+        "name": "Blonde Merah",
+        "rarity": "Epic",
+        "kg": 134,
+        "price": 100.5,
+        "at": 1796767856832
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124777",
+      "casts": 4,
+      "buys": {}
+    },
+    "caught": 2,
+    "name": "Raziq Ahmad Alhadi"
   }
 }
