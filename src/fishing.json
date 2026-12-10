@@ -1012,6 +1012,110 @@
         "kg": 15.9,
         "price": 1.272,
         "at": 1796633875273
+      },
+      {
+        "id": "MXH7DLDH1W",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.3,
+        "price": 0.006,
+        "at": 1796885743733
+      },
+      {
+        "id": "MXH7DPIO1X",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 3.1,
+        "price": 0.062000000000000006,
+        "at": 1796885749104
+      },
+      {
+        "id": "MXH7DZHO1Y",
+        "name": "Mahi-Mahi",
+        "rarity": "Rare",
+        "kg": 23.7,
+        "price": 5.925,
+        "at": 1796885762028
+      },
+      {
+        "id": "MXH7E43R1Z",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.5,
+        "price": 0.2,
+        "at": 1796885768007
+      },
+      {
+        "id": "MXH7E8M320",
+        "name": "Bari Hitam",
+        "rarity": "Epic",
+        "kg": 195.6,
+        "price": 146.7,
+        "at": 1796885773850
+      },
+      {
+        "id": "MXH7EGDE21",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.5,
+        "price": 0.2,
+        "at": 1796885783906
+      },
+      {
+        "id": "MXH7EJZH22",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 0.026000000000000002,
+        "at": 1796885788588
+      },
+      {
+        "id": "MXH7EVMY23",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1796885803690
+      },
+      {
+        "id": "MXH7F7FZ24",
+        "name": "Hammerhead Shark",
+        "rarity": "Epic",
+        "kg": 206.7,
+        "price": 155.02499999999998,
+        "at": 1796885818991
+      },
+      {
+        "id": "MXH7FO8P25",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.8,
+        "price": 0.055999999999999994,
+        "at": 1796885840761
+      },
+      {
+        "id": "MXH7FUS926",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.1,
+        "price": 0.168,
+        "at": 1796885849241
+      },
+      {
+        "id": "MXH7FZKH27",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 2.1,
+        "price": 0.168,
+        "at": 1796885855441
+      },
+      {
+        "id": "MXH7G2UP28",
+        "name": "Kakap Merah",
+        "rarity": "Uncommon",
+        "kg": 1.4,
+        "price": 0.11199999999999999,
+        "at": 1796885859697
       }
     ],
     "gear": {
@@ -1025,11 +1129,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124767",
-      "casts": 21,
+      "day": "p124785",
+      "casts": 20,
       "buys": {}
     },
-    "caught": 21,
+    "caught": 34,
     "name": "Raziq Ahmad Alhadi"
   },
   "120363414336123006@g.us|70695279132703@lid": {
