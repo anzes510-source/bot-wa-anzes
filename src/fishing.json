@@ -1,6 +1,6 @@
 {
   "__shop": {
-    "restockAt": 1796827725212,
+    "restockAt": 1797086925212,
     "stock": {
       "auto": 15,
       "umpan": 100,
@@ -1384,5 +1384,160 @@
       "buys": {}
     },
     "caught": 9
+  },
+  "web|gibran": {
+    "money": 0,
+    "catches": [],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
+  },
+  "web|penikmatpixel": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXJQWODW0",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.8,
+        "price": 0.076,
+        "at": 1797039479155,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQWT8C1",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1797039485436,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQX1HG2",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 4.3,
+        "price": 0.344,
+        "at": 1797039496132,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQX62O3",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 4.9,
+        "price": 1.225,
+        "at": 1797039502080,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQX9914",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 0.024,
+        "at": 1797039506197,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQXE5G5",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 0.018000000000000002,
+        "at": 1797039512547,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQXH6R6",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.1,
+        "price": 0.002,
+        "at": 1797039516483,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJQXKKR7",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 0.8,
+        "price": 0.016,
+        "at": 1797039520875,
+        "habitat": "danau",
+        "weather": "hujan"
+      },
+      {
+        "id": "MXJR4PP08",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 1.7,
+        "price": 0.136,
+        "at": 1797039854099,
+        "habitat": "sungai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXJR4T4I9",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 9.5,
+        "price": 2.375,
+        "at": 1797039858546,
+        "habitat": "sungai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXJR4WBFA",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 1.9,
+        "price": 0.038,
+        "at": 1797039862683,
+        "habitat": "sungai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXJR4ZRFB",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1,
+        "price": 0.02,
+        "at": 1797039867146,
+        "habitat": "sungai",
+        "weather": "berawan"
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124796",
+      "casts": 15,
+      "buys": {}
+    },
+    "caught": 12
   }
 }
