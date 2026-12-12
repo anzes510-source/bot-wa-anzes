@@ -1,7 +1,12 @@
 {
   "120363042296661419@g.us": {
-    "rpg": false,
-    "games": false
+    "admin": true,
+    "info": true,
+    "rpg": true,
+    "crafting": true,
+    "unduh": true,
+    "forex": true,
+    "games": true
   },
   "120363430871004606@g.us": {
     "rpg": true
