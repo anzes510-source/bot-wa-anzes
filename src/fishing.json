@@ -1539,5 +1539,35 @@
       "buys": {}
     },
     "caught": 12
+  },
+  "120363042296661419@g.us|85251292438766@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXKCQ0BVC",
+        "name": "Arwana Emas",
+        "rarity": "Rare",
+        "kg": 9.2,
+        "price": 2.3,
+        "at": 1797076119594
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124798",
+      "casts": 1,
+      "buys": {}
+    },
+    "caught": 1,
+    "name": "Raziq Ahmad Alhadi"
   }
 }
