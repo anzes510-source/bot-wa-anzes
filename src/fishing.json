@@ -776,6 +776,36 @@
         "at": 1796720383077,
         "habitat": "sungai",
         "weather": "hujan"
+      },
+      {
+        "id": "MXNCBEUB2Z",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 6.7,
+        "price": 1.675,
+        "at": 1797256837091,
+        "habitat": "pantai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXNCBLGQ30",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 9.6,
+        "price": 2.4,
+        "at": 1797256845673,
+        "habitat": "pantai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXNCBSW731",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 0.7,
+        "price": 0.055999999999999994,
+        "at": 1797256855302,
+        "habitat": "pantai",
+        "weather": "berawan"
       }
     ],
     "gear": {
@@ -789,11 +819,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124780",
-      "casts": 1,
+      "day": "p124811",
+      "casts": 5,
       "buys": {}
     },
-    "caught": 67,
+    "caught": 70,
     "name": "septian"
   },
   "120363414336123006@g.us|50505275424989@lid": {
@@ -1206,6 +1236,46 @@
         "at": 1796704383025,
         "habitat": "sungai",
         "weather": "berawan"
+      },
+      {
+        "id": "MXNCVWXT32",
+        "name": "Penyu Kampas",
+        "rarity": "Rare",
+        "kg": 9.4,
+        "price": 2.35,
+        "at": 1797257793665,
+        "habitat": "pantai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXNCXQHO33",
+        "name": "Fih",
+        "rarity": "Uncommon",
+        "kg": 1.8,
+        "price": 0.14400000000000002,
+        "at": 1797257878620,
+        "habitat": "sungai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXNCXUSW34",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 4.4,
+        "price": 0.08800000000000001,
+        "at": 1797257884208,
+        "habitat": "sungai",
+        "weather": "berawan"
+      },
+      {
+        "id": "MXNCXYLL35",
+        "name": "Wader",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 0.004,
+        "at": 1797257889128,
+        "habitat": "sungai",
+        "weather": "berawan"
       }
     ],
     "gear": {
@@ -1219,11 +1289,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124772",
+      "day": "p124811",
       "casts": 4,
       "buys": {}
     },
-    "caught": 3
+    "caught": 7
   },
   "web|raihanazaki": {
     "money": 0,
@@ -1395,7 +1465,48 @@
   },
   "web|gibran": {
     "money": 0,
-    "catches": [],
+    "catches": [
+      {
+        "id": "MXN9B0M62S",
+        "name": "Koi",
+        "rarity": "Uncommon",
+        "kg": 7.7,
+        "price": 0.616,
+        "at": 1797251779805,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXN9B3SS2T",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 10.3,
+        "price": 2.575,
+        "at": 1797251783932,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXN9BWB42U",
+        "name": "Golden Carp",
+        "rarity": "Rare",
+        "kg": 12.7,
+        "price": 3.175,
+        "at": 1797251820879,
+        "habitat": "danau",
+        "weather": "cerah"
+      },
+      {
+        "id": "MXN9C7NA2V",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 0.018000000000000002,
+        "at": 1797251835573,
+        "habitat": "danau",
+        "weather": "cerah"
+      }
+    ],
     "gear": {
       "premium": false,
       "auto": false,
@@ -1405,7 +1516,13 @@
       "super": 0,
       "jimat": 0,
       "jimatUntil": 0
-    }
+    },
+    "daily": {
+      "day": "p124810",
+      "casts": 7,
+      "buys": {}
+    },
+    "caught": 4
   },
   "web|penikmatpixel": {
     "money": 0,
@@ -1558,6 +1675,22 @@
         "kg": 9.2,
         "price": 2.3,
         "at": 1797076119594
+      },
+      {
+        "id": "MXN5CVU12O",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.9,
+        "price": 0.018000000000000002,
+        "at": 1797245148456
+      },
+      {
+        "id": "MXN5D24J2P",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.6,
+        "price": 0.032,
+        "at": 1797245156611
       }
     ],
     "gear": {
@@ -1571,11 +1704,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124798",
-      "casts": 1,
+      "day": "p124810",
+      "casts": 2,
       "buys": {}
     },
-    "caught": 1,
+    "caught": 3,
     "name": "Raziq Ahmad Alhadi"
   },
   "120363414336123006@g.us|140441487991023@lid": {
@@ -1626,6 +1759,46 @@
         "kg": 0.6,
         "price": 0.012,
         "at": 1797217100791
+      },
+      {
+        "id": "MXN3GXFV2J",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 2.9,
+        "price": 0.23199999999999998,
+        "at": 1797241977931
+      },
+      {
+        "id": "MXN3H0V72K",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1797241982371
+      },
+      {
+        "id": "MXN9D10B2W",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 0.012,
+        "at": 1797251873627
+      },
+      {
+        "id": "MXN9D6IT2X",
+        "name": "Sepat",
+        "rarity": "Common",
+        "kg": 0.2,
+        "price": 0.004,
+        "at": 1797251880773
+      },
+      {
+        "id": "MXN9D9R92Y",
+        "name": "Baronang",
+        "rarity": "Uncommon",
+        "kg": 0.7,
+        "price": 0.055999999999999994,
+        "at": 1797251884965
       }
     ],
     "gear": {
@@ -1639,14 +1812,125 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124808",
-      "casts": 89,
-      "buys": {
-        "super": 1,
-        "umpan": 1
-      }
+      "day": "p124810",
+      "casts": 6,
+      "buys": {}
     },
-    "caught": 74,
+    "caught": 79,
     "name": "qim"
+  },
+  "120363042296661419@g.us|23193008009429@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXN3GJ9G2I",
+        "name": "Nila",
+        "rarity": "Common",
+        "kg": 1.3,
+        "price": 0.026000000000000002,
+        "at": 1797241959556
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124810",
+      "casts": 2,
+      "buys": {}
+    },
+    "name": "qim",
+    "caught": 1
+  },
+  "120363042296661419@g.us|34703453237411@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXN53T922L",
+        "name": "Giant Ray",
+        "rarity": "Epic",
+        "kg": 173.1,
+        "price": 129.825,
+        "at": 1797244725205
+      },
+      {
+        "id": "MXN61VQE2Q",
+        "name": "Fugu Gadi",
+        "rarity": "Common",
+        "kg": 1.2,
+        "price": 0.024,
+        "at": 1797246314725
+      },
+      {
+        "id": "MXN67QZO2R",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.8,
+        "price": 0.036000000000000004,
+        "at": 1797246588516
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124810",
+      "casts": 4,
+      "buys": {}
+    },
+    "caught": 3,
+    "name": "rizkyyolanda18"
+  },
+  "120363042296661419@g.us|167804657496095@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXN56BJH2M",
+        "name": "Mujair",
+        "rarity": "Common",
+        "kg": 0.5,
+        "price": 0.01,
+        "at": 1797244842219
+      },
+      {
+        "id": "MXN56KW52N",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 2.3,
+        "price": 0.046,
+        "at": 1797244854341
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124810",
+      "casts": 2,
+      "buys": {}
+    },
+    "caught": 2,
+    "name": "~Fizh"
   }
 }
