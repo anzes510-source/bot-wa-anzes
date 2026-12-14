@@ -1,10 +1,10 @@
 {
   "__shop": {
-    "restockAt": 1797086925212,
+    "restockAt": 1797259725212,
     "stock": {
       "auto": 15,
-      "umpan": 100,
-      "super": 30,
+      "umpan": 99,
+      "super": 29,
       "premium": 30,
       "legend": 10,
       "jimat": 50
@@ -1588,14 +1588,6 @@
         "kg": 1.7,
         "price": 0.136,
         "at": 1797173075215
-      },
-      {
-        "id": "MXLYG9KKF",
-        "name": "Lele",
-        "rarity": "Common",
-        "kg": 1.8,
-        "price": 0.036000000000000004,
-        "at": 1797173082740
       }
     ],
     "gear": {
@@ -1615,5 +1607,46 @@
     },
     "caught": 2,
     "name": "Septian"
+  },
+  "120363414336123006@g.us|23193008009429@lid": {
+    "money": 874.52,
+    "catches": [
+      {
+        "id": "MXMONKQT2G",
+        "name": "Lele",
+        "rarity": "Common",
+        "kg": 1.6,
+        "price": 0.032,
+        "at": 1797217093829
+      },
+      {
+        "id": "MXMONQ472H",
+        "name": "Belut",
+        "rarity": "Common",
+        "kg": 0.6,
+        "price": 0.012,
+        "at": 1797217100791
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124808",
+      "casts": 89,
+      "buys": {
+        "super": 1,
+        "umpan": 1
+      }
+    },
+    "caught": 74,
+    "name": "qim"
   }
 }
