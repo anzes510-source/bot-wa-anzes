@@ -1,10 +1,10 @@
 {
   "__shop": {
-    "restockAt": 1797259725212,
+    "restockAt": 1797346125212,
     "stock": {
       "auto": 15,
-      "umpan": 99,
-      "super": 29,
+      "umpan": 100,
+      "super": 30,
       "premium": 30,
       "legend": 10,
       "jimat": 50
@@ -1932,5 +1932,19 @@
     },
     "caught": 2,
     "name": "~Fizh"
+  },
+  "web|adi": {
+    "money": 0,
+    "catches": [],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    }
   }
 }
