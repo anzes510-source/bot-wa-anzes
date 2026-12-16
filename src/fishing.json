@@ -852,6 +852,14 @@
         "kg": 9,
         "price": 0.72,
         "at": 1796739241887
+      },
+      {
+        "id": "MXPVOPXB0",
+        "name": "Tuna",
+        "rarity": "Uncommon",
+        "kg": 8.1,
+        "price": 0.648,
+        "at": 1797410303038
       }
     ],
     "gear": {
@@ -865,11 +873,11 @@
       "jimatUntil": 0
     },
     "daily": {
-      "day": "p124775",
-      "casts": 5,
+      "day": "p124821",
+      "casts": 1,
       "buys": {}
     },
-    "caught": 12,
+    "caught": 13,
     "name": "MUHAMMAD KEVIN K P"
   },
   "120363414336123006@g.us|85251292438766@lid": {

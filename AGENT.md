@@ -35,3 +35,5 @@
 - Model "auto" sering jatuh ke cohere. Peringatan config REQUEST_ANALYTICS_* belum ada di freellmapi/.env (tidak menghentikan).
 - Pencapaian (8 badge): ACHIEVEMENTS dan renderAch() di game/app.js, dihitung dari /api/state di sisi klien. Panel #achList di layar Fishdex (index.html). Tidak disimpan di server. Belum dites di HP.
 - Tampilan dirapikan (kartu flat, border tipis 1px, tanpa bayangan kaku). Cache sekarang style.css?v=revamp4. Backup: backup-sebelum-tampilan-rapi/game/.
+- Anti spoiler: src/antispoiler.js (data src/antispoiler.json, per grup). Perintah !spoiler on/off/tambah/hapus/daftar (admin grup/owner, kategori admin). Pesan member yang memuat kata spoiler dihapus di message-handler.js (blok AUTO DELETE SPOILER). Daftar bawaan (DEFAULT_WORDS, sekitar 1150 frasa: frasa umum + nama karakter x kejadian) berlaku untuk semua grup. Tambahan per grup di cfg.words, hapus bawaan lewat cfg.removed. Jangan tampilkan daftar kata ke pengguna.
+- !hapus10 (admin grup/owner): hapus 10 pesan terakhir yang tercatat sejak bot jalan (rememberRecent, maks 30 per grup). Bot harus jadi admin grup agar bisa hapus pesan. Backup: backup-sebelum-antispoiler/.

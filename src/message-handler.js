@@ -22,6 +22,7 @@ import { menuFor } from './menu.js'
 import { blackjackReply } from './blackjack.js'
 import { isBotPaused, loadBotPause, setBotPaused } from './botpause.js'
 import { CATEGORIES, categoryOf, featuresText, isCategoryOn, loadGroupFeatures, setAllCategories, setCategory } from './groupfeatures.js'
+import { isSpoiler, spoilerCommand } from './antispoiler.js'
 import { CLEAN_GROUP, clearGroup } from './autoclean.js'
 import { latestUpdateText } from './update-notes.js'
 import { activateGroup, deactivateGroup, grantUser, isGranted, isGroupActive, isOwner, listActiveGroups, listGranted, loadAccess, revokeUser } from './access.js'
@@ -97,7 +98,12 @@ async function saveMutedMembers() {
   const send = async (jid, content, replyTo = null) => {
     const target = replyTo || (currentMsg && currentMsg.key.remoteJid === jid ? currentMsg : null)
     const quoted = target ? { quoted: target } : undefined
-    const result = await sock.sendMessage(jid, content, quoted)
+    // Kalau balasan dengan kutipan gagal (pesan asal tidak bisa dikutip), kirim ulang tanpa kutipan supaya bot tidak crash
+    const result = await sock.sendMessage(jid, content, quoted).catch((err) => {
+      if (!quoted) throw err
+      console.warn('[SEND] kutipan gagal, kirim tanpa kutipan:', err?.message)
+      return sock.sendMessage(jid, content)
+    })
     if (result?.key?.id) {
       sentIds.add(result.key.id)
       if (result.message) msgStore.set(result.key.id, result.message)
@@ -131,6 +137,15 @@ async function saveMutedMembers() {
     }
   }
 
+  // Simpan kunci pesan terakhir per grup, dipakai perintah !hapus10
+  const recentKeys = new Map()
+  const rememberRecent = (jid, key) => {
+    const list = recentKeys.get(jid) || []
+    list.push({ remoteJid: jid, fromMe: !!key.fromMe, id: key.id, participant: key.participant || undefined })
+    if (list.length > 30) list.shift()
+    recentKeys.set(jid, list)
+  }
+
   sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const msg of messages) {
       if (sentIds.has(msg.key.id)) continue
@@ -142,6 +157,7 @@ async function saveMutedMembers() {
         continue
       }
       if (!msg.message) continue
+      if (msg.key.remoteJid?.endsWith('@g.us')) rememberRecent(msg.key.remoteJid, msg.key)
 
       const jid = msg.key.remoteJid
       const message = msg.message
@@ -306,12 +322,50 @@ async function saveMutedMembers() {
         }
       }
 
+// ANTI SPOILER: !spoiler untuk atur (admin grup / owner), pesan member yang memuat kata spoiler dihapus
+      if (isGroup && firstWord === '!spoiler') {
+        const metadata = await sock.groupMetadata(jid).catch(() => null)
+        const adminIds = (metadata?.participants || []).filter(p => p.admin === 'admin' || p.admin === 'superadmin').map(p => p.id)
+        const senderIds = [msg.key.participant, msg.key.participantAlt].filter(Boolean)
+        if (!isOwner(msg.key) && !senderIds.some(id => adminIds.includes(id))) {
+          await send(jid, { text: 'Hanya admin grup yang bisa mengatur anti spoiler.' })
+          continue
+        }
+        await send(jid, { text: await spoilerCommand(jid, text) })
+        continue
+      }
+
+// HAPUS 10 PESAN TERAKHIR (admin grup / owner)
+      if (isGroup && firstWord === '!hapus10') {
+        const metadata = await sock.groupMetadata(jid).catch(() => null)
+        const adminIds = (metadata?.participants || []).filter(p => p.admin === 'admin' || p.admin === 'superadmin').map(p => p.id)
+        const senderIds = [msg.key.participant, msg.key.participantAlt].filter(Boolean)
+        if (!isOwner(msg.key) && !senderIds.some(id => adminIds.includes(id))) {
+          await send(jid, { text: 'Hanya admin grup yang bisa pakai perintah ini.' })
+          continue
+        }
+        const targets = (recentKeys.get(jid) || []).filter(k => k.id !== msg.key.id).slice(-10)
+        let done = 0
+        for (const key of targets) {
+          try {
+            await sock.sendMessage(jid, { delete: key })
+            done++
+          } catch (error) {
+            console.error('[HAPUS10] Failed:', error.message)
+          }
+        }
+        recentKeys.set(jid, [])
+        await send(jid, { text: `Menghapus ${done} pesan terakhir.` })
+        continue
+      }
+
 // AUTO DELETE MUTED MEMBER MESSAGES
       if (jid.endsWith('@g.us')) {
         await loadMutedMembers()
 
         const groupMuted = mutedMembers.get(jid)
-        const isMuted = groupMuted?.has(sender)
+        const senderKeys = [msg.key.participant, msg.key.participantAlt].filter(Boolean)
+        const isMuted = senderKeys.some(id => groupMuted?.has(id))
 
         if (isMuted) {
           try {
@@ -322,6 +376,16 @@ async function saveMutedMembers() {
           } catch (error) {
             console.error('[MUTE] Delete failed:', error)
           }
+          continue
+        }
+      }
+
+// AUTO DELETE SPOILER (teks dan caption)
+      if (isGroup && !msg.key.fromMe && !text.trim().startsWith('!')) {
+        const spoilerText = text || message.imageMessage?.caption || message.videoMessage?.caption || message.documentMessage?.caption || ''
+        if (await isSpoiler(jid, spoilerText)) {
+          await deleteSource(jid, msg.key)
+          console.log('[SPOILER] Deleted from:', sender)
           continue
         }
       }
@@ -422,10 +486,22 @@ async function saveMutedMembers() {
           continue
         }
 
-        const target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
+        let target = message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]
 
         if (!target) {
-          await send(jid, { text: `Gunakan ${command} @member` })
+          // Tanpa mention: cocokkan nomor yang diketik (mis. !lock +62 813-1748-6721 atau 0813...)
+          let digits = text.trim().replace(/^!(un)?lock/i, '').replace(/\D/g, '')
+          if (digits.startsWith('0')) digits = '62' + digits.slice(1)
+          if (digits.length >= 8) {
+            const hit = metadata.participants.find(p =>
+              [p.id, p.phoneNumber].filter(Boolean).some(id => id.split('@')[0].replace(/\D/g, '') === digits)
+            )
+            if (hit) target = hit.phoneNumber || hit.id
+          }
+        }
+
+        if (!target) {
+          await send(jid, { text: `Gunakan ${command} @member atau ${command} <nomor>` })
           continue
         }
 
@@ -457,11 +533,11 @@ async function saveMutedMembers() {
         const groupMuted = mutedMembers.get(jid)
 
         if (command === '!lock') {
-          groupMuted.add(targetParticipant.id)
+          ;[targetParticipant.id, targetParticipant.phoneNumber].filter(Boolean).forEach(id => groupMuted.add(id))
           await saveMutedMembers()
           await send(jid, { text: 'Member berhasil dibungkam.' })
         } else {
-          groupMuted.delete(targetParticipant.id)
+          ;[targetParticipant.id, targetParticipant.phoneNumber].filter(Boolean).forEach(id => groupMuted.delete(id))
           await saveMutedMembers()
           await send(jid, { text: 'Member berhasil dibuka bungkamnya.' })
         }

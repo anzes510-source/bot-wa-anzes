@@ -8,7 +8,7 @@ export const CATEGORIES = ['admin', 'info', 'rpg', 'crafting', 'unduh', 'forex',
 // Semua command (dan alias) yang masuk kategori. Command owner/internal tidak ada di sini, jadi tidak dibatasi.
 const CMD_CATEGORY = {
   '!admin': 'admin', '!lock': 'admin', '!unlock': 'admin', '!kick': 'admin', '!demote': 'admin',
-  '!tutup': 'admin', '!buka': 'admin', '!banaudio': 'admin', '!unbanaudio': 'admin',
+  '!tutup': 'admin', '!buka': 'admin', '!banaudio': 'admin', '!unbanaudio': 'admin', '!spoiler': 'admin', '!hapus10': 'admin',
   '!info': 'info', '!berita': 'info', '!viral': 'info', '!ping': 'info',
   '!rpg': 'rpg', '!absen': 'rpg', '!streak': 'rpg', '!gacha': 'rpg', '!inventory': 'rpg', '!iteminfo': 'rpg',
   '!fish': 'rpg', '!fishdex': 'rpg', '!level': 'rpg', '!fishinfo': 'rpg', '!fishleaderboard': 'rpg', '!jualikan': 'rpg', '!colongikan': 'rpg',
