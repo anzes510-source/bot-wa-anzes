@@ -1954,5 +1954,35 @@
       "jimat": 0,
       "jimatUntil": 0
     }
+  },
+  "120363430871004606@g.us|34703453237411@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXPY90440",
+        "name": "Blonde Merah",
+        "rarity": "Epic",
+        "kg": 46.1,
+        "price": 34.575,
+        "at": 1797414608593
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124822",
+      "casts": 1,
+      "buys": {}
+    },
+    "caught": 1,
+    "name": "rizkyyolanda18"
   }
 }
