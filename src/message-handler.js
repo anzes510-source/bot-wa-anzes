@@ -4,7 +4,7 @@ import { bare, chatJids, isAllowedJids, learnLid } from './config.js'
 import { imageToSticker, videoToMp3, videoToParts, videoToSticker } from './media.js'
 import { playGame } from './games.js'
 import { handleTikTok } from './tiktok.js'
-import { downloadSocial, SOCIAL_URL } from './social.js'
+import { downloadInstagramPhoto, downloadInstagramPhotos, downloadSocial, SOCIAL_URL } from './social.js'
 import { randomRoast } from './roast.js'
 import { fetchNews, fetchTrends } from './news.js'
 import { fetchScores } from './scores.js'
@@ -730,6 +730,31 @@ if (!botAdmin || !botAdmin.admin) {
       const bjReply = blackjackReply(`${jid}|${sender || jid}`, text)
       if (bjReply) {
         await send(jid, { text: bjReply })
+        continue
+      }
+
+      if (/^!igf\b/i.test(text.trim())) {
+        const link = text.match(SOCIAL_URL)
+        if (!link) {
+          await send(jid, { text: 'Pakai: !igf <link post Instagram>' })
+          continue
+        }
+        await send(jid, { text: 'sabar, lagi ambil foto' })
+        try {
+          let buffers
+          try {
+            buffers = await downloadInstagramPhotos(link[0])
+          } catch (galleryErr) {
+            console.error('[IGF] gallery-dl gagal, pakai thumbnail:', galleryErr?.message || galleryErr)
+            buffers = [(await downloadInstagramPhoto(link[0])).buffer]
+          }
+          for (let i = 0; i < buffers.length; i++) {
+            await send(jid, { image: buffers[i], mimetype: 'image/jpeg', caption: buffers.length > 1 ? `${i + 1}/${buffers.length}` : undefined })
+          }
+        } catch (err) {
+          console.error('[IGF] Failed:', err?.message || err)
+          await send(jid, { text: 'Gagal ambil foto. Pastikan post-nya berisi foto dan akunnya publik.' })
+        }
         continue
       }
 

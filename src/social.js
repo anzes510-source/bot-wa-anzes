@@ -17,6 +17,48 @@ function run(args) {
   })
 }
 
+const GALLERY = fileURLToPath(new URL('../bin/gallery-dl', import.meta.url))
+
+// Semua foto post Instagram (carousel) lewat gallery-dl, maks 10 foto.
+// Mengembalikan array buffer. Melempar error kalau tidak ada foto.
+export async function downloadInstagramPhotos(url) {
+  const dir = join(tmpdir(), randomUUID())
+  await new Promise((resolve, reject) => {
+    execFile(GALLERY, ['-D', dir, '--range', '1-10', '--no-mtime', '-q', url],
+      { timeout: 300000, maxBuffer: 10 * 1024 * 1024 }, (error) => error ? reject(error) : resolve())
+  })
+  const files = (await readdir(dir).catch(() => []))
+    .filter((f) => /\.(jpg|jpeg|png|webp)$/i.test(f)).sort()
+  if (!files.length) throw new Error('gallery-dl tidak menghasilkan foto')
+  const buffers = []
+  for (const f of files) {
+    const p = join(dir, f)
+    buffers.push(await readFile(p))
+    await unlink(p).catch(() => {})
+  }
+  return buffers
+}
+
+// Foto post Instagram: yt-dlp tidak mengunduh foto, jadi ambil thumbnail (gambar terbesar).
+// Mengembalikan { kind: 'photo', buffer }
+export async function downloadInstagramPhoto(url) {
+  const base = join(tmpdir(), randomUUID())
+  await run([
+    '--no-playlist', '--no-warnings', '--no-progress',
+    '--skip-download', '--write-thumbnail', '--ignore-no-formats-error',
+    '-o', `${base}.%(ext)s`, url,
+  ])
+  const name = base.split('/').pop()
+  const found = (await readdir(tmpdir())).find((f) => f.startsWith(name + '.') && /\.(jpg|jpeg|png|webp)$/i.test(f))
+  if (!found) throw new Error('foto tidak ditemukan di post ini')
+  const filePath = join(tmpdir(), found)
+  try {
+    return { kind: 'photo', buffer: await readFile(filePath) }
+  } finally {
+    await unlink(filePath).catch(() => {})
+  }
+}
+
 // kind: 'video' (mp4) atau 'audio' (mp3). Mengembalikan { kind, buffer }
 export async function downloadSocial(kind, url) {
   const base = join(tmpdir(), randomUUID())

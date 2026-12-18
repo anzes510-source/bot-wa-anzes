@@ -14,7 +14,7 @@ const CMD_CATEGORY = {
   '!fish': 'rpg', '!fishdex': 'rpg', '!level': 'rpg', '!fishinfo': 'rpg', '!fishleaderboard': 'rpg', '!jualikan': 'rpg', '!colongikan': 'rpg',
   '!pancing': 'rpg', '!shop': 'rpg', '!shopinfo': 'rpg', '!buy': 'rpg', '!use': 'rpg', '!fishauto': 'rpg', // !fishstop sengaja tidak dibatasi, supaya auto selalu bisa dihentikan
   '!crafting': 'crafting', '!stiker': 'crafting', '!sound': 'crafting', '!asticker': 'crafting', '!audio': 'crafting', '!mp3': 'crafting',
-  '!unduh': 'unduh', '!ttv': 'unduh', '!tta': 'unduh', '!ig': 'unduh', '!yt': 'unduh', '!yta': 'unduh',
+  '!unduh': 'unduh', '!ttv': 'unduh', '!tta': 'unduh', '!ig': 'unduh', '!igf': 'unduh', '!yt': 'unduh', '!yta': 'unduh',
   '!forex': 'forex',
   '!games': 'games', '!dadu': 'games', '!koin': 'games', '!suit': 'games', '!tebakangka': 'games', '!slot': 'games',
   '!blackjack': 'games', '!bj': 'games', '!hit': 'games', '!stand': 'games', '!roast': 'games',
