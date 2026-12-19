@@ -1,6 +1,6 @@
 {
   "__shop": {
-    "restockAt": 1797518925212,
+    "restockAt": 1797691725212,
     "stock": {
       "auto": 15,
       "umpan": 100,
@@ -1984,5 +1984,59 @@
     },
     "caught": 1,
     "name": "rizkyyolanda18"
+  },
+  "120363042296661419@g.us|50505275424989@lid": {
+    "money": 0,
+    "catches": [
+      {
+        "id": "MXUGB69H0",
+        "name": "Gurame",
+        "rarity": "Common",
+        "kg": 3.3,
+        "price": 0.066,
+        "at": 1797686807666
+      },
+      {
+        "id": "MXUGBEKK1",
+        "name": "Barracuda",
+        "rarity": "Rare",
+        "kg": 16.9,
+        "price": 4.225,
+        "at": 1797686818436
+      },
+      {
+        "id": "MXUGBN462",
+        "name": "Patin",
+        "rarity": "Common",
+        "kg": 3,
+        "price": 0.06,
+        "at": 1797686829510
+      },
+      {
+        "id": "MXUGBVLG3",
+        "name": "Bandeng Jumbo",
+        "rarity": "Uncommon",
+        "kg": 3.8,
+        "price": 0.304,
+        "at": 1797686840500
+      }
+    ],
+    "gear": {
+      "premium": false,
+      "auto": false,
+      "autoBroken": false,
+      "legend": false,
+      "bait": 0,
+      "super": 0,
+      "jimat": 0,
+      "jimatUntil": 0
+    },
+    "daily": {
+      "day": "p124841",
+      "casts": 5,
+      "buys": {}
+    },
+    "caught": 4,
+    "name": "MUHAMMAD KEVIN K P"
   }
 }
