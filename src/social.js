@@ -60,16 +60,34 @@ export async function downloadInstagramPhoto(url) {
 }
 
 // kind: 'video' (mp4) atau 'audio' (mp3). Mengembalikan { kind, buffer }
+// YouTube (termasuk Shorts) dicoba lewat beberapa klien; klien pertama yang berhasil dipakai.
+const YT_CLIENTS = ['android', 'tv_embedded', 'web_safari']
+
 export async function downloadSocial(kind, url) {
+  const isYouTube = /youtube\.com|youtu\.be/i.test(url)
+  const clients = isYouTube ? YT_CLIENTS : [null]
+  let lastError
+  for (const client of clients) {
+    try {
+      return await downloadSocialOnce(kind, url, client)
+    } catch (error) {
+      lastError = error
+      console.error(`[SOCIAL] klien ${client || 'default'} gagal:`, error.message)
+    }
+  }
+  throw lastError
+}
+
+async function downloadSocialOnce(kind, url, client) {
   const base = join(tmpdir(), randomUUID())
   const common = [
     '--no-playlist', '--no-warnings', '--no-progress',
     '--max-filesize', '60M',
-    // klien android menghindari blokir "bukan bot" dari IP server
-    '--extractor-args', 'youtube:player_client=android',
     '-o', `${base}.%(ext)s`,
     '--print', 'after_move:filepath',
   ]
+  // klien android menghindari blokir "bukan bot" dari IP server
+  if (client) common.push('--extractor-args', `youtube:player_client=${client}`)
   const args = kind === 'audio'
     ? ['-x', '--audio-format', 'mp3', '-f', 'bestaudio/best', ...common, url]
     : ['-f', 'best[height<=720][ext=mp4]/best[height<=720]/best', ...common, url]
