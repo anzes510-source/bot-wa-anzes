@@ -11,7 +11,6 @@ import { installSound } from './sound.js'
 import { ALLOWED, MY_NUMBER, bare, isAllowedJids } from './src/config.js'
 import { installMessageHandler } from './src/message-handler.js'
 import { installAutoClean } from './src/autoclean.js'
-import { installSpawn } from './src/spawn.js'
 import { installRawDebug } from './src/raw-debug.js'
 import { startGameApi } from './src/game-api.js'
 import { startFreeLLMAPI, stopFreeLLMAPI } from './src/freellmapi.js'
@@ -86,7 +85,6 @@ async function start() {
   })
   installMessageHandler(sock, { logger, msgStore, ...sound })
   installAutoClean(sock, { logger })
-  installSpawn(sock, { logger })
   sock.ev.on('creds.update', saveCreds)
 
   // Login tanpa QR: kode pairing 8 digit dicetak di console (WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon)
